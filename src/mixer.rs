@@ -4,7 +4,7 @@
 use super::*;
 use windows_sys::Win32::UI::{Input::KeyboardAndMouse::*, Shell::SHQueryUserNotificationState};
 
-pub(super) const VOL: usize = 11; // its page, never among the signs at the top
+pub(super) const VOL: usize = 12; // its page, never among the signs at the top
 const ROWS: usize = 5;
 const TOP: f32 = 60.0; // where the programs begin
 const ROW: f32 = 38.0;

@@ -117,9 +117,17 @@ impl Notch {
             (x, w)
         })
     }
-    pub(super) unsafe fn draw_sides(&self, p: &Pen, l: &[(Option<(char, String)>, f32); 2], w: f32, high: f32, t: Theme) {
+    /// The two ends of the closed notch; in a call the left one has the faces
+    pub(super) unsafe fn both(&self, g: &Gfx, s: &Store, rings: bool) -> [(Option<(char, String)>, f32); 2] {
+        if rings { return Default::default(); }
+        let mut l = self.sides(g, s);
+        if talk::live(s) { l[0] = (Some((FACES, String::new())), self.call_room()) }
+        l
+    }
+    pub(super) unsafe fn draw_sides(&self, p: &Pen, s: &Store, l: &[(Option<(char, String)>, f32); 2], w: f32, high: f32, t: Theme) {
         for (i, (x, room)) in l.iter().enumerate() {
             let Some((c, v)) = x else { continue };
+            if *c == FACES { self.call_shut(p, s, high, t); continue; }
             let (y, l) = (high / 2.0, if i == 0 { 16.0 } else { w - room - 2.0 });
             p.icon(*c, rect(l, y - 9.0, 18.0, 18.0), 13.0, t.red);
             p.text(v, rect(l + 23.0, y - 10.0, room - 26.0, 20.0), 13.0, true, WHITE, Al::L);

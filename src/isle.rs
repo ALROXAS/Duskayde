@@ -18,7 +18,7 @@ const COLOURS: [&str; 4] = ["edge", "mid", "in", "press"];
 /// How you go from page to page: names, or one small sign for every page with a point that glides under them
 pub const NAVS: [(&str, &str); 2] = [("", "NAMES"), ("signs", "SMALL SIGNS")];
 /// Every page and its sign, in their order
-const SIGNS: [(usize, char); 10] = [(0, '\u{E80F}'), (10, '\u{E787}'), (9, '\u{E83F}'), (3, '\u{E8B7}'), (5, '\u{F0E3}'), (6, '\u{E916}'), (4, '\u{E9E9}'), (7, '\u{E7F5}'), (1, '\u{E7FC}'), (2, '\u{E74C}')];
+const SIGNS: [(usize, char); 11] = [(0, '\u{E80F}'), (11, '\u{E716}'), (10, '\u{E787}'), (9, '\u{E83F}'), (3, '\u{E8B7}'), (5, '\u{F0E3}'), (6, '\u{E916}'), (4, '\u{E9E9}'), (7, '\u{E7F5}'), (1, '\u{E7FC}'), (2, '\u{E74C}')];
 pub(super) fn sign_of(page: usize) -> char { SIGNS.iter().find(|x| x.0 == page).map_or(' ', |x| x.1) }
 pub(super) fn signs(s: &Store) -> bool { s.text("notch_nav") == "signs" }
 /// What stands in the head, and where: the pages, whether as signs, the left edge of the first one, from one to the next
@@ -272,9 +272,10 @@ impl Notch {
         let eyes = if song.is_none() && !rings && cells.is_empty() { tired(s) } else { 0 };
         let waves = song.is_some() && s.on("notch_waves") && self.kind == 1;
         let who = song.as_ref().map(|m| (m.title.clone(), m.turn));
-        let sides = if rings { Default::default() } else { self.sides(g, s) };
+        let sides = self.both(g, s, rings);
         let (sl, sr) = (sides[0].1, sides[1].1);
-        let key = format!("isle{:?}{sides:?}{}{who:?}{cells:?}{rings}{waves}{eyes}{time}{date}{bat:?}{}{:?}{}", t.red, self.kind, self.k, self.tint, shape_of(s));
+        let call = if talk::live(s) && !rings { self.call_key() } else { String::new() };
+        let key = format!("{call}isle{:?}{sides:?}{}{who:?}{cells:?}{rings}{waves}{eyes}{time}{date}{bat:?}{}{:?}{}", t.red, self.kind, self.k, self.tint, shape_of(s));
         if self.key == key { return false; }
         self.change(s, format!("isle{:?}{rings}{eyes}", who.as_ref().map(|x| &x.0).filter(|_| self.kind == 2)));
         self.key = key;
@@ -291,7 +292,7 @@ impl Notch {
             let (tw, side) = (g.width(&big, 15.0, true) + 6.0, (if bat.is_some() || song.is_some() { 22.0 } else { 0.0f32 }).max(more + if waves { 28.0 } else { 0.0 }));
             w = if bar { edge } else { ((tw + (side + 28.0) * 2.0).max(200.0) / 8.0).ceil() * 8.0 };
             if waves { at = (sl + w - 16.0 - 26.0, 8.0) }
-            g.paint(&self.shut, w + sl + sr, high, self.k, |p| { self.draw_sides(p, &sides, w + sl + sr, high, t); p.shift(sl, || {
+            g.paint(&self.shut, w + sl + sr, high, self.k, |p| { self.draw_sides(p, s, &sides, w + sl + sr, high, t); p.shift(sl, || {
                 if eyes > 0 { return draw_eyes(p, w / 2.0, 16.5, eyes == 2); }
                 match (&bat, &song) { (Some(d), _) => ring(p, 27.0, 17.0, 10.5, d, None), (None, Some(_)) => self.draw_art(p, rect(16.0, 6.5, 21.0, 21.0), 6.0, t), _ => {} }
                 p.text(&big, rect(w / 2.0 - tw / 2.0, 6.5, tw, 21.0), 15.0, true, WHITE, Al::C);
@@ -303,7 +304,7 @@ impl Notch {
             let left = if song.is_some() { 46.0 } else { 20.0 };
             let shown = bat.is_some() as u8 as f32 * 28.0;
             w = if bar { edge } else { ((left + room + more + shown + 44.0) / 2.0).ceil() * 2.0 };
-            g.paint(&self.shut, w + sl + sr, high, self.k, |p| { self.draw_sides(p, &sides, w + sl + sr, high, t); p.shift(sl, || {
+            g.paint(&self.shut, w + sl + sr, high, self.k, |p| { self.draw_sides(p, s, &sides, w + sl + sr, high, t); p.shift(sl, || {
                 if eyes > 0 { return draw_eyes(p, w / 2.0, 20.0, eyes == 2); }
                 match &song {
                     Some(m) => { self.draw_art(p, rect(9.0, 6.5, 28.0, 28.0), 8.0, t); p.text(&if m.by.is_empty() { m.title.clone() } else { format!("{} - {}", m.title, m.by) }, rect(left, 9.5, room - 6.0, 22.0), 15.5, false, WHITE, Al::L) }

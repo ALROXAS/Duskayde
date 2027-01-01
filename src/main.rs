@@ -62,7 +62,7 @@ mod click;
 mod selfup;
 mod loads;
 mod settings;
-mod card;
+mod call; mod card;
 mod deep;
 mod shell;
 mod sound;

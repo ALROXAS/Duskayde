@@ -31,6 +31,8 @@ pub const BUTTON: &str = "";
 /// A page of the notch and its key, whose place stays free here
 pub const PAGE: (&str, &str) = ("-", "");
 pub const KEY: (&str, &str, &str, (u32, u32)) = ("", "", "", (0, 0));
+/// The number of our app at Discord. Empty = calls are not offered
+pub const CALL: &str = "";
 pub const KEY_NAME: &str = "";
 pub const KEY_WORD: &str = "";
 pub struct Side;

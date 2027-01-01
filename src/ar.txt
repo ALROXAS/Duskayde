@@ -2659,3 +2659,34 @@ FOREST	غابة
 DARK NIGHT	ليل
 Afterglow	شفق
 THE BETA  ·  BEFORE 1.0	البيتا  ·  قبل 1.0
+CALL	المكالمة
+DISCORD CALL	مكالمة Discord
+Who is in it and who talks, with mic and sound off	من فيها ومن يتكلم، مع كتم المايك والصوت
+OPENS ON THE CALL	يفتح على المكالمة
+While you are in one	عندما تكون في مكالمة
+WHO COMES AND GOES	من يدخل ومن يخرج
+Says it for a moment, like the other notices	يخبرك للحظة، مثل التنبيهات الأخرى
+CALL KEY	زر المكالمة
+Opens the notch with your call	يفتح النوتش على مكالمتك
+NOTCH: CALL	النوتش: المكالمة
+DISCORD	DISCORD
+Your call on Discord	مكالمتك في Discord
+Who is in it, who talks, and your microphone. Discord asks you once	من فيها ومن يتكلم ومايكك. يسألك Discord مرة واحدة
+Say yes in Discord	وافق داخل Discord
+Its window is open there now	نافذته مفتوحة هناك الآن
+Press it to try again	اضغط الزر وحاول مرة أخرى
+Discord is not open	Discord غير مفتوح
+It connects by itself when it is	يتصل وحده عندما تفتحه
+You are in no call	لست في مكالمة
+Join one in Discord and everybody comes here	ادخل مكالمة في Discord ويظهر الجميع هنا
+CONNECT DISCORD	اربط Discord
+MIC IS OFF	المايك مغلق
+SOUND IS OFF	الصوت مغلق
+LEAVE	اخرج
+JOINED THE CALL	دخل المكالمة
+LEFT THE CALL	خرج من المكالمة
+Open Discord first	افتح Discord أولاً
+Discord closed	Discord انغلق
+Discord did not answer	Discord لم يرد
+You or Discord said no	لم تتم الموافقة في Discord
+Discord did not let us in	Discord لم يسمح بالدخول

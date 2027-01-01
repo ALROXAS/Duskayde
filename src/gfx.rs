@@ -513,6 +513,8 @@ impl Pen<'_> {
         self.clip(r, || { vc!(self.dc.0, 23, (Ptr, Ptr, Ptr); g.0, q.0, null_mut()); });
     }
     /// Part of a circle (0 - 1), from the top, clockwise.
+    /// Round, whatever shape the buttons of the theme have
+    pub unsafe fn disc(&self, r: Rect, c: Color) { let q = (r.r - r.l) / 2.0; vc!(self.dc.0, 19, (*const Round, Ptr); &Round { r, rx: q, ry: q }, self.col(c)); }
     pub unsafe fn ring(&self, x: f32, y: f32, rad: f32, wid: f32, part: f32, c: Color) {
         if part <= 0.0 { return; }
         let n = 96;

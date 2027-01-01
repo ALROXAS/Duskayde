@@ -55,7 +55,7 @@ fn val(c: &[char], i: &mut usize, deep: u32) -> Option<J> {
             while c.get(*i).is_some_and(|x| !",]} \r\n\t".contains(*x)) { *i += 1 }
             if a == *i { return None; }
             let w: String = c[a..*i].iter().collect();
-            Some(w.parse().map(J::N).unwrap_or(J::Nil))
+            Some(match w.as_str() { "true" => J::N(1.0), "false" => J::N(0.0), _ => w.parse().map(J::N).unwrap_or(J::Nil) })
         }
     }
 }

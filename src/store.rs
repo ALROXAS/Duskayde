@@ -60,6 +60,10 @@ pub const OPTS: &[(&str, &str, &str, bool)] = &[
     ("notch_eyes", "EYES", "They wait while you are away", true),
     ("notch_songnote", "WHAT PLAYS NEXT", "The name of the next one", true),
     ("notch_songcol", "COLOURS OF THE COVER", "NEON takes them from its picture too", false),
+    #[cfg(all(private, not(plus)))] ("notch_call", "DISCORD CALL", "Who is in it and who talks, with mic and sound off", true),
+    #[cfg(all(private, not(plus)))] ("notch_callfirst", "OPENS ON THE CALL", "While you are in one", true),
+    #[cfg(all(private, not(plus)))] ("notch_callnote", "WHO COMES AND GOES", "Says it for a moment, like the other notices", true),
+    #[cfg(all(private, not(plus)))] ("k_ncall", "CALL KEY", "Opens the notch with your call", true),
     ("notch_board", "BOARD PAGE", "Calendar, timer, batteries ... you choose", true),
     ("notch_under", "BOXES UNDER THE AUDIO", "MIDNIGHT, COVER: they stay while it plays", false),
     ("notch_note", "NOTICES", "It grows for a moment: download done, headset, microphone", true),
@@ -339,7 +343,7 @@ pub const OPTS: &[(&str, &str, &str, bool)] = &[
     ("ov_clock", "CLOCK", "The time, without leaving the game", false),
 ];
 /// Keys you can pick: their switch, where they are kept, name, at first (Alt 1 + Ctrl 2 + Shift 4, the key)
-pub const KEYS: [(&str, &str, &str, (u32, u32)); 39] = [("ov_key", "ov_hot", "BLOCK A GAME", (3, 79)), ("k_panel", "hk_panel", "PANEL + CLOCK", (3, 65)), ("k_apps", "hk_apps", "PANEL", (3, 80)),
+pub const KEYS: [(&str, &str, &str, (u32, u32)); 40] = [("ov_key", "ov_hot", "BLOCK A GAME", (3, 79)), ("k_panel", "hk_panel", "PANEL + CLOCK", (3, 65)), ("k_apps", "hk_apps", "PANEL", (3, 80)),
     ("k_clock", "hk_widget", "CLOCK", (3, 87)), ("k_desk", "hk_desk", "DESKTOP", (3, 68)), ("ov_flip", "ov_hotflip", "LAYOUT KEY", (3, 76)),
     ("k_tr", "hk_tr", "ON / OFF", (3, 84)), ("k_trall", "hk_trall", "WHOLE SCREEN", (3, 82)), ("k_trput", "hk_trput", "PLACES", (3, 90)),
     ("k_recap", "hk_recap", "LAST SUMMARY", (3, 83)), ("k_look", "hk_look", "NEXT STYLE", (3, 78)), ("k_spot", "hk_spot", "NEXT CORNER", (3, 67)), ("k_save", "hk_save", "SAVE A BACKUP", (3, 66)),
@@ -350,12 +354,13 @@ pub const KEYS: [(&str, &str, &str, (u32, u32)); 39] = [("ov_key", "ov_hot", "BL
     crate::extra::KEY, ("k_nagain", "hk_nagain", "REPEAT", (3, 81)), ("k_nmixed", "hk_nmixed", "SHUFFLE", (3, 74)), ("k_mic", "hk_mic", "FILTER ON / OFF", (3, 73)), ("k_micn", "hk_micn", "NEXT PRESET", (3, 89)), ("k_micx", "hk_micx", "CANCEL LISTENING", (3, 69)), ("k_ear", "hk_ear", "FILTER ON / OFF", (3, 48)),
     ("k_nbat", "hk_nbat", "BATTERIES", (3, 57)), ("k_nup", "hk_nup", "AUDIO LOUDER", (3, 33)), ("k_ndown", "hk_ndown", "AUDIO QUIETER", (3, 34)), ("k_nboard", "hk_nboard", "BOARD", (3, 56)), ("k_micv", "hk_micv", "NEXT VOICE", (3, 55)), ("k_nmix", "hk_nmix", "VOLUME", (3, 54)),
     ("k_todo", "hk_todo", "NEW TASK", (3, 53)),
-    ("k_rep", "hk_rep", "NEW REPEAT", (3, 52)), ("k_clear", "hk_clear", "SEE-THROUGH", (3, 51)), ("k_mix", "hk_mix", "MIX THEMES", (3, 50))];
+    ("k_rep", "hk_rep", "NEW REPEAT", (3, 52)), ("k_clear", "hk_clear", "SEE-THROUGH", (3, 51)), ("k_mix", "hk_mix", "MIX THEMES", (3, 50)),
+    if crate::call::HERE { ("k_ncall", "hk_ncall", "CALL", (3, 49)) } else { ("", "", "", (0, 0)) }];
 /// The same keys by their full names, for the page with all of them: a new one needs its name here too
 pub const KEY_NAMES: [&str; KEYS.len()] = ["OVERLAY: BLOCK THIS GAME", "PANEL AND CLOCK", "PANEL", "CLOCK", "DESKTOP SWITCH", "OVERLAY: RINGS LAYOUT", "TRANSLATE: ON / OFF", "TRANSLATE: WHOLE SCREEN", "TRANSLATE: PLACES",
-    "SUMMARY OF YOUR LAST GAME", "OVERLAY: NEXT STYLE", "OVERLAY: NEXT CORNER", "SAVE A BACKUP", "BLOCK THIS GAME, 2ND KEYS", "TRANSLATE, 2ND KEYS", "NEON NOTCH", "NOTCH: FILE SHELF", "NOTCH: COPIED TEXTS", "NOTCH: SOUND", "NOTCH: TIMER", "NOTCH: MICROPHONE ON / OFF", "NOTCH: SOUND OUTPUT", crate::extra::KEY_NAME, "AUDIO: REPEAT", "AUDIO: SHUFFLE", "MIC FILTER: ON / OFF", "MIC FILTER: NEXT PRESET", "MIC FILTER: CANCEL LISTENING", "HEADPHONES: FILTER ON / OFF", "NOTCH: BATTERIES", "AUDIO: LOUDER", "AUDIO: QUIETER", "NOTCH: BOARD", "MIC FILTER: NEXT VOICE", "NOTCH: VOLUME OVER THE GAME", "TO DO: NEW TASK", "REPEAT: A NEW ONE", "TASKBAR: SEE-THROUGH", "MIX THEMES: ON / OFF"];
+    "SUMMARY OF YOUR LAST GAME", "OVERLAY: NEXT STYLE", "OVERLAY: NEXT CORNER", "SAVE A BACKUP", "BLOCK THIS GAME, 2ND KEYS", "TRANSLATE, 2ND KEYS", "NEON NOTCH", "NOTCH: FILE SHELF", "NOTCH: COPIED TEXTS", "NOTCH: SOUND", "NOTCH: TIMER", "NOTCH: MICROPHONE ON / OFF", "NOTCH: SOUND OUTPUT", crate::extra::KEY_NAME, "AUDIO: REPEAT", "AUDIO: SHUFFLE", "MIC FILTER: ON / OFF", "MIC FILTER: NEXT PRESET", "MIC FILTER: CANCEL LISTENING", "HEADPHONES: FILTER ON / OFF", "NOTCH: BATTERIES", "AUDIO: LOUDER", "AUDIO: QUIETER", "NOTCH: BOARD", "MIC FILTER: NEXT VOICE", "NOTCH: VOLUME OVER THE GAME", "TO DO: NEW TASK", "REPEAT: A NEW ONE", "TASKBAR: SEE-THROUGH", "MIX THEMES: ON / OFF", if crate::call::HERE { "NOTCH: CALL" } else { "" }];
 /// The same again for a button that starts a program, like on a Stream Deck: Duskayde.exe --key block. Some games let no keys of such buttons through
-pub const KEY_WORDS: [&str; KEYS.len()] = ["block", "all", "panel", "clock", "desktop", "rings", "translate", "screen", "places", "summary", "style", "corner", "backup", "block2", "translate2", "notch", "shelf", "copied", "sound", "timer", "mic", "output", crate::extra::KEY_WORD, "repeat", "shuffle", "voice", "voice2", "voicex", "headphones", "batteries", "louder", "quieter", "board", "voicenext", "volume", "task", "newrepeat", "seethrough", "mix"];
+pub const KEY_WORDS: [&str; KEYS.len()] = ["block", "all", "panel", "clock", "desktop", "rings", "translate", "screen", "places", "summary", "style", "corner", "backup", "block2", "translate2", "notch", "shelf", "copied", "sound", "timer", "mic", "output", crate::extra::KEY_WORD, "repeat", "shuffle", "voice", "voice2", "voicex", "headphones", "batteries", "louder", "quieter", "board", "voicenext", "volume", "task", "newrepeat", "seethrough", "mix", if crate::call::HERE { "call" } else { "" }];
 /// Never get the overlay, until you say so
 pub const BLOCK: &str = "brave.exe|chrome.exe|msedge.exe|firefox.exe|opera.exe|discord.exe|claude.exe|steamwebhelper.exe|explorer.exe";
 
