@@ -11,11 +11,11 @@ pub struct Sect { name: &'static str, title: &'static str, pub opts: &'static [&
 pub const SECTS: [Sect; 25] = [
     Sect { name: "HOME", title: "WHAT DO YOU WANT TO USE?", opts: &["#ON THE DESKTOP", "panel", "widget", "bar", "notch", "st", "#IN YOUR GAMES", "ov", "tr", "#SOUND", "mic", "ear", "#PAGES IN THE PANEL", "dl", "opt", "pc"] },
     Sect { name: "OVERLAY", title: "PERFORMANCE OVERLAY", opts: &[] }, // its switches: OV_TABS
-    Sect { name: "GAMES PANEL", title: "GAMES PANEL", opts: &["panel", "hero", "card", "search", "drop", "gone", "+", "#THE BIG PICTURE", "hero_logo", "heromotion", "#INFO CARD", "card_art", "card_steam", "#ICONS AND EXTRAS", "grow", "arrange", "edgelight", "vault_pic", "winset", "#KEYS", "k_apps", "k_panel", "k_desk"] },
+    Sect { name: "GAMES PANEL", title: "GAMES PANEL", opts: &["panel", "hero", "card", "search", "drop", "gone", "+", "#THE BIG PICTURE", "hero_logo", "heromotion", "#INFO CARD", "card_art", "card_steam", "#ICONS AND EXTRAS", "grow", "arrange", "edgelight", "vault_pic", "#KEYS", "k_apps", "k_panel", "k_desk"] },
     Sect { name: "CLOCK", title: "CLOCK AND READINGS", opts: &["widget", "w_24h", "w_seconds", "w_rings", "#READINGS", "w_temps", "w_net", "w_disks", "+", "w_line", "w_glide", "w_down", "w_game", "k_clock"] },
     Sect { name: "TASKBAR", title: "TASKBAR", opts: &["bar", "bar_clear", "bar_line", "bar_dark", "bar_all", "bar_mini", "bar_logo", "bar_wave", "bar_light", "bar_halo", "bar_song", "bar_clock", "bar_mic", "+", "#WHAT THE THIN STRIP SHOWS", "bar_mini_use", "bar_mini_net", "bar_mini_down", "bar_mini_wx", "bar_mini_all", "bar_logogif", "k_clear", "#THE BOXES"] },
     Sect { name: "PLAYING", title: "WHILE YOU PLAY", opts: crate::extra::PLAYING },
-    Sect { name: "GENERAL", title: "GENERAL", opts: &["autostart", "tray", "selfup", "news", "thanks", "zoom", "+", "k_save"] },
+    Sect { name: "GENERAL", title: "GENERAL", opts: &["autostart", "tray", "selfup", "news", "thanks", "support", "zoom", "+", "k_save"] },
     Sect { name: "MODS", title: "MODS PAGE", opts: &["mods_list", "mods_pics", "mods_off", "mods_tools"] },
     Sect { name: "DOWNLOADS", title: "DOWNLOADS AND UPDATES", opts: &["dl", "dl_files", "dl_drv", "dl_win", "dl_apps", "dl_auto", "dl_tell"] },
     Sect { name: "START MENU", title: "START MENU", opts: &["st", "st_mouse", "st_all", "st_find", "st_right", "st_power", "+", "st_game", "st_zoom", "st_add", "st_page", "st_tasks", "st_bin"] },
@@ -294,13 +294,15 @@ impl SetWin {
     /// Where everything on the left stands: Ok = a part, Err = the name of a group. All of them fit, in a low window too
     fn side(&self) -> Vec<(f32, f32, Result<usize, &'static str>)> {
         let heads = NAV.iter().filter(|n| !n.group.is_empty()).count();
-        let u = ((self.ht - HEAD - 16.0) / (NAV.len() as f32 + heads as f32 * 0.85)).min(ROW);
+        let more = crate::support::shown() as usize; // SUPPORT under all of them: no page, it opens the browser
+        let u = ((self.ht - HEAD - 16.0) / ((NAV.len() + more) as f32 + heads as f32 * 0.85)).min(ROW);
         let (mut y, mut v) = (HEAD + 8.0, vec![]);
         for (i, n) in NAV.iter().enumerate() {
             if !n.group.is_empty() { v.push((y, u * 0.85, Err(n.group))); y += u * 0.85 }
             v.push((y, u, Ok(i)));
             y += u;
         }
+        if more > 0 { v.push((y, u, Ok(NAV.len()))) }
         v
     }
     /// The pages above, and which one is open
@@ -419,6 +421,7 @@ impl Panel {
     /// Opens the settings at a part of them, or brings the open window to the front.
     pub unsafe fn settings(&mut self, sect: usize) {
         crate::thanks::SHOWN.store(self.s.on("thanks"), std::sync::atomic::Ordering::Relaxed);
+        crate::support::show(self.s.on("support"));
         if self.set.is_none() {
             let c: Vec<i32> = self.s.text("set_win").split(' ').filter_map(|x| x.parse().ok()).collect();
             let class = wide(if self.testing { "DuskaydeSettingsTest" } else { "DuskaydeSettings" });
@@ -534,7 +537,7 @@ impl Panel {
         let Some(x) = &self.set else { return Hit::None };
         if py < HEAD { return if px > x.w - 48.0 { Hit::Close } else { Hit::None }; }
         if px < SIDE - 14.0 {
-            return x.side().into_iter().find(|n| py >= n.0 && py < n.0 + n.1).and_then(|n| n.2.ok()).map_or(Hit::None, |i| Hit::Sect(NAV[i].pages[0].0));
+            return x.side().into_iter().find(|n| py >= n.0 && py < n.0 + n.1).and_then(|n| n.2.ok()).map_or(Hit::None, |i| NAV.get(i).map_or(Hit::Support, |n| Hit::Sect(n.pages[0].0)));
         }
         if py > x.ht - 10.0 { return Hit::None; }
         if py < x.top() { return x.tabs().position(|r| px >= r.l && px < r.r && py >= r.t && py < r.b).map_or(Hit::None, Hit::Tab2); }
@@ -1053,13 +1056,13 @@ impl Panel {
             }
             for (y, high, what) in x.side() {
                 let i = match what { Ok(i) => i, Err(name) => { p.text(name, rect(18.0, y, SIDE - 50.0, high), 10.5, true, t.red.a(0.85), Al::L); continue } };
-                let (n, me) = (&NAV[i], i == nav_of(x.sect));
-                let hot = x.hit == Hit::Sect(n.pages[0].0);
+                let (name, glyph, to) = NAV.get(i).map_or(("SUPPORT", crate::support::GLYPH, Hit::Support), |n| (n.name, n.glyph, Hit::Sect(n.pages[0].0)));
+                let (me, hot) = (i == nav_of(x.sect), x.hit == to);
                 if me || hot { p.fill(rect(8.0, y, SIDE - 30.0, high - 4.0), 9.0, if me { t.red.a(0.2) } else { WHITE.a(0.06) }) }
                 if me { p.fill(rect(8.0, y + (high - 4.0) / 2.0 - (ROW - 26.0) / 2.0, 3.0, ROW - 26.0), 1.5, t.red) }
                 let c = if me || hot { t.text } else { t.dim };
-                p.icon(n.glyph, rect(16.0, y, 28.0, high - 4.0), 16.0, if me { t.red } else { c });
-                p.text(n.name, rect(50.0, y, SIDE - 70.0, high - 4.0), 13.0, true, c, Al::L);
+                p.icon(glyph, rect(16.0, y, 28.0, high - 4.0), 16.0, if me { t.red } else { c });
+                p.text(name, rect(50.0, y, SIDE - 70.0, high - 4.0), 13.0, true, c, Al::L);
             }
         });
         self.g.flip.set(false);
@@ -1444,6 +1447,7 @@ impl Panel {
     unsafe fn set_click(&mut self, hit: Hit) {
         match hit {
             Hit::Close => self.set_close(),
+            Hit::Support => crate::support::open(),
             Hit::Sect(i) => {
                 self.play(Ev::Tab);
                 if let Some(x) = &mut self.set { (x.sect, x.tab, x.scroll) = (i, if x.sect == 17 || i == 17 { 0 } else { x.tab }, Glide::new(0.0)) }
@@ -1607,6 +1611,7 @@ impl Panel {
                 if matches!(OPTS[i].0, "mic_voices" | "mic_same" | "mic_meter") { self.mic_page() }
                 if OPTS[i].0 == "mic_pres" { self.keep_keys(); self.mic_again(); self.mic_page() }
                 if OPTS[i].0 == "mic_keep" { self.mic_guard(); if self.listed() && self.tab == crate::panel::MIC { self.mic_load(); self.list_show() } }
+                if OPTS[i].0 == "support" { crate::support::show(self.s.on("support")) }
                 if OPTS[i].0 == "thanks" { crate::thanks::SHOWN.store(self.s.on("thanks"), std::sync::atomic::Ordering::Relaxed) }
                 if OPTS[i].0 == "eq_move" { self.hear_page(); self.mic_page() }
                 if OPTS[i].0 == "tr_log" { self.tr_news() }

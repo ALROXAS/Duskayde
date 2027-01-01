@@ -26,6 +26,7 @@ mod lists;
 mod mini; mod shine;
 mod mods;
 mod news;
+mod support;
 mod thanks;
 mod explain;
 mod find;

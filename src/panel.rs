@@ -33,7 +33,7 @@ impl Glide {
 }
 
 #[derive(Clone, Copy, PartialEq, Debug)]
-pub enum Hit { None, Regain(usize), RegainNote, Clearer, Colours(usize), PaintPart(usize), Paint(usize), PaintBack, Pin, News(usize), NewsHead(usize), ThanksTop, Thanks(usize), Update, Tab(usize), Sect(usize), Close, Gear, Win, Add, Search, Back, Hero, Tile(usize), Row(usize), Part(usize), Opt(usize), Smaller, Bigger, OvTest, Tab2(usize), Go(usize), Note(usize), Choice(usize, usize), Less(usize), More(usize), Slide(usize), Colour(usize), Auto(usize), ColourReset, Ring(usize), RingMid(usize), RingUnder(usize), RingUp(usize), RingDown(usize), RingReset, Key(usize), BdLess, BdMore, Extra, Block(usize), Pick, WinBack, TrSee, TrPut, TrTongue, TrReset, Style(usize), Mix(usize, usize), MixBack, StyleName, KeyRow(usize), KeyOn(usize), KeyBack(usize), Recap, Backup(usize), BackupNote, Deck, DeckNote, Look(usize), LookStyle(usize), LookPlace(usize), LookSize(usize), LookOff(usize), LookAdd, CutPick, CutHear, CutNote, CutAll, CutOne, CutHow, Head(&'static str), Say(&'static str), Fold, Spot(usize), Card(usize), Pull(usize) }
+pub enum Hit { None, Regain(usize), RegainNote, Clearer, Colours(usize), PaintPart(usize), Paint(usize), PaintBack, Pin, News(usize), NewsHead(usize), ThanksTop, Thanks(usize), Update, Tab(usize), Sect(usize), Close, Gear, Support, Add, Search, Back, Hero, Tile(usize), Row(usize), Part(usize), Opt(usize), Smaller, Bigger, OvTest, Tab2(usize), Go(usize), Note(usize), Choice(usize, usize), Less(usize), More(usize), Slide(usize), Colour(usize), Auto(usize), ColourReset, Ring(usize), RingMid(usize), RingUnder(usize), RingUp(usize), RingDown(usize), RingReset, Key(usize), BdLess, BdMore, Extra, Block(usize), Pick, WinBack, TrSee, TrPut, TrTongue, TrReset, Style(usize), Mix(usize, usize), MixBack, StyleName, KeyRow(usize), KeyOn(usize), KeyBack(usize), Recap, Backup(usize), BackupNote, Deck, DeckNote, Look(usize), LookStyle(usize), LookPlace(usize), LookSize(usize), LookOff(usize), LookAdd, CutPick, CutHear, CutNote, CutAll, CutOne, CutHow, Head(&'static str), Say(&'static str), Fold, Spot(usize), Card(usize), Pull(usize) }
 /// The parts with a theme of their own, in Panel::tt; the panel and its settings have Panel::t
 pub const CLOCK: usize = 0;
 pub const NOTCH: usize = 1;
@@ -976,7 +976,7 @@ impl Panel {
         let h = ((self.gear_y() - HEAD) / l.len() as f32).min(TAB);
         (l, h)
     }
-    fn gear_y(&self) -> f32 { self.ht - 16.0 - TAB - if self.s.on("winset") { 40.0 } else { 0.0 } }
+    fn gear_y(&self) -> f32 { self.ht - 16.0 - TAB - if self.s.on("support") { 34.0 } else { 0.0 } }
     /// columns, tile width, tile height. A bigger panel has room for more: the icons grow only a
     /// touch, and only while all of them still fit.
     fn cells(&self) -> (usize, f32, f32) {
@@ -1015,7 +1015,7 @@ impl Panel {
     }
     pub fn at(&self, x: f32, y: f32) -> Hit {
         if x > self.w - RAIL + 4.0 {
-            if self.s.on("winset") && y > self.ht - 54.0 { return Hit::Win; }
+            if self.s.on("support") && y > self.ht - 46.0 { return Hit::Support; }
             let g = self.gear_y();
             if y >= g && y < g + TAB { return Hit::Gear; }
             let (l, th) = self.rail();
@@ -1393,7 +1393,7 @@ impl Panel {
             let (g, on) = (self.gear_y(), hot(Hit::Gear)); // Duskayde's own settings
             p.neon(w - RAIL / 2.0, g + 23.0, 26.0, &t, on);
             p.text("SETTINGS", rect(w - RAIL + 8.0, g + 38.0, RAIL - 16.0, 18.0), 11.5, true, if on { t.text } else { t.dim }, Al::C);
-            if self.s.on("winset") { p.icon('\u{E713}', rect(w - RAIL + 8.0, h - 47.0, RAIL - 16.0, 30.0), 19.0, if hot(Hit::Win) { t.text } else { t.dim }) } // Windows' own
+            if self.s.on("support") { p.icon(crate::support::GLYPH, rect(w - RAIL + 8.0, h - 42.0, RAIL - 16.0, 26.0), 14.0, if hot(Hit::Support) { t.text } else { t.dim.a(0.6) }) } // small and quiet: nobody has to
             for i in 0..3 { // the corner you can pull
                 for j in 0..=i { p.fill(rect(w - 8.0 - j as f32 * 4.0, h - 16.0 + i as f32 * 4.0, 1.6, 1.6), 0.8, t.dim.a(0.55)) }
             }
@@ -1690,7 +1690,7 @@ impl Panel {
             Hit::Tab(i) => if i != self.tab || self.page != Page::Tab { self.play(Ev::Tab); self.typing = None; self.li.part = 0; self.open(Page::Tab, i) },
             Hit::Back => self.open(Page::Tab, 0),
             Hit::Gear => { self.typing = None; self.settings(2) }
-            Hit::Win => shell::run("ms-settings:"),
+            Hit::Support => crate::support::open(),
             Hit::Hero => if let Some(h) = &self.hero {
                 self.play(Ev::Open);
                 shell::run(&h.path.to_string_lossy());

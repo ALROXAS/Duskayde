@@ -29,7 +29,7 @@ pub const OPTS: &[(&str, &str, &str, bool)] = &[
     ("arrange", "DRAG TO ARRANGE", "Pull an icon to move it, or onto a tab", true),
     ("drop", "DROP TO ADD", "Drop files from Windows on the panel", true),
     ("search", "SEARCH", "Magnifier at the top", true),
-    ("winset", "WINDOWS SETTINGS", "The gear at the bottom right", true),
+    ("support", "SUPPORT", "In the panel and under WHAT'S NEW", true),
     ("sound", "SOUNDS", "When you open something. Pick yours below", true),
     ("snd_more", "TABS AND SWITCHES", "They sound too, a little softer", true),
     ("snd_start", "START MENU", "When it comes and goes", false),

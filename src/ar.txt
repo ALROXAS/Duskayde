@@ -33,8 +33,8 @@ Pull an icon to move it, or onto a tab	اسحب أيقونة لنقلها، أو
 DROP TO ADD	الإفلات للإضافة
 Drop files from Windows on the panel	أفلت ملفات من ويندوز على اللوحة
 Magnifier at the top	العدسة في الأعلى
-WINDOWS SETTINGS	إعدادات ويندوز
-The gear at the bottom right	الترس في الأسفل
+SUPPORT	ادعمني
+In the panel and under WHAT'S NEW	في اللوحة وتحت ما الجديد
 SOUNDS	الأصوات
 When you open something. Pick yours below	عندما تفتح شيئاً. اختر صوتك في الأسفل
 TABS AND SWITCHES	التبويبات والمفاتيح
