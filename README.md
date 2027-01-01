@@ -9,7 +9,7 @@ A dark desktop for people who play: one small program in Rust, for Windows 10 an
 - **Mic filter** measured from your own voice, and an equalizer for your headphones
 - English and Arabic. Every part can be switched off
 
-**Download:** [Duskayde-Setup.exe](https://github.com/ALROXAS/Duskayde/releases/latest/download/Duskayde-Setup.exe). It brings itself up to date after that.
+**Download:** [Duskayde-Setup.exe](https://github.com/ALROXGR/Duskayde/releases/latest/download/Duskayde-Setup.exe). It brings itself up to date after that.
 
 ---
 
@@ -26,6 +26,6 @@ A dark desktop for people who play: one small program in Rust, for Windows 10 an
 - **فلتر المايك** مقاس على صوتك، ومعادل صوت للسماعة
 - عربي وإنجليزي، وكل جزء تقدر توقفه
 
-**التحميل:** [Duskayde-Setup.exe](https://github.com/ALROXAS/Duskayde/releases/latest/download/Duskayde-Setup.exe)، وبعدها يحدّث نفسه.
+**التحميل:** [Duskayde-Setup.exe](https://github.com/ALROXGR/Duskayde/releases/latest/download/Duskayde-Setup.exe)، وبعدها يحدّث نفسه.
 
 </div>
