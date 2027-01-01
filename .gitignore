@@ -1,0 +1,19 @@
+# built, can be made again
+target/
+/Duskayde.exe
+*.old.exe
+
+# this PC's own settings, pictures and logs: never leaves it
+/data/
+/panel.cfg
+
+# big downloads (ffmpeg, translation model): over GitHub's 100 MB a file
+/tools/
+
+# names and lists of one's own builds, see src/extra.rs
+/private/
+
+# signing keys
+*.key
+*.pem
+*.pfx

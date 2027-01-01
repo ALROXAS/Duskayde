@@ -1,0 +1,2626 @@
+Your games and apps on the desktop. Off = all gone	ألعابك وبرامجك على سطح المكتب. إيقاف = تختفي كلها
+Mods, downloads, optimize without your games	المودات والتنزيلات والتسريع بدون ألعابك
+PANEL STAYS	اللوحة تبقى
+Stays on the desktop. Off = when you open it	تبقى على سطح المكتب. إيقاف = عند فتحها فقط
+Pull a corner. The edges = more room	اسحب زاوية. الأطراف = مساحة أكبر
+Opens once after an update	تفتح مرة واحدة بعد كل تحديث
+A page beside WHAT'S NEW	صفحة بجانب «ما الجديد»
+MOVING BACKGROUND	خلفية متحركة
+Off = it stands still	إيقاف = تبقى ثابتة
+LIGHT ON THE EDGE	ضوء على الحافة
+Two lights run around the panel	ضوءان يدوران حول اللوحة
+SMOOTH MOTION	حركة ناعمة
+Things glide instead of jumping	الأشياء تنزلق بدل أن تقفز
+Gone from the PC = gone from the panel. It can come back	ما حُذف من الجهاز يختفي من اللوحة، ويمكن أن يعود
+Right click VAULT for your own picture. Off = only its letter	كليك يمين على الخزنة لوضع صورتك. إيقاف = حرفها فقط
+Big picture of your last game	صورة كبيرة لآخر لعبة لعبتها
+GAME LOGO	شعار اللعبة
+Its logo instead of its name, when there is one	شعارها بدل اسمها إن وُجد
+MOVING PICTURE	صورة متحركة
+That picture drifts slowly	تلك الصورة تنساب ببطء
+FOLLOWS THE MOUSE	تتبع الماوس
+The background leans a little to your mouse	الخلفية تميل قليلاً نحو الماوس
+ICONS GROW	الأيقونات تكبر
+A touch, when the panel has room. Off = never	قليلاً عندما تتسع اللوحة. إيقاف = أبداً
+INFO CARD	بطاقة المعلومات
+Rest the mouse on an icon: hours, week, prizes	ضع الماوس على أيقونة: الساعات والأسبوع والإنجازات
+PICTURE ON THE CARD	صورة على البطاقة
+The game's own picture and logo behind it	صورة اللعبة وشعارها في الخلف
+STEAM'S NUMBERS	أرقام Steam
+Your real hours and achievements, from this PC	ساعاتك وإنجازاتك الحقيقية من هذا الجهاز
+DRAG TO ARRANGE	السحب للترتيب
+Pull an icon to move it, or onto a tab	اسحب أيقونة لنقلها، أو إلى تبويب آخر
+DROP TO ADD	الإفلات للإضافة
+Drop files from Windows on the panel	أفلت ملفات من ويندوز على اللوحة
+Magnifier at the top	العدسة في الأعلى
+WINDOWS SETTINGS	إعدادات ويندوز
+The gear at the bottom right	الترس في الأسفل
+SOUNDS	الأصوات
+When you open something. Pick yours below	عندما تفتح شيئاً. اختر صوتك في الأسفل
+TABS AND SWITCHES	التبويبات والمفاتيح
+They sound too, a little softer	لها صوت أيضاً، أخف قليلاً
+When it comes and goes	عندما تظهر وتختفي
+A very soft one over every icon	صوت خفيف جداً فوق كل أيقونة
+LAUNCH WAVE	موجة التشغيل
+A ring of light when you open something	حلقة ضوء عندما تفتح شيئاً
+SHINE	لمعة
+Light runs over the icon under the mouse	ضوء يمر على الأيقونة تحت الماوس
+ICON BY THE CLOCK	أيقونة بجانب الساعة
+Bottom right, behind the arrow. Alerts need it	في الأسفل خلف السهم. التنبيهات تحتاجها
+START WITH WINDOWS	يعمل مع ويندوز
+Opens by itself when the PC starts	يفتح وحده عند تشغيل الجهاز
+At the top of the screen: point at it and it opens	في أعلى الشاشة: أشر إليه فيفتح
+What plays, with its buttons	ما يعمل الآن مع أزراره
+VIDEOS	الفيديو
+YouTube, films ... Off = nobody sees them there	يوتيوب والأفلام ... إيقاف = لا يراها أحد هناك
+LOUDNESS OF THE AUDIO	مستوى المقطع
+Its own slider: only what plays	شريط خاص به: ما يعمل الآن فقط
+10 SECONDS BACK + ON	10 ثوانٍ للخلف والأمام
+Two more buttons for long videos	زران إضافيان للمقاطع الطويلة
+COVER = ITS PROGRAM	الغلاف = برنامجه
+Press the cover and the program comes up	اضغط الغلاف فيظهر البرنامج
+MOVING WAVES	أمواج متحركة
+Next to what plays, they follow how loud it is	بجانب ما يعمل، تتبع قوة الصوت
+TIME LEFT	الوقت المتبقي
+How long it still plays, in the closed notch	كم بقي على نهايته، في النوتش المغلق
+REPEAT + SHUFFLE	تكرار + عشوائي
+Two more buttons, where the program has them	زران إضافيان إذا كان البرنامج يدعمهما
+How long you played today and in 7 days	كم لعبت اليوم وفي آخر 7 أيام
+A button that silences it in every program, and a red sign	زر يكتم المايك في كل البرامج، مع علامة حمراء
+SOUND OUTPUT	مخرج الصوت
+One press between the two you used last, or pick one	ضغطة تبدّل بين آخر جهازين، أو اختر واحداً
+Your last game, one press starts it	آخر لعبة لك، ضغطة واحدة تشغّلها
+Mouse, headset, controller, phone	الماوس والسماعة ويد التحكم والجوال
+BATTERY WHEN CLOSED	البطارية وهو مغلق
+A small ring for the one that is emptiest	حلقة صغيرة للجهاز الأقل شحناً
+BATTERY LOW	البطارية منخفضة
+Says it once when one gets low	ينبهك مرة واحدة عندما تنخفض
+SONY PAD, BLUETOOTH	يد سوني، بلوتوث
+Off if an old game misses the pad	أوقفه إذا لم تتعرف لعبة قديمة على اليد
+EYES	عيون
+They wait while you are away	تنتظرك وأنت بعيد
+WHAT PLAYS NEXT	ما يعمل بعده
+The name of the next one	اسم المقطع التالي
+COLOURS OF THE COVER	ألوان الغلاف
+NEON takes them from its picture too	نيون يأخذها من صورته أيضاً
+BOARD PAGE	صفحة اللوح
+Calendar, timer, batteries ... you choose	تقويم ومؤقت وبطاريات ... أنت تختار
+BOXES UNDER THE AUDIO	مربعات تحت الصوت
+MIDNIGHT, COVER: they stay while it plays	منتصف الليل والغلاف: تبقى أثناء التشغيل
+It grows for a moment: download done, headset, microphone	يكبر للحظة: انتهاء تنزيل، سماعة، مايك
+LOUDNESS NOTICE	تنبيه مستوى الصوت
+Also when it gets louder or quieter	أيضاً عندما يعلو الصوت أو ينخفض
+NOTICES IN GAMES	التنبيهات داخل الألعاب
+Off = in a game only what you did with a key	إيقاف = داخل اللعبة فقط ما فعلته بزر
+READINGS IN IT	قراءات الجهاز فيه
+Processor, graphics card, RAM in place of the buttons	المعالج وكرت الشاشة والرام مكان الأزرار
+DOWNLOADS IN IT	التنزيلات فيه
+How far a download is, while one runs	أين وصل التنزيل أثناء عمله
+GAMES PAGE	صفحة الألعاب
+Your last games, one click starts them	آخر ألعابك، ضغطة واحدة تشغّلها
+Drag files in, drag them out later somewhere else	اسحب الملفات إليه، ثم اسحبها لاحقاً إلى مكان آخر
+TOOLS PAGE	صفحة الأدوات
+Quick buttons, SOUND, COPIED and TIMER	أزرار سريعة والصوت والمنسوخات والمؤقت
+SOUND PAGE	صفحة الصوت
+The loudness of each program by itself	مستوى صوت كل برنامج وحده
+COPIED TEXTS	النصوص المنسوخة
+The last ones, kept only while Duskayde runs	آخر ما نسخته، تبقى فقط أثناء عمل Duskayde
+Counts down, also in the closed notch	عد تنازلي، يظهر أيضاً في النوتش المغلق
+In the timer: four rounds of work and rest	في المؤقت: أربع جولات عمل وراحة
+TIMER OVER GAMES	المؤقت فوق الألعاب
+Shows itself when the time is up, also in a game	يظهر عند انتهاء الوقت، حتى داخل اللعبة
+TIMER SOUND	صوت المؤقت
+When the time is up	عند انتهاء الوقت
+WHEEL = LOUDNESS	العجلة = مستوى الصوت
+Turn the mouse wheel over it	حرّك عجلة الماوس فوقه
+GONE IN GAMES	يختفي في الألعاب
+And while a video fills the screen	وعندما يملأ فيديو الشاشة
+OVER BIG WINDOWS	فوق النوافذ الكبيرة
+Off = it waits at the top edge, rest the mouse there	إيقاف = ينتظر عند الحافة العليا، ضع الماوس هناك
+Always on the screen your mouse is on	دائماً على الشاشة التي فيها الماوس
+NOTCH KEY	زر النوتش
+Opens and closes it, also in a game	يفتحه ويغلقه، حتى داخل اللعبة
+SHELF KEY	زر الرف
+Opens the notch with your files	يفتح النوتش على ملفاتك
+COPIED KEY	زر المنسوخات
+Opens the notch with your copied texts	يفتح النوتش على نصوصك المنسوخة
+SOUND KEY	زر الصوت
+Opens the notch with the loudness of each program	يفتح النوتش على مستوى صوت كل برنامج
+TIMER KEY	زر المؤقت
+Opens the notch with the timer	يفتح النوتش على المؤقت
+MICROPHONE KEY	زر المايك
+Silences your microphone and back, also in a game	يكتم المايك ويعيده، حتى داخل اللعبة
+OUTPUT KEY	زر مخرج الصوت
+The other headset or speakers, also in a game	السماعة الأخرى أو مكبر الصوت، حتى داخل اللعبة
+REPEAT KEY	زر التكرار
+All, this one, or off, also in a game	الكل، هذا فقط، أو إيقاف، حتى داخل اللعبة
+SHUFFLE KEY	زر العشوائي
+Mixes them or not, also in a game	يخلطها أو لا، حتى داخل اللعبة
+BOARD KEY	زر اللوح
+Opens the notch with your board	يفتح النوتش على لوحك
+BATTERIES KEY	زر البطاريات
+Opens the notch with all your batteries	يفتح النوتش على كل بطارياتك
+VOLUME KEY	زر مستويات الصوت
+Every program, over your game	كل برنامج، فوق لعبتك
+ARROW KEYS	أزرار الأسهم
+Up, down = program, sides = sound	أعلى وأسفل = البرنامج، الجانبان = الصوت
+CONTROLLER BUTTON	زر يد التحكم
+HOME opens it big. Arrows, X = silent	زر HOME يفتحه كبيراً. الأسهم، X = كتم
+HOME ONLY FOR THIS	زر HOME لهذا فقط
+Steam and Xbox Game Bar leave it alone	لا يستخدمه Steam ولا Xbox Game Bar
+RESTART STEAM FOR IT	إعادة تشغيل Steam لأجله
+Once, when no game runs	مرة واحدة، عندما لا تعمل أي لعبة
+GAME WAITS MEANWHILE	اللعبة تنتظر
+Your presses do not reach the game	ضغطاتك لا تصل إلى اللعبة
+FREE THE MOUSE	تحرير الماوس
+When the game hides or holds it	عندما تخفيه اللعبة أو تحبسه
+AUDIO LOUDER KEY	زر رفع صوت المقطع
+Only what plays, also in a game	ما يعمل الآن فقط، حتى داخل اللعبة
+AUDIO QUIETER KEY	زر خفض صوت المقطع
+PANEL + CLOCK KEY	زر اللوحة + الساعة
+Hides and shows both, over any window	يخفي ويظهر الاثنين، فوق أي نافذة
+PANEL KEY	زر اللوحة
+Hides and shows only the panel	يخفي ويظهر اللوحة فقط
+NEW TASK KEY	زر مهمة جديدة
+Writes into TO DO, from anywhere	يكتب في المهام من أي مكان
+CLOCK KEY	زر الساعة
+Hides and shows only the clock	يخفي ويظهر الساعة فقط
+DESKTOP SWITCH KEY	زر تبديل سطح المكتب
+Your shortcuts back on the desktop, and back here	اختصاراتك تعود إلى سطح المكتب، ثم إلى هنا
+DUSKAYDE UPDATES	تحديثات Duskayde
+Looks by itself now and then. You press UPDATE	يبحث وحده بين حين وآخر. وأنت تضغط تحديث
+Edges and title bars of all windows in colour	حواف وعناوين كل النوافذ بالألوان
+COLOURS FROM YOUR WALLPAPER	ألوان من خلفيتك
+Everything takes them by itself	كل شيء يأخذها وحده
+Their colours from your wallpaper	ألوانها من خلفيتك
+Its colours from your wallpaper	ألوانه من خلفيتك
+Its main colour. Those you picked stay	لونه الأساسي. ما اخترته أنت يبقى
+Box and edge. Those you picked stay	الصندوق والحافة. ما اخترته أنت يبقى
+EDGES LIKE THE WALLPAPER	حواف مثل الخلفية
+Needs WINDOW EDGES to be on	يحتاج تشغيل «حواف النوافذ»
+Clock and readings on the desktop	الساعة وقراءات الجهاز على سطح المكتب
+Next to the time	بجانب الوقت
+24 HOURS	نظام 24 ساعة
+18:30 instead of 6:30 PM	18:30 بدل 6:30 PM
+ROUND GAUGES	عدادات دائرية
+Off = bars	إيقاف = أشرطة
+TEMPERATURES	درجات الحرارة
+Processor and graphics card	المعالج وكرت الشاشة
+Download and upload right now	التنزيل والرفع في هذه اللحظة
+DRIVES	الأقراص
+Free space of every drive	المساحة الفارغة في كل قرص
+SMOOTH GAUGES	عدادات ناعمة
+They glide to the new number	تنزلق إلى الرقم الجديد
+Beside the time: what comes in, how far, how long	بجانب الوقت: ما الذي ينزل، وأين وصل، وكم بقي
+SECONDS LINE	خط الثواني
+Fills up under the time, once a minute	يمتلئ تحت الوقت مرة كل دقيقة
+GAME LINE	سطر اللعبة
+While you play: the game and for how long	وأنت تلعب: اسم اللعبة ومدة اللعب
+Beside the clock. Drag them anywhere	بجانب الساعة. اسحبها إلى أي مكان
+In place of the clock. Drag them anywhere	مكان الساعة. اسحبها إلى أي مكان
+Of your city, from open-meteo.com	طقس مدينتك من open-meteo.com
+Processor, graphics card and RAM	المعالج وكرت الشاشة والرام
+Download and upload under them	التنزيل والرفع تحتها
+Free space of every drive under them	المساحة الفارغة لكل قرص تحتها
+MANY COLOURS	ألوان كثيرة
+Off = only those of your theme	إيقاف = ألوان ثيمك فقط
+WAY OF THE SUN	مسار الشمس
+CLICK A GAME	الضغط على لعبة
+It opens. Off = nothing happens	تفتح اللعبة. إيقاف = لا يحدث شيء
+PIXEL BACKGROUND	خلفية بكسل
+A lake that moves, over yours	بحيرة متحركة فوق خلفيتك
+ON EVERY SCREEN	على كل الشاشات
+That background on all of them	تلك الخلفية عليها كلها
+PIXEL TASKBAR	شريط مهام بكسل
+Square boxes, the strip in dots	مربعات حادة، والشريط بالنقاط
+LANTERNS OF YOUR TASKS	فوانيس مهامك
+Over the lake, with the name. Done = it glows	فوق البحيرة مع الاسم. أُنجزت = تضيء
+Your audio on a disc. Click = pause, drag the arm	صوتك على قرص. ضغطة = إيقاف مؤقت، اسحب الذراع
+The big clock of the themes, on any background. Your picture fits in it	ساعة الثيمات الكبيرة على أي خلفية. صورتك تدخل فيها
+MIX THEMES	خلط الثيمات
+Off = every part is that of your theme	إيقاف = كل جزء من ثيمك
+THEMES IN MY COLOURS	الثيمات بألواني
+Also their backgrounds take the colour you pick	خلفياتها أيضاً تأخذ اللون الذي تختاره
+THEME ON THE GAMES PANEL	الثيم على لوحة الألعاب
+The panel takes the shapes of your theme	اللوحة تأخذ أشكال ثيمك
+MIX THEMES KEY	زر خلط الثيمات
+Your mix or the plain theme, from anywhere	خلطتك أو الثيم كما هو، من أي مكان
+TURNTABLE GLOWS	القرص الدوّار يضيء
+Its light moves with the sound	ضوؤه يتحرك مع الصوت
+Burns while you work. Click = start or wait	تشتعل أثناء عملك. ضغطة = ابدأ أو انتظر
+EMBER BACKGROUND	خلفية الجمر
+A castle under an eclipse, over yours	قلعة تحت الكسوف فوق خلفيتك
+EMBER TASKBAR	شريط مهام الجمر
+Dark boxes with a gold edge	مربعات داكنة بحافة ذهبية
+IT MOVES	تتحرك
+Off = all stands still, lightest for the PC	إيقاف = كل شيء ثابت، الأخف على الجهاز
+FIRE AROUND THE CLOCK	نار حول الساعة
+Off = a calm line of light	إيقاف = خط ضوء هادئ
+TORCHES	مشاعل
+One for each task. Done = it burns	واحد لكل مهمة. أُنجزت = يشتعل
+ECLIPSES OF YOUR TASKS	كسوف لكل مهمة
+Each with its name. Done = it burns and joins the next	كل واحد باسمه. أُنجزت = يشتعل ويتصل بالتالي
+FLYING EMBERS	شرر متطاير
+More of them when the PC works hard	يزيد كلما اشتغل الجهاز أكثر
+STAINED BACKGROUND	خلفية الزجاج الملوّن
+A floor of coloured glass under northern lights	أرضية من زجاج ملوّن تحت الشفق القطبي
+STAINED TASKBAR	شريط مهام الزجاج الملوّن
+Blue boxes with a bright edge	مربعات زرقاء بحافة لامعة
+LIGHT FOR EACH TASK	ضوء لكل مهمة
+Done = its part of the glass lights up	أُنجزت = يضيء جزؤها من الزجاج
+FLOWERS OF YOUR TASKS	زهور مهامك
+Glass, with the name. Done = it opens and shines	من زجاج مع الاسم. أُنجزت = تتفتح وتلمع
+THE CRYSTAL	الكريستال
+Turns over the glass	يدور فوق الزجاج
+FLYING PIECES	قطع طائرة
+Glass around the crystal	زجاج حول الكريستال
+BEAMS OF LIGHT	أشعة ضوء
+Out of the glass	تخرج من الزجاج
+UPROAR BACKGROUND	خلفية الضجّة
+A red poster: moon, burst and two cities	ملصق أحمر: قمر وانفجار ومدينتان
+UPROAR TASKBAR	شريط مهام الضجّة
+Black shards with a white edge	شظايا سوداء بحافة بيضاء
+STARS OF YOUR TASKS	نجوم مهامك
+Each with its name. Done = red, on one string	كل واحدة باسمها. أُنجزت = حمراء على خيط واحد
+CITY LIGHTS	أضواء المدينة
+They dance to all you hear. Nothing is recorded	تتحرك مع كل ما تسمعه. لا شيء يُسجَّل
+RAYS TURN	الأشعة تدور
+Faster when the PC works hard	أسرع كلما اشتغل الجهاز أكثر
+JOB DONE	مهمة أُنجزت
+A banner for each task you finish	لافتة لكل مهمة تنهيها
+GALAXY BACKGROUND	خلفية المجرّة
+A spiral of stars over clouds	دوامة نجوم فوق الغيوم
+GALAXY TASKBAR	شريط مهام المجرّة
+Dark glass	زجاج داكن
+Done = it shines and joins the next	أُنجزت = تلمع وتتصل بالتالية
+METEORS	شهب
+Now and then, and for each task you finish	بين حين وآخر، ومع كل مهمة تنهيها
+THE GALAXY TURNS	المجرّة تدور
+CLOUDS	غيوم
+At the lower edge	عند الحافة السفلى
+INK BACKGROUND	خلفية الحبر
+A river and mountains on old paper, over yours	نهر وجبال على ورق قديم فوق خلفيتك
+INK TASKBAR	شريط مهام الحبر
+Dark boxes out of a brush	مربعات داكنة بضربة فرشاة
+CRANES	طيور الكركي
+Five of them fly by	خمسة منها تطير
+Each with its name. Done = it lights up and flies	كل واحد باسمه. أُنجزت = يضيء ويطير
+BOAT	قارب
+Someone fishes on the river	شخص يصطاد في النهر
+MIST	ضباب خفيف
+Between the mountains	بين الجبال
+FLYING PETALS	بتلات متطايرة
+Only in clear weather	في الجو الصافي فقط
+FOG	ضباب
+Drifts before the castle	ينساب أمام القلعة
+Gym 3 = every 3 days. Click = done	نادي 3 = كل 3 أيام. ضغطة = أُنجز
+NEW REPEAT KEY	زر تكرار جديد
+Writes into REPEAT, from anywhere	يكتب في المتكررات من أي مكان
+The three you played longest	أكثر ثلاث ألعاب لعبتها
+DELETED GAMES TOO	حتى الألعاب المحذوفة
+TOP GAMES counts all you ever played	«أكثر الألعاب» يحسب كل ما لعبته
+Click = done, right click = delete	ضغطة = أُنجز، كليك يمين = حذف
+DUSKAYDE TASKBAR	شريط مهام Duskayde
+The shape above. Off = Windows' own taskbar	الشكل في الأعلى. إيقاف = شريط ويندوز نفسه
+MOVING LOGO	شعار متحرك
+Your own GIF moves on the Windows button	صورة GIF خاصة بك تتحرك على زر ويندوز
+COLOURED EDGE	حافة ملوّنة
+Around the boxes, or on top of the whole bar	حول المربعات، أو فوق الشريط كله
+Its edge from your wallpaper	حافته من خلفيتك
+DARK GLASS	زجاج داكن
+Behind the icons and the writing	خلف الأيقونات والكتابة
+No box and no edge, only the icons and the writing	بلا صندوق ولا حافة، الأيقونات والكتابة فقط
+SEE-THROUGH KEY	زر الشفافية
+Taskbar see-through or not, from anywhere	شريط المهام شفاف أو لا، من أي مكان
+NEON LOGO	شعار نيون
+Your shape in your colours over the Windows button	شكلك بألوانك فوق زر ويندوز
+The other taskbars too, in their own colours	أشرطة المهام الأخرى أيضاً، بألوانها
+Readings and downloads in the free place	القراءات والتنزيلات في المكان الفارغ
+STRIP: READINGS	الشريط: القراءات
+STRIP: INTERNET	الشريط: الإنترنت
+STRIP: DOWNLOADS	الشريط: التنزيلات
+Only while something comes in	فقط عندما ينزل شيء
+STRIP: NO WEATHER	الشريط: بدون طقس
+Windows' weather goes, the strip takes its place	طقس ويندوز يختفي ويأخذ الشريط مكانه
+STRIP: EVERY SCREEN	الشريط: كل الشاشات
+Also on the taskbars of your other screens	أيضاً على أشرطة شاشاتك الأخرى
+MODS BY PROGRAM	المودات حسب البرنامج
+Each program with its mods. Off = icons only	كل برنامج مع موداته. إيقاف = أيقونات فقط
+Small pictures of the mods that have one	صور صغيرة للمودات التي لها صورة
+ALSO MODS THAT ARE OFF	حتى المودات المتوقفة
+Off = the list shows only what is on	إيقاف = تظهر المفعّلة فقط
+Below: your tools without mods of their own	في الأسفل: أدواتك التي ليس لها مودات
+DOWNLOADS PAGE	صفحة التنزيلات
+Newest files and updates, under MODS	أحدث الملفات والتحديثات، تحت المودات
+The newest in your Downloads folder	الأحدث في مجلد التنزيلات
+From NVIDIA and from Windows Update	من NVIDIA ومن تحديثات ويندوز
+Updates of Windows itself	تحديثات ويندوز نفسه
+Newer versions of what is installed	إصدارات أحدث لما هو مثبّت
+LOOK BY ITSELF	يبحث وحده
+Once a day, never while you play. Only looks	مرة في اليوم، وليس أثناء اللعب. يبحث فقط
+TELL ME	نبّهني
+An alert by the clock when there are updates	تنبيه بجانب الساعة عند وجود تحديثات
+OPTIMIZE PAGE	صفحة التسريع
+Clean up and game switches, under DOWNLOADS	التنظيف ومفاتيح الألعاب، تحت التنزيلات
+TIPS	نصائح
+When something in this PC could be faster	عندما يمكن أن يصبح شيء في الجهاز أسرع
+Files nobody needs. Only goes when you click	ملفات لا يحتاجها أحد. تُحذف فقط عندما تضغط
+CLEAN MEMORY	تنظيف الذاكرة
+How full the RAM is, with a button to empty it	كم امتلأ الرام، مع زر لتفريغه
+Harbor, browsers, launchers: what can go	Harbor والمتصفحات والمشغلات: ما يمكن حذفه
+GAME SWITCHES	مفاتيح الألعاب
+What Windows can do for your games	ما يستطيع ويندوز فعله لألعابك
+FASTER, CLEANER WINDOWS	ويندوز أسرع وأنظف
+Ads, tracking, waiting: switches to end them	الإعلانات والتتبع والانتظار: مفاتيح لإيقافها
+Deep clean, refresh the drive, repair Windows	تنظيف عميق وإنعاش القرص وإصلاح ويندوز
+EXTRA APPS	برامج إضافية
+What came with Windows and you can remove	ما جاء مع ويندوز ويمكنك إزالته
+Programs that open by themselves	برامج تفتح وحدها
+An i on every switch and job: what it does, in English or Arabic	علامة i على كل مفتاح ومهمة: ماذا تفعل، بالعربية أو الإنجليزية
+Buttons to Windows' own pages	أزرار إلى صفحات ويندوز نفسه
+MY PC PAGE	صفحة جهازي
+What is in your PC, at the bottom	ما الموجود في جهازك، في الأسفل
+CONVERT PAGE	صفحة التحويل
+Inside DOWNLOADS: drop pictures, sound or video, pick the new format	داخل التنزيلات: أفلت صوراً أو صوتاً أو فيديو واختر الصيغة الجديدة
+ON THE RIGHT CLICK	في كليك يمين
+Right click on a file > Show more options > Convert with Duskayde	كليك يمين على ملف > خيارات إضافية > Convert with Duskayde
+The English of your games in Arabic, over the game	إنجليزية ألعابك بالعربية، فوق اللعبة
+FINDS THE SUBTITLES	يجد الترجمة المكتوبة
+Itself, in any game. Off: only the places you draw	وحده، في أي لعبة. إيقاف: فقط الأماكن التي ترسمها
+STARTS WITH THE GAME	يبدأ مع اللعبة
+By itself, in games where you used it before	وحده، في الألعاب التي استخدمته فيها
+A thin line in your colour around the Arabic	خط رفيع بلونك حول العربي
+ENGLISH TOO	الإنجليزي أيضاً
+Small, above the Arabic	صغير فوق العربي
+COLOURED WRITING	الكتابة الملوّنة
+Looks harder for yellow, blue... Costs more	يبحث أكثر عن الأصفر والأزرق... يستهلك أكثر
+What it translated last, on the page	آخر ما ترجمه، على الصفحة
+ON / OFF KEY	زر التشغيل / الإيقاف
+Starts and stops it while you play	يبدأ ويوقف أثناء اللعب
+SECOND ON / OFF KEYS	زر تشغيل / إيقاف ثانٍ
+For games that let the first ones through badly	للألعاب التي لا يصل فيها الأول جيداً
+WHOLE SCREEN KEY	زر الشاشة كاملة
+Menus and notes too, until you press it again	القوائم والملاحظات أيضاً، حتى تضغطه مرة ثانية
+PLACES KEY	زر الأماكن
+Draw where the subtitles of this game are	ارسم أين تظهر الترجمة في هذه اللعبة
+In TOOLS: a filter made for your own voice	في الأدوات: فلتر مصنوع لصوتك أنت
+Windows forgot your filter? It comes back by itself	نسي ويندوز فلترك؟ يعود وحده
+A small alert when it was brought back	تنبيه صغير عندما يعود
+PRESET KEY	زر الفلتر
+The filter of your microphone on or off, any time	فلتر المايك يعمل أو يتوقف في أي وقت
+For SteelSeries Sonar and Wave Link	لـ SteelSeries Sonar و Wave Link
+Neutral, clear, warm or radio, over your own filter	محايد أو واضح أو دافئ أو إذاعي، فوق فلترك
+NEXT VOICE KEY	زر الصوت التالي
+Goes to the next ready voice, also in a game	ينتقل إلى الصوت الجاهز التالي، حتى داخل اللعبة
+START mends words and noise, not your tone or loudness	زر ابدأ يصلح الكلمات والضجيج، لا نبرتك ولا قوة صوتك
+LIVE LEVEL	المستوى المباشر
+Before and after, while the page is open	قبل وبعد، أثناء فتح الصفحة
+Keep filters, add text files, change with one click	احفظ الفلاتر وأضف ملفات نصية وبدّل بضغطة
+CANCEL KEY	زر الإلغاء
+Stops a recording of your voice. Only taken while it listens	يلغي تسجيل صوتك. يعمل فقط أثناء الاستماع
+NEXT PRESET KEY	زر الفلتر التالي
+Goes to your next preset, also in a game	ينتقل إلى فلترك التالي، حتى داخل اللعبة
+In TOOLS: an equalizer for everything you hear	في الأدوات: معادل صوت لكل ما تسمعه
+Offers to bring your filters here while you still use it	يعرض نقل فلاترك إلى هنا ما دمت تستخدمه
+FILTER KEY	زر الفلتر
+The filter of your headphones on or off, any time	فلتر السماعة يعمل أو يتوقف في أي وقت
+DUSKAYDE START MENU	قائمة ابدأ من Duskayde
+On the Windows key. Windows' own: Ctrl + Esc	على زر ويندوز. قائمة ويندوز نفسها: Ctrl + Esc
+WINDOWS BUTTON TOO	زر ويندوز أيضاً
+A click on it opens this one. Off = only the key	الضغط عليه يفتح هذه القائمة. إيقاف = الزر في الكيبورد فقط
+IN GAMES TOO	داخل الألعاب أيضاً
+The key opens this one while you play. Off = the one of Windows	الزر يفتح هذه القائمة وأنت تلعب. إيقاف = قائمة ويندوز
+The list on its right side	القائمة على جانبها
+BIGGER / SMALLER IN IT	تكبير / تصغير بداخلها
+Two buttons over each list, or Ctrl + mouse wheel. The menu itself stays	زران فوق كل قائمة، أو Ctrl + عجلة الماوس. حجم القائمة نفسها يبقى
+TASK MANAGER BUTTON	زر مدير المهام
+Bottom right, next to the folder	في الأسفل بجانب المجلد
+POWER BUTTON	زر الطاقة
+Sleep, restart, shut down	سكون، إعادة تشغيل، إيقاف التشغيل
+RIGHT CLICK PANEL	لوحة كليك يمين
+Slides in on the right: administrator, add or remove, its folder, properties, uninstall	تنزلق من الجانب: تشغيل كمسؤول، إضافة أو إزالة، مجلده، خصائصه، إلغاء تثبيته
+ADD YOUR OWN	أضف ما تريد
+Drag programs, files or folders in, use the + button, or a right click in the search	اسحب برامج أو ملفات أو مجلدات، أو زر +، أو كليك يمين في البحث
+Its settings and folders too. Nothing from the web	إعداداته ومجلداته أيضاً. لا شيء من الإنترنت
+Bottom right, next to the power button	في الأسفل بجانب زر الطاقة
+BIG POWER MENU	قائمة طاقة كبيرة
+Large buttons in your colours, not the plain list	أزرار كبيرة بألوانك، وليست القائمة العادية
+COUNT PLAY TIME	حساب وقت اللعب
+For your games, shown under CONTINUE	لألعابك، يظهر تحت «أكمل اللعب»
+GAME BOOST	دفعة للألعاب
+High performance power, wallpaper paused	طاقة الأداء العالي، والخلفية المتحركة تتوقف
+END STUCK GAMES	إنهاء الألعاب العالقة
+Closed, but still in memory after half a minute: it is ended	أُغلقت لكنها بقيت في الذاكرة نصف دقيقة: تُنهى
+SAVE BACKUP	نسخ الحفظات احتياطياً
+Copies a game's saves when you start it	ينسخ ملفات حفظ اللعبة عندما تشغّلها
+When a game closes: time, FPS and highest heat	عند إغلاق اللعبة: الوقت والفريمات وأعلى حرارة
+They move with what you hear. Off = no waves	تتحرك مع ما تسمعه. إيقاف = بدون أمواج
+LIGHT AT THE MOUSE	ضوء عند الماوس
+It follows your mouse over the taskbar	يتبع الماوس فوق شريط المهام
+LIGHT UNDER THE PROGRAM	ضوء تحت البرنامج
+Under the one you use, it glides to the next	تحت البرنامج الذي تستخدمه، وينزلق إلى التالي
+STRIP: AUDIO	الشريط: الصوت
+Click = pause. Right click = next, looks	ضغطة = إيقاف مؤقت. كليك يمين = التالي والأشكال
+STRIP: CLOCK	الشريط: الساعة
+Numbers, hands or words	أرقام أو عقارب أو كلمات
+STRIP: MICROPHONE	الشريط: المايك
+One click mutes it and brings it back	ضغطة تكتمه وضغطة تعيده
+LAST SUMMARY KEY	زر آخر ملخص
+Shows the last summary again, any time	يعرض آخر ملخص مرة ثانية في أي وقت
+BACKUP KEY	زر النسخ الاحتياطي
+Saves all your settings to a file at once	يحفظ كل إعداداتك في ملف مباشرة
+FPS and readings over your game	الفريمات وقراءات الجهاز فوق لعبتك
+ONLY OVER GAMES	فوق الألعاب فقط
+Full screen or in a window. Off = over everything	شاشة كاملة أو نافذة. إيقاف = فوق كل شيء
+Its style, corner and size, kept for that game	شكله وزاويته وحجمه، تُحفظ لتلك اللعبة
+NEXT STYLE KEY	زر الشكل التالي
+While you play: another style, kept for this game	أثناء اللعب: شكل آخر، يُحفظ لهذه اللعبة
+NEXT CORNER KEY	زر الزاوية التالية
+While you play: another corner, kept for this game	أثناء اللعب: زاوية أخرى، تُحفظ لهذه اللعبة
+Vulkan games: overlay and screen sharing keep working. Same picture	ألعاب Vulkan: العداد ومشاركة الشاشة يستمران. الصورة نفسها
+ALWAYS ON TOP	دائماً في المقدمة
+Stays over the game while you use something else	يبقى فوق اللعبة وأنت تستخدم شيئاً آخر
+SHOW EVERY PROGRAM	إظهار كل البرامج
+In the list below, not only what runs now	في القائمة بالأسفل، ليس فقط ما يعمل الآن
+BLOCK KEY	زر المنع
+No overlay in the game you play. Again: back	بلا عداد في اللعبة التي تلعبها. مرة ثانية: يعود
+SECOND BLOCK KEYS	زر منع ثانٍ
+Shows on the main screen while this page is open	يظهر على الشاشة الرئيسية أثناء فتح هذه الصفحة
+RINGS LAYOUT KEY	زر ترتيب الحلقات
+Side by side or stacked, while you play	جنباً إلى جنب أو فوق بعضها، أثناء اللعب
+TWO COLOURS	لونان
+The bars run from one colour into the other	الأشرطة تنتقل من لون إلى آخر
+The glowing line runs into a second colour	الخط المضيء ينتقل إلى لون ثانٍ
+SLASHES	خطوط مائلة
+Between one part and the next	بين كل جزء والذي يليه
+LINE UNDER THE FPS	خط تحت الفريمات
+Between the big number and the rest	بين الرقم الكبير والباقي
+BOLD LETTERS	حروف عريضة
+Thick letters; off: thin ones	حروف سميكة؛ إيقاف: حروف رفيعة
+UNITS	الوحدات
+%, MHz, W... behind the numbers	%, MHz, W... خلف الأرقام
+TEXT EDGE	حافة النص
+Around text and rings, readable on any game	حول النص والحلقات، واضح فوق أي لعبة
+Frames per second	عدد الفريمات في الثانية
+GRAPHICS API	واجهة الرسوميات
+What the game draws with: DX11, DX12, Vulkan...	بماذا ترسم اللعبة: DX11, DX12, Vulkan...
+FRAME TIME	زمن الفريم
+Milliseconds per frame	أجزاء من الألف من الثانية لكل فريم
+1% AND 0.1% LOW	أدنى 1% و 0.1%
+The slowest frames of the last 30 seconds	أبطأ فريمات في آخر 30 ثانية
+AVERAGE AND LOWEST	المتوسط والأدنى
+FPS of the last 30 seconds	فريمات آخر 30 ثانية
+FRAME GRAPH	رسم الفريمات
+A line that jumps when the game stutters	خط يقفز عندما تتقطع اللعبة
+Graphics card: load and temperature	كرت الشاشة: الحمل والحرارة
+GPU SPEED AND POWER	سرعة وطاقة كرت الشاشة
+MHz and watts	ميجاهرتز وواط
+GPU POWER LIMIT	حد طاقة كرت الشاشة
+How much of its allowed power it uses	كم يستخدم من الطاقة المسموحة له
+GPU MEMORY SPEED	سرعة ذاكرة كرت الشاشة
+MHz, and how busy that memory is	ميجاهرتز، ومدى انشغال تلك الذاكرة
+Memory of the graphics card, used / all	ذاكرة كرت الشاشة، المستخدم / الكل
+How fast the fans turn	سرعة دوران المراوح
+Processor: load and temperature	المعالج: الحمل والحرارة
+CPU SPEED	سرعة المعالج
+GHz right now	جيجاهرتز في هذه اللحظة
+CPU POWER	طاقة المعالج
+Watts	واط
+Near 100% = the processor holds the game back	قرب 100% = المعالج هو ما يبطئ اللعبة
+Memory of the PC, used / all	ذاكرة الجهاز، المستخدم / الكل
+CACHED RAM	الرام المؤقت
+Kept ready by Windows, free when needed	يحتفظ به ويندوز جاهزاً، ويتركه عند الحاجة
+COMMITTED RAM	الرام المحجوز
+RAM and page file promised to programs	الرام وملف الصفحات الموعودة للبرامج
+RAM OF THE GAME	رام اللعبة
+How much the game itself uses	كم تستخدم اللعبة نفسها
+DRIVE SPEED	سرعة القرص
+Reading and writing right now	القراءة والكتابة في هذه اللحظة
+INTERNET SPEED	سرعة الإنترنت
+How long the game has been open	منذ متى واللعبة مفتوحة
+The time, without leaving the game	الوقت، دون الخروج من اللعبة
+BLOCK A GAME	منع لعبة
+PANEL + CLOCK	اللوحة + الساعة
+LAYOUT KEY	زر الترتيب
+ON / OFF	تشغيل / إيقاف
+WHOLE SCREEN	الشاشة كاملة
+LAST SUMMARY	آخر ملخص
+NEXT STYLE	الشكل التالي
+NEXT CORNER	الزاوية التالية
+SAVE A BACKUP	احفظ نسخة احتياطية
+OR WITH THIS	أو بهذا
+OPEN / CLOSE	فتح / إغلاق
+SHUFFLE	عشوائي
+FILTER ON / OFF	الفلتر تشغيل / إيقاف
+NEXT PRESET	الفلتر الجاهز التالي
+CANCEL LISTENING	إلغاء الاستماع
+AUDIO LOUDER	رفع صوت المقطع
+AUDIO QUIETER	خفض صوت المقطع
+NEXT VOICE	الصوت الجاهز التالي
+NEW TASK	مهمة جديدة
+NEW REPEAT	تكرار جديد
+OVERLAY: BLOCK THIS GAME	العداد: منع هذه اللعبة
+PANEL AND CLOCK	اللوحة والساعة
+DESKTOP SWITCH	تبديل سطح المكتب
+OVERLAY: RINGS LAYOUT	العداد: ترتيب الحلقات
+TRANSLATE: ON / OFF	الترجمة: تشغيل / إيقاف
+TRANSLATE: WHOLE SCREEN	الترجمة: الشاشة كاملة
+TRANSLATE: PLACES	الترجمة: الأماكن
+SUMMARY OF YOUR LAST GAME	ملخص آخر لعبة لك
+OVERLAY: NEXT STYLE	العداد: الشكل التالي
+OVERLAY: NEXT CORNER	العداد: الزاوية التالية
+BLOCK THIS GAME, 2ND KEYS	منع هذه اللعبة، زر ثانٍ
+TRANSLATE, 2ND KEYS	الترجمة، زر ثانٍ
+NOTCH: FILE SHELF	النوتش: رف الملفات
+NOTCH: COPIED TEXTS	النوتش: النصوص المنسوخة
+NOTCH: SOUND	النوتش: الصوت
+NOTCH: TIMER	النوتش: المؤقت
+NOTCH: MICROPHONE ON / OFF	النوتش: المايك تشغيل / إيقاف
+NOTCH: SOUND OUTPUT	النوتش: مخرج الصوت
+AUDIO: REPEAT	الصوت: تكرار
+AUDIO: SHUFFLE	الصوت: عشوائي
+MIC FILTER: ON / OFF	فلتر المايك: تشغيل / إيقاف
+MIC FILTER: NEXT PRESET	فلتر المايك: الفلتر التالي
+MIC FILTER: CANCEL LISTENING	فلتر المايك: إلغاء الاستماع
+HEADPHONES: FILTER ON / OFF	السماعة: الفلتر تشغيل / إيقاف
+NOTCH: BATTERIES	النوتش: البطاريات
+AUDIO: LOUDER	الصوت: رفع
+AUDIO: QUIETER	الصوت: خفض
+NOTCH: BOARD	النوتش: اللوح
+MIC FILTER: NEXT VOICE	فلتر المايك: الصوت التالي
+NOTCH: VOLUME OVER THE GAME	النوتش: مستويات الصوت فوق اللعبة
+TO DO: NEW TASK	المهام: مهمة جديدة
+REPEAT: A NEW ONE	المتكررات: واحدة جديدة
+TASKBAR: SEE-THROUGH	شريط المهام: شفاف
+MIX THEMES: ON / OFF	خلط الثيمات: تشغيل / إيقاف
+Duskayde Crimson	قرمزي Duskayde
+Kingdom Gold	ذهب المملكة
+Cyber Yellow	أصفر سايبر
+Toxic Green	أخضر سام
+Ocean Blue	أزرق المحيط
+Purple Haze	ضباب بنفسجي
+Sakura	ساكورا
+Arctic	قطبي
+Blood Moon	قمر دموي
+Emerald Gold	زمرد وذهب
+Mono	أحادي
+Ember	جمر
+Ink	حبر
+Stained	زجاج ملوّن
+Uproar	ضجّة
+Galaxy	مجرّة
+Red	أحمر
+Steel	فولاذي
+Text	النص
+Dim	خافت
+Bg	الخلفية
+{} h {} min played	{} س {} د لعب
+{} min played	{} د لعب
+The dark spots behind the icons are Windows' own. The free program TranslucentTB takes them away: get it and open it once.	البقع الداكنة خلف الأيقونات من ويندوز نفسه. برنامج TranslucentTB المجاني يزيلها: ثبّته وافتحه مرة واحدة.
+SHOW IT IN THE STORE	اعرضه في المتجر
+The dark spots behind the icons stay because TranslucentTB is not running. Start it, and tick Open at boot in its menu.	البقع الداكنة خلف الأيقونات باقية لأن TranslucentTB لا يعمل. شغّله، وفعّل Open at boot من قائمته.
+START TRANSLUCENTTB	شغّل TRANSLUCENTTB
+TranslucentTB runs, but the taskbar is not clear. Its sign by the clock: Desktop, Clear. Or start it once more.	برنامج TranslucentTB يعمل، لكن شريط المهام غير شفاف. من علامته بجانب الساعة: Desktop ثم Clear. أو شغّله مرة ثانية.
+BOXES	مربعات
+WHOLE WIDTH	بعرض الشاشة
+FLOATING	عائم
+CALENDAR	التقويم
+TIMER	المؤقت
+BATTERIES	البطاريات
+AUDIO	الصوت
+READINGS	قراءات الجهاز
+GAMES	الألعاب
+SHELF	الرف
+COPIED	المنسوخات
+CLOCK	الساعة
+PLAY TIME	وقت اللعب
+NOTHING	لا شيء
+MIC	المايك
+OUTPUT	المخرج
+CONTINUE	أكمل اللعب
+DATE	التاريخ
+BATTERY	البطارية
+PROCESSOR	المعالج
+GRAPHICS	كرت الشاشة
+RAM	الرام
+INTERNET	الإنترنت
+January	يناير
+February	فبراير
+March	مارس
+April	أبريل
+May	مايو
+June	يونيو
+July	يوليو
+August	أغسطس
+September	سبتمبر
+October	أكتوبر
+November	نوفمبر
+December	ديسمبر
+FOCUS	تركيز
+BREAK	راحة
+TODAY	اليوم
+7 DAYS	7 أيام
+Choose what stands here: settings, NOTCH, PLACES	اختر ما يظهر هنا: الإعدادات، النوتش، الأماكن
+Focus {} of 4	تركيز {} من 4
+Break	راحة
+Timer	مؤقت
+No battery answers yet	لا توجد بطارية تستجيب بعد
+Nothing plays right now	لا شيء يعمل الآن
+Your last games	آخر ألعابك
+Drop files here	أفلت الملفات هنا
+Copied texts wait here	النصوص المنسوخة تنتظر هنا
+PAUSE	إيقاف مؤقت
+GO ON	استمرار
+START	ابدأ
+No achievements yet	لا إنجازات بعد
+Last: {}	الأخير: {}
+Games	الألعاب
+Vault	الخزنة
+RUNNING	تعمل الآن
+MEMORY NOW	الذاكرة الآن
+PLAYED	لعبت
+Not yet	ليس بعد
+THIS WEEK	هذا الأسبوع
+LAST 2 WEEKS	آخر أسبوعين
+Just now	الآن
+Yesterday	أمس
+{} years ago	قبل {} سنة
+{} months ago	قبل {} شهر
+LAST PLAYED	آخر لعب
+LAST OPENED	آخر فتح
+VERSION	الإصدار
+{} · {} left	{} · بقي {}
+Drive {}:	القرص {}:
+{}  ·  {} ms, 1000 at the most	{}  ·  {} م.ث، الحد الأعلى 1000
+A sound for your clicks	صوت لضغطاتك
+Reading it...	جارٍ قراءته...
+There is no sound in that file, or Windows cannot open it	لا يوجد صوت في ذلك الملف، أو لا يستطيع ويندوز فتحه
+PICTURES	الصور
+SOUND	الصوت
+VIDEO	الفيديو
+The folder of Duskayde can't be written	لا يمكن الكتابة في مجلد Duskayde
+Windows did not let it stay. Look at Windows Security	لم يسمح ويندوز ببقائه. راجع أمان ويندوز
+It could not be unpacked. Is the drive full?	تعذّر فك الضغط. هل القرص ممتلئ؟
+The file was damaged, so it was not used. Try again	الملف تالف فلم يُستخدم. حاول مرة ثانية
+No connection, or it broke off. Try again	لا يوجد اتصال، أو انقطع. حاول مرة ثانية
+Converted	تم التحويل
+{} files converted	تم تحويل {} ملفات
+They lie next to the old ones	بجانب الملفات القديمة
+Could not convert	تعذّر التحويل
+{} converted, {} not	تم تحويل {}، ولم يتم {}
+Windows does not let Duskayde write in this folder	لا يسمح ويندوز لـ Duskayde بالكتابة في هذا المجلد
+The drive is full	القرص ممتلئ
+There is no picture in it	لا توجد فيه صورة
+There is no sound in it	لا يوجد فيه صوت
+The file is broken or no real one	الملف تالف أو غير حقيقي
+This file could not be converted	تعذّر تحويل هذا الملف
+Duskayde does not know this kind of file	لا يعرف Duskayde هذا النوع من الملفات
+The file is gone	الملف غير موجود
+The converter did not start	لم يعمل المحوّل
+Duskayde is converting {}-{}.{}	جارٍ التحويل {}-{}.{}
+A file from before is in the way	ملف سابق يعترض الطريق
+The file can't be opened	لا يمكن فتح الملف
+Duskayde can't make this	لا يستطيع Duskayde صنع هذه الصيغة
+Duskayde · CONVERT	Duskayde · التحويل
+Made	تم صنع
+{}  (only the sound)	{}  (الصوت فقط)
+Player	المشغّل
+Python downloads	تنزيلات Python
+npm downloads	تنزيلات npm
+Other programs	برامج أخرى
+Many small ones together	كثير من الصغيرة معاً
+Cache. You stay signed in	ملفات مؤقتة. تبقى مسجّل الدخول
+Harbor: films it streamed	Harbor: أفلام شاهدتها
+It has to load them again	سيحمّلها من جديد
+News	الأخبار
+Weather	الطقس
+Bing search	بحث Bing
+Get Help	الحصول على مساعدة
+Tips	تلميحات
+Feedback Hub	مركز الملاحظات
+Maps	الخرائط
+People	الأشخاص
+Mixed Reality	الواقع المختلط
+Teams (old)	Teams (القديم)
+Office hub	مركز Office
+Family	العائلة
+Outlook (new)	Outlook (الجديد)
+Mail and Calendar	البريد والتقويم
+Films & TV	الأفلام والتلفاز
+3D Viewer	عارض ثلاثي الأبعاد
+Print 3D	طباعة ثلاثية الأبعاد
+Quick Assist	المساعدة السريعة
+Xbox voice to text	صوت Xbox إلى نص
+NO TELEMETRY	بدون جمع بيانات
+Windows stops collecting and sending data	ويندوز يتوقف عن جمع البيانات وإرسالها
+NO UPLOADS FOR OTHERS	بدون رفع للآخرين
+Your internet sends no updates to others	إنترنتك لا يرسل التحديثات لغيرك
+NO WEB IN SEARCH	بدون ويب في البحث
+Windows search finds only what is on this PC	بحث ويندوز يجد فقط ما في هذا الجهاز
+EDGE STAYS CLOSED	يبقى Edge مغلقاً
+It does not run before or after you use it	لا يعمل قبل استخدامه ولا بعده
+NO HIBERNATE FILE	بدون ملف السبات
+Frees gigabytes on C:. Not for laptops	يفرّغ مساحة كبيرة في C:. ليس للابتوب
+Start	ابدأ
+DEEP CLEAN OF WINDOWS	تنظيف عميق لويندوز
+Old updates and leftovers	تحديثات قديمة وبقايا
+REFRESH DRIVE C:	إنعاش القرص C:
+Keeps an SSD or disk fast	يحافظ على سرعة القرص
+REPAIR WINDOWS FILES	إصلاح ملفات ويندوز
+Takes some minutes	يأخذ بضع دقائق
+CLEAR DNS CACHE	مسح ذاكرة DNS
+When games do not connect	عندما لا تتصل الألعاب
+Sound	الصوت
+For SteelSeries Sonar and Wave Link: friends no longer hear themselves in your screen sharing	لـ SteelSeries Sonar و Wave Link: أصدقاؤك لا يسمعون أنفسهم في مشاركة شاشتك
+No SteelSeries Sonar or Wave Link here now. It waits	لا يوجد SteelSeries Sonar أو Wave Link الآن. ينتظر
+{} is here. It waits for Discord	{} موجود. ينتظر Discord
+It works: Discord is silent on the microphone device of {}, and only there	يعمل: Discord صامت على جهاز المايك الخاص بـ {}، وهناك فقط
+{} is here, nothing had to be silenced yet	{} موجود، لم يلزم كتم شيء بعد
+Shortcuts	الاختصارات
+Apps	البرامج
+Mods	المودات
+Display	الشاشة
+Refresh rate	معدل التحديث
+Night light	الإضاءة الليلية
+Graphics settings	إعدادات الرسوميات
+Volume mixer	خلاط الصوت
+Sound control panel	لوحة تحكم الصوت
+Notifications	الإشعارات
+Focus	التركيز
+Power and sleep	الطاقة والسكون
+Power options	خيارات الطاقة
+Storage	التخزين
+Disks and volumes	الأقراص ووحدات التخزين
+Multitasking	تعدد المهام
+About this PC	حول هذا الجهاز
+Windows Update	تحديثات ويندوز
+Windows Update history	سجل تحديثات ويندوز
+Optional updates	تحديثات اختيارية
+Recovery	الاسترداد
+Troubleshoot	استكشاف الأخطاء
+Activation	التنشيط
+For developers	للمطورين
+Clipboard	الحافظة
+Remote desktop	سطح المكتب البعيد
+Project to this PC	العرض على هذا الجهاز
+Bluetooth and devices	بلوتوث والأجهزة
+Printers and scanners	الطابعات والماسحات
+Mouse	الماوس
+Mouse properties	خصائص الماوس
+Touchpad	لوحة اللمس
+Typing	الكتابة
+Camera settings	إعدادات الكاميرا
+Phone Link settings	إعدادات ربط الهاتف
+Network and internet	الشبكة والإنترنت
+Wi-Fi	واي فاي
+Ethernet	إيثرنت
+Proxy	الوكيل
+Mobile hotspot	نقطة اتصال محمولة
+Airplane mode	وضع الطيران
+Advanced network settings	إعدادات الشبكة المتقدمة
+Data usage	استخدام البيانات
+Network connections	اتصالات الشبكة
+Personalization	التخصيص
+Wallpaper	خلفية سطح المكتب
+Colors	الألوان
+Themes	الثيمات
+Lock screen	شاشة القفل
+Start settings	إعدادات قائمة ابدأ
+Taskbar	شريط المهام
+Fonts	الخطوط
+Dynamic lighting	الإضاءة الديناميكية
+Screen saver	شاشة التوقف
+Installed apps	التطبيقات المثبتة
+Programs and Features	البرامج والميزات
+Default apps	التطبيقات الافتراضية
+Optional features	ميزات اختيارية
+Windows features	ميزات ويندوز
+Startup apps	تطبيقات بدء التشغيل
+Your account	حسابك
+Sign-in options	خيارات تسجيل الدخول
+Other users	مستخدمون آخرون
+User accounts	حسابات المستخدمين
+User Account Control	التحكم بحساب المستخدم
+Windows Backup settings	إعدادات النسخ الاحتياطي لويندوز
+Date and time	التاريخ والوقت
+Language and region	اللغة والمنطقة
+Region	المنطقة
+Speech	الكلام
+Game Mode	وضع الألعاب
+Game Bar settings	إعدادات Game Bar
+Captures	اللقطات
+Game controllers	أيدي التحكم
+Accessibility	سهولة الوصول
+Text size	حجم النص
+Mouse pointer and touch	مؤشر الماوس واللمس
+Visual effects	التأثيرات المرئية
+Contrast themes	ثيمات التباين
+Color filters	مرشحات الألوان
+Keyboard accessibility	سهولة الوصول للكيبورد
+Captions	التسميات التوضيحية
+Privacy	الخصوصية
+Location	الموقع
+Microphone privacy	خصوصية المايك
+Camera privacy	خصوصية الكاميرا
+Diagnostics and feedback	التشخيص والملاحظات
+Search settings	إعدادات البحث
+Virus protection	الحماية من الفيروسات
+Device encryption	تشفير الجهاز
+Firewall	جدار الحماية
+Settings home	الصفحة الرئيسية للإعدادات
+Device Manager	إدارة الأجهزة
+Disk Management	إدارة الأقراص
+Group Policy	نهج المجموعة
+DirectX diagnostics	تشخيص DirectX
+Windows version	إصدار ويندوز
+Advanced system settings	إعدادات النظام المتقدمة
+Performance options	خيارات الأداء
+System Restore	استعادة النظام
+Create a restore point	إنشاء نقطة استعادة
+Computer name	اسم الجهاز
+Reliability history	سجل الموثوقية
+Network and Sharing Center	مركز الشبكة والمشاركة
+Credential Manager	إدارة بيانات الاعتماد
+File Explorer options	خيارات مستكشف الملفات
+Color calibration	معايرة الألوان
+This PC	هذا الجهاز
+Downloads	التنزيلات
+Documents	المستندات
+Pictures	الصور
+Audio folder	مجلد الصوتيات
+Videos folder	مجلد الفيديو
+Desktop folder	مجلد سطح المكتب
+Recycle Bin	سلة المحذوفات
+Startup folder	مجلد بدء التشغيل
+Program Files	ملفات البرامج
+User folder	مجلد المستخدم
+Task Manager	مدير المهام
+Command Prompt	موجه الأوامر
+Registry Editor	محرر التسجيل
+Control Panel	لوحة التحكم
+Services	الخدمات
+Settings	الإعدادات
+File Explorer	الملفات
+Calculator	الحاسبة
+Notepad	المفكرة
+Paint	الرسام
+Snipping Tool	أداة القص
+Camera	الكاميرا
+Photos	معرض الصور
+Clock	الساعة
+Windows Security	أمان ويندوز
+Sound Recorder	مسجل الصوت
+On-Screen Keyboard	لوحة المفاتيح على الشاشة
+Magnifier	المكبّر
+System Configuration	تكوين النظام
+System Information	معلومات النظام
+Event Viewer	عارض الأحداث
+Disk Cleanup	تنظيف القرص
+Defragment and Optimize Drives	إلغاء تجزئة الأقراص وتحسينها
+Task Scheduler	جدولة المهام
+Resource Monitor	مراقبة الموارد
+Performance Monitor	مراقبة الأداء
+Computer Management	إدارة الكمبيوتر
+Remote Desktop Connection	الاتصال بسطح المكتب البعيد
+Character Map	خريطة الأحرف
+Run	تشغيل
+FOLDER	مجلد
+SETTING	إعداد
+WINDOWS	ويندوز
+Nothing was heard. Is the microphone muted?	لم يُسمع شيء. هل المايك مكتوم؟
+Your voice is not louder than the room. Come nearer and talk again	صوتك ليس أعلى من الغرفة. اقترب وتكلم مرة ثانية
+Too little talk was heard. Talk until the time is over	كلام قليل جداً. تكلم حتى ينتهي الوقت
+TOO LOUD, IT CRACKLES	عالٍ جداً، يتشوّش
+{} % of your words are cut off at the top. No filter brings that back: turn the microphone down in Windows	{} % من كلماتك مقطوعة من الأعلى. لا فلتر يعيدها: اخفض المايك في ويندوز
+YOUR SHOUT CRACKLES	صراخك يتشوّش
+{} % of it is cut off in the microphone itself. Turn it down a little in Windows	{} % منه مقطوع في المايك نفسه. اخفضه قليلاً في ويندوز
+LOUD ROOM	غرفة مزعجة
+Your voice is only {} dB above it. Coming nearer helps more than any filter	صوتك أعلى منها بـ {} dB فقط. الاقتراب يفيد أكثر من أي فلتر
+FAN OR ROOM NOISE	ضجيج مروحة أو غرفة
+{} dB below your voice. The filter takes it away	أقل من صوتك بـ {} dB. الفلتر يزيله
+QUIET ROOM	غرفة هادئة
+{} dB below your voice	أقل من صوتك بـ {} dB
+HUM FROM THE POWER	طنين من الكهرباء
+{} Hz, from a charger or a cable. Another USB port often ends it	{} Hz، من شاحن أو سلك. منفذ USB آخر ينهيه غالباً
+KEYBOARD	الكيبورد
+{} your voice	{} صوتك
+As loud as	بنفس قوة
+{} dB below	أقل بـ {} dB من
+It is hardly heard	بالكاد يُسمع
+ECHO OF THE ROOM	صدى الغرفة
+A filter only makes it a little less. Come nearer, or put something soft around it	الفلتر يخففه قليلاً فقط. اقترب، أو ضع شيئاً ليناً حوله
+TOO MUCH BASS	جهير زائد
+{} dB more than a clear voice	أكثر من الصوت الواضح بـ {} dB
+THIN	نحيف
+Bass is missing	الجهير ناقص
+LIKE FROM A BOX	كأنه من صندوق
+{} dB too much around 500 Hz	زائد {} dB حول 500 Hz
+MUFFLED	مكتوم
+{} dB are missing where words get clear	ينقص {} dB حيث تتضح الكلمات
+SHARP	حاد
+{} dB too much where S and SH are	زائد {} dB عند حرفي س و ش
+VERY QUIET	هادئ جداً
+Turn the microphone up in Windows if you can	ارفع المايك في ويندوز إن استطعت
+GOOD SOUND	صوت جيد
+Only small things are left to do	لم يبقَ إلا أشياء صغيرة
+YOUR SHOUT STAYS WHOLE	صراخك يبقى كاملاً
+Nothing of it is taken for noise	لا يُحسب شيء منه ضجيجاً
+IT FITS	مناسب
+No word was eaten. Nothing to change	لم تضِع أي كلمة. لا شيء يحتاج تغييراً
+Only {} soft sounds were lost. A softer filter would let noise in	ضاع {} أصوات خافتة فقط. فلتر أخف سيُدخل الضجيج
+{}. Now {}	{}. الآن {}
+There is no better way without noise coming back	لا توجد طريقة أفضل دون عودة الضجيج
+I ATE {}	ضاع {}
+WORD ENDING	نهاية كلمة
+It now stays open {} ms longer	يبقى مفتوحاً الآن {} م.ث أكثر
+The filter is softer now	الفلتر أخف الآن
+WORD BEGINNING	بداية كلمة
+It opens earlier now	يفتح أبكر الآن
+It notices your voice sooner now	يلاحظ صوتك أسرع الآن
+{} WAS TOO SOFT FOR ME	{} كانت خافتة جداً
+WORD	كلمة
+The filter listens for soft words now	الفلتر ينتبه الآن للكلمات الخافتة
+YOUR SHOUT WAS EATEN	ضاع جزء من صراخك
+{} % of it. Now {} %	{} % منه. الآن {} %
+NOISE CAME THROUGH	الضجيج كان يمر
+{} dB less now	أقل بـ {} dB الآن
+THE KEYBOARD CAME THROUGH	الكيبورد كان يمر
+YOU WERE TOO QUIET	كان صوتك منخفضاً جداً
+YOU WERE TOO LOUD	كان صوتك عالياً جداً
+Changed by {} dB	تغيّر بمقدار {} dB
+SMALL STEPS	خطوات صغيرة
+It lets your voice through a little better. Your sound is the same	يمرّر صوتك أفضل قليلاً. نبرتك كما هي
+Tone and evenness fit this recording better now	النبرة والتوازن أنسب لهذا التسجيل الآن
+{}  ·  {} h {} min	{}  ·  {} س {} د
+{}  ·  {} min	{}  ·  {} د
+MY SOUNDS	أصواتي
+ADJUST	ضبط
+SET UP	الإعداد
+{} point{}  ·  {} dB{}	{} نقطة{}  ·  {} dB{}
+  ·  single speakers	  ·  سماعات منفردة
+Your sound filter needs you once	فلتر الصوت يحتاجك مرة واحدة
+Windows does not let Duskayde Sound in any more, maybe Equalizer APO was taken off. Open TOOLS, HEADPHONES and press FIX IT	لم يعد ويندوز يسمح بصوت Duskayde، ربما أزيل Equalizer APO. افتح الأدوات ثم السماعة واضغط «أصلحه»
+Everything works with Duskayde now. You can take Equalizer APO off this PC. A silent program: open it again	كل شيء يعمل مع Duskayde الآن. يمكنك إزالة Equalizer APO من الجهاز. إذا كان برنامج صامتاً: افتحه من جديد
+It stays. Is a program silent now? Open that program again	سيبقى. هل يوجد برنامج صامت الآن؟ افتحه من جديد
+The sound is as it was before. Is a program silent now? Open that program again	عاد الصوت كما كان. هل يوجد برنامج صامت الآن؟ افتحه من جديد
+Nothing was changed: Windows asks you, and only Yes does it	لم يتغير شيء: ويندوز يسألك، ولا يتم إلا بضغط نعم
+That did not work, so everything is as it was before	لم ينجح ذلك، فعاد كل شيء كما كان
+\n\nGood to know: Windows only lets signed parts into its sound. For this Duskayde opens that protection for the whole PC, and closes it again when you switch it off everywhere.	\n\nللعلم: ويندوز يسمح فقط بالأجزاء الموقّعة في الصوت. لأجل هذا يفتح Duskayde تلك الحماية للجهاز كله، ويغلقها عندما توقفه من كل مكان.
+\n\nEqualizer APO steps aside for this one. Its files stay as they are.	\n\nيتنحى Equalizer APO عن هذا الجهاز. ملفاته تبقى كما هي.
+Put Duskayde Sound on {}?\n\nWindows asks you once, and all sound is gone for some seconds. Best not in a game or a call.{}{}\n\nThen you have 3 minutes to say that it is right. If you do not, the old sound comes back by itself.	تركيب صوت Duskayde على {}؟\n\nسيسألك ويندوز مرة واحدة، ويختفي الصوت كله بضع ثوانٍ. الأفضل ألا يكون أثناء لعبة أو مكالمة.{}{}\n\nبعدها لديك 3 دقائق لتؤكد أنه صحيح. إن لم تؤكد يعود الصوت القديم وحده.
+Windows did not let Duskayde write the filter	لم يسمح ويندوز لـ Duskayde بكتابة الفلتر
+Headphone filter	فلتر السماعة
+FIRST SWITCH IT ON: TOOLS, HEADPHONES	شغّله أولاً: الأدوات، السماعة
+THAT DID NOT WORK	لم ينجح ذلك
+Headphone filter on	فلتر السماعة يعمل
+DUSKAYDE SOUND	صوت DUSKAYDE
+Headphone filter off	فلتر السماعة متوقف
+AS WINDOWS PLAYS IT	كما يشغّله ويندوز
+Nothing that plays sound is plugged in	لا يوجد جهاز صوت موصول
+One click changes to it. Files can also be dropped here	ضغطة واحدة تبدّل إليه. يمكن إفلات الملفات هنا أيضاً
+One click changes to it	ضغطة واحدة تبدّل إليه
+HOW LOUD	مستوى الصوت
+Above 0 dB it can crackle	فوق 0 dB قد يتشوّش
+EQUALIZER	معادل الصوت
+It has lines for single speakers: it is used as it is	فيه أسطر لسماعات منفردة: يُستخدم كما هو
+Drag a point. Click: a new one. Right click: away. Wheel: how wide	اسحب نقطة. ضغطة: نقطة جديدة. كليك يمين: حذف. العجلة: العرض
+Drag, click, right click, wheel	سحب، ضغط، كليك يمين، عجلة
+{} line{} of the file left out: Duskayde Sound cannot do that yet	{} سطر{} من الملف لم تؤخذ: صوت Duskayde لا يدعمها بعد
+WHERE YOU HEAR IT	أين تسمعه
+Every one has its own filter	لكل جهاز فلتره الخاص
+HOW IT WORKS	كيف يعمل
+Take Duskayde Sound off {}?\n\nWhat was there before comes back. Windows asks you once, and all sound is gone for some seconds.	إزالة صوت Duskayde من {}؟\n\nيعود ما كان قبله. سيسألك ويندوز مرة واحدة، ويختفي الصوت كله بضع ثوانٍ.
+Take all points away?\n\nThis filter is not saved under MY SOUNDS, so it is gone then.	حذف كل النقاط؟\n\nهذا الفلتر غير محفوظ في «أصواتي»، فلن يعود.
+Windows did not let it go	لم يسمح ويندوز بإزالته
+Windows did not let Duskayde keep it	لم يسمح ويندوز لـ Duskayde بحفظه
+Add sounds for your headphones	أضف أصواتاً لسماعتك
+{}: nothing in it for Duskayde Sound	{}: لا شيء فيه يناسب صوت Duskayde
+Windows asks you now. Press Yes, then wait for the sound	ويندوز يسألك الآن. اضغط نعم ثم انتظر الصوت
+DO THEY HEAR YOU?	هل يسمعونك؟
+DOES IT SOUND RIGHT?	هل الصوت صحيح؟
+Answer on the card above. No answer: the old one comes back	أجب في البطاقة بالأعلى. بلا جواب: يعود القديم
+Play something. No answer: the old one comes back	شغّل شيئاً. بلا جواب: يعود القديم
+Another program shut Windows' sound for it	برنامج آخر أغلق صوت ويندوز أمامه
+A newer one came with this Duskayde	جاء إصدار أحدث مع هذا التحديث
+Works inside the sound of Windows. Nothing else is needed	يعمل داخل صوت ويندوز. لا يلزم شيء آخر
+Now Equalizer APO works here. Duskayde can take over	الآن يعمل Equalizer APO هنا. يستطيع Duskayde أن يحل محله
+Your filter, with nothing else to install	فلترك، دون تثبيت أي شيء آخر
+MOVE FROM EQUALIZER APO	انتقل من EQUALIZER APO
+KEEP IT	أبقِه
+GO BACK	ارجع
+Duskayde Sound works on it	صوت Duskayde يعمل عليه
+Equalizer APO works on it	برنامج Equalizer APO يعمل عليه
+As Windows plays it	كما يشغّله ويندوز
+UPDATE	تحديث
+FIX IT	أصلحه
+HEADPHONES	السماعة
+ON	يعمل
+OFF	متوقف
+Does it sound right?  {}:{}   No answer: the old sound comes back	هل الصوت صحيح؟  {}:{}   بلا جواب: يعود الصوت القديم
+A newer sound engine came with this Duskayde	جاء محرك صوت أحدث مع هذا التحديث
+Nothing is plugged in	لا شيء موصول
+Your sound, not saved yet	صوتك، غير محفوظ بعد
++ BASS	+ جهير
++ TREBLE	+ حدّة
+ALL AWAY	حذف الكل
+QUIETER	أخفض
+LOUDER	أعلى
+MAKE ROOM	أفسح مجالاً
+SAVE	حفظ
+ADD A TEXT FILE	أضف ملفاً نصياً
+NEON	نيون
+MIDNIGHT	منتصف الليل
+COVER	الغلاف
+NAMES	أسماء
+SMALL SIGNS	علامات صغيرة
+AS THE LOOK	مثل الشكل
+LIGHT	ضوء
+THIN LINE	خط رفيع
+NONE	بدون
+Nothing with a battery answers yet	لا يوجد جهاز ببطارية يستجيب بعد
+Move the mouse, or switch the controller or headset on. It looks once a minute	حرّك الماوس، أو شغّل يد التحكم أو السماعة. يبحث مرة كل دقيقة
+see settings	انظر الإعدادات
+BOTH STICKS PRESSED	الضغط على العصوين معاً
+Icons	أيقونات
+{} updates are ready	{} تحديثات جاهزة
+Duskayde · DOWNLOADS	Duskayde · التنزيلات
+Looking for your mods...	جارٍ البحث عن موداتك...
+No mods found. Right-click a tool below: "Pick its mods folder"	لم توجد مودات. كليك يمين على أداة بالأسفل: «اختر مجلد موداته»
+OTHER TOOLS	أدوات أخرى
+LATEST DOWNLOADS	أحدث التنزيلات
+The folder is empty	المجلد فارغ
+not looked yet	لم يُفحص بعد
+ just now	الآن
+UPDATES	التحديثات
+DRIVERS	التعريفات
+PROGRAMS	البرامج
+Everything is up to date	كل شيء محدّث
+{} did not answer	لم يستجب {}
+Then drop files here and make them any format	بعدها أفلت الملفات هنا وحوّلها إلى أي صيغة
+1 file. Make it:	ملف واحد. حوّله إلى:
+{} files. Make them:	{} ملفات. حوّلها إلى:
+and {} more	و {} غيرها
+NEW FILES	الملفات الجديدة
+{} of {} done. They lie next to the old ones	انتهى {} من {}. تجدها بجانب القديمة
+Then your games speak Arabic: over the game, without internet	بعدها تتكلم ألعابك العربية: فوق اللعبة، دون إنترنت
+YOUR GAMES	ألعابك
+With places you drew	بأماكن رسمتها أنت
+LAST LINES	آخر السطور
+What they say in your game comes here	ما يقولونه في لعبتك يظهر هنا
+Duskayde can't convert this kind of file	لا يستطيع Duskayde تحويل هذا النوع من الملفات
+{} of {} left out: not a picture, sound or video	{} من {} لم تؤخذ: ليست صورة ولا صوتاً ولا فيديو
+JUNK FILES	ملفات زائدة
+CACHE OF PROGRAMS	الملفات المؤقتة للبرامج
+{}  ·  {} open now: close them first, then LOOK AGAIN	{}  ·  {} مفتوحة الآن: أغلقها أولاً ثم اضغط «ابحث مجدداً»
+FOR GAMES	للألعاب
+FASTER WINDOWS	ويندوز أسرع
+shield = Windows asks for your permission	الدرع = ويندوز يطلب موافقتك
+NO ADS, NO TRACKING	بلا إعلانات ولا تتبع
+STARTS WITH WINDOWS	تعمل مع ويندوز
+BIG JOBS	مهام كبيرة
+now and then, not every day	بين حين وآخر، ليس كل يوم
+EXTRA APPS OF WINDOWS	برامج ويندوز الإضافية
+none left, very clean	لم يبقَ شيء، نظيف جداً
+click = remove. Most are in the Store	ضغطة = إزالة. أغلبها في المتجر
+WINDOWS TOOLS	أدوات ويندوز
+Looking at your PC...	جارٍ فحص جهازك...
+{} of {} mods on	{} من {} مودات مفعّلة
+OPEN	فتح
+downloading  ·  {}	جارٍ التنزيل  ·  {}
+OPEN FOLDER	فتح المجلد
+LOOKING...	يبحث...
+LOOK AGAIN	ابحث مجدداً
+UPDATE ALL	حدّث الكل
+ready after a restart of the PC	جاهز بعد إعادة تشغيل الجهاز
+GET IT	احصل عليه
+TRY AGAIN	حاول مجدداً
+WAITS	ينتظر
+UPDATING...	يتم التحديث...
+✓  DONE	✓  تم
+RESTART	أعد التشغيل
+WORKING...	يعمل...
+COUNTING...	يحسب...
+NOTHING TO CLEAN	لا شيء للتنظيف
+CLEAN {}	تنظيف {}
+Open now. Close it first	مفتوح الآن. أغلقه أولاً
+MEMORY (RAM)	الذاكرة (RAM)
+Cleaning...	جارٍ التنظيف...
+Nothing closes. Running games are left alone	لا يُغلق شيء. الألعاب المفتوحة لا تُمس
+Programs	البرامج
+Cache of Windows	ذاكرة ويندوز المؤقتة
+Empty	فارغ
+      CLEAN + CACHE	      مع المؤقتة
+CLEAN RAM	تنظيف الرام
+ONE THING IS MISSING	ينقص شيء واحد
+The translator, free, 115 MB, once	المترجم، مجاني، 115 MB، مرة واحدة
+ffmpeg, free, 114 MB, once	ffmpeg، مجاني، 114 MB، مرة واحدة
+You can go on using Duskayde	يمكنك متابعة استخدام Duskayde
+DOWNLOAD	تنزيل
+NO GAME YET	لا توجد لعبة بعد
+Off	متوقف
+Gets ready...	يستعد...
+Does not work: {}	لا يعمل: {}
+On. Waits for a game that fills the screen	يعمل. ينتظر لعبة تملأ الشاشة
+On, reads the whole screen	يعمل، يقرأ الشاشة كاملة
+On. English to Arabic, over the game	يعمل. من الإنجليزية إلى العربية فوق اللعبة
+While you play:  {}{}	أثناء اللعب:  {}{}
+     whole screen:  {}	     الشاشة كاملة:  {}
+FINDS THE SUBTITLES BY ITSELF	يجد الترجمة المكتوبة وحده
+Nothing to draw. Answers you choose from too	لا حاجة للرسم. ويجد الأجوبة التي تختار منها أيضاً
+Off: it reads only the places you draw	متوقف: يقرأ فقط الأماكن التي ترسمها
+SHOW IT WHERE THE SUBTITLES ARE	أرِه أين تظهر الترجمة
+  ·  in the game:  {}	  ·  داخل اللعبة:  {}
+Open your game first{}	افتح لعبتك أولاً{}
+Click, then draw boxes on a picture of the game{}	اضغط ثم ارسم مربعات على صورة من اللعبة{}
+THE WHOLE SCREEN	الشاشة كاملة
+Menus and quests too, until you switch it off	القوائم والمهمات أيضاً، حتى توقفه
+TRANSLATOR	المترجم
+On this PC. No internet, no limit	على هذا الجهاز. بلا إنترنت ولا حدود
+FONT, SIZE, COLOURS, PLACE, SPEED, KEYS   ›	الخط والحجم والألوان والمكان والسرعة والأزرار   ›
+Subtitles	الترجمة
+Answers	الأجوبة
+Left out	مستبعد
+DROP FILES HERE	أفلت الملفات هنا
+Or click to pick them. Pictures, GIFs, sound and video	أو اضغط لاختيارها. صور وGIF وصوت وفيديو
+CLEAR	مسح
+not there any more	لم يعد موجوداً
+{}  ·  waits	{}  ·  ينتظر
+{}  ·  working...	{}  ·  يعمل...
+REMOVE	إزالة
+STOP	إيقاف
+SHOW ME  ›	أرِني  ›
+Nothing to clean	لا شيء للتنظيف
+{} can go	يمكن حذف {}
+{} of {} safe switches on	{} من {} مفاتيح آمنة مفعّلة
+{} start with Windows{}	{} تعمل مع ويندوز{}
+  ·  {} extra apps	  ·  {} برامج إضافية
+Now and then, or when something is wrong	بين حين وآخر، أو عند وجود مشكلة
+Checked for this PC: {}	تم الفحص لهذا الجهاز: {}
+not for this PC	لا يناسب جهازك
+read first	اقرأ أولاً
+no mark = safe	بلا علامة = آمن
+Switched on by you here: {}	شغّلتها أنت هنا: {}
+PUT ALL OF THEM BACK	أرجعها كلها
+THIS PC IS OPTIMIZED	هذا الجهاز مُسرَّع
+OPTIMIZE THIS PC	سرّع هذا الجهاز
+All {} switches that are safe here are on	كل المفاتيح الآمنة هنا مفعّلة وعددها {}
+{} of {} safe switches are on. Each one can go back	{} من {} مفاتيح آمنة مفعّلة. كل واحد يمكن إرجاعه
+TURN ON SAFE ONES	شغّل الآمن منها
+Use the PC as always	استخدم الجهاز كالمعتاد
+WORKS...	يعمل...
+REMOVE ALL	إزالة الكل
+{}  ·  only Windows can change it	{}  ·  ويندوز فقط يستطيع تغييره
+✓  COPIED	✓  نُسخ
+COPY ALL AS TEXT	انسخ الكل كنص
+Looking for	جارٍ البحث عن
+Delete {} now?\n\n{}\n\nThis can't be undone. Files a program uses right now stay.	حذف {} الآن؟\n\n{}\n\nلا يمكن التراجع. الملفات التي يستخدمها برنامج الآن تبقى.
+Open your game first, then come back here	افتح لعبتك أولاً ثم ارجع إلى هنا
+Forget the places of {}?\n\nThe game itself is not touched. You can draw them again.	نسيان أماكن {}؟\n\nاللعبة نفسها لا تُمس. يمكنك رسمها من جديد.
+Files to convert	ملفات للتحويل
+Put these back?\n\n{}\n\nThey go back to Windows' own setting.	إرجاع هذه؟\n\n{}\n\nتعود إلى إعداد ويندوز الأصلي.
+Turn these on?\n\n{}\n\nEach one can be switched back here.{}	تشغيل هذه؟\n\n{}\n\nيمكن إرجاع كل واحد منها من هنا.{}
+ For some of them Windows asks for your permission.	 بعضها سيطلب ويندوز موافقتك عليه.
+Switch it on anyway?	تشغيله رغم ذلك؟
+Start it anyway?	بدؤه رغم ذلك؟
+Start the deep clean of Windows?\n\nIt throws out downloaded and replaced Windows updates and old files of Windows' own Temp folder. Updates you have now can then no longer be uninstalled.\n\nIt takes some minutes. You can go on using the PC.	بدء التنظيف العميق لويندوز؟\n\nيحذف تحديثات ويندوز المحمّلة والمستبدلة والملفات القديمة في مجلد Temp الخاص بويندوز. بعدها لا يمكن إزالة التحديثات الموجودة الآن.\n\nيأخذ بضع دقائق. يمكنك متابعة استخدام الجهاز.
+Remove from this PC?\n\n{}{}\n\nYou can get most of them again from the Microsoft Store.	إزالة من هذا الجهاز؟\n\n{}{}\n\nيمكنك استعادة أغلبها من متجر مايكروسوفت.
+Windows did not allow it	لم يسمح ويندوز بذلك
+Stop it from starting with Windows anyway?	منعه من العمل مع ويندوز رغم ذلك؟
+Update all {} now?\n\n{}	تحديث الكل ({}) الآن؟\n\n{}
+The folder with the mods of this program. Duskayde shows everything in it as a mod.	المجلد الذي فيه مودات هذا البرنامج. يعرض Duskayde كل ما فيه كمودات.
+Hide the hidden ones again	أخفِ المخفية مجدداً
+Show hidden ({})	أظهر المخفية ({})
+Turn off	إيقاف
+Turn on	تشغيل
+Open its folder	افتح مجلده
+Its web page	صفحته على الويب
+Show in the list	أظهره في القائمة
+Hide from the list	أخفِه من القائمة
+Turn all on	تشغيل الكل
+Turn all off	إيقاف الكل
+Open	فتح
+Show in folder	أظهره في المجلد
+To the Recycle Bin	إلى سلة المحذوفات
+Update	تحديث
+Show this update	أظهر هذا التحديث
+Hide this update	أخفِ هذا التحديث
+History	السجل
+Download	تنزيل
+Steam game	لعبة Steam
+NEON GATE	بوابة النيون
+CYCLOPS MUNCH	العملاق الجائع
+SPOOK	الشبح
+PHANTOM	الطيف
+TRI BLADE	النصل الثلاثي
+ORB	الكرة
+CAPSULE	الكبسولة
+ROYAL	الملكي
+FALLEN KING	الملك الساقط
+HEART	قلب
+STAR	نجمة
+PICTURE / GIF	صورة / GIF
+Background	الخلفية
+Hide clock	إخفاء الساعة
+Your backup is back	عادت نسختك الاحتياطية
+The settings you had before are saved in Duskayde Backups	إعداداتك السابقة محفوظة في Duskayde Backups
+The backup could not be brought back	تعذّرت استعادة النسخة الاحتياطية
+Everything stayed as it was	بقي كل شيء كما كان
+Duskayde is now {}	أصبح Duskayde الآن {}
+Everything of yours stayed as it was	كل ما يخصك بقي كما كان
+Duskayde {} did not run on this PC	لم يعمل Duskayde {} على هذا الجهاز
+The version before is back. Nothing is lost	عاد الإصدار السابق. لم يضع شيء
+Works on the sound of your microphone. In its setup tick your microphone	يعمل على صوت المايك. في إعداده فعّل المايك الخاص بك
+Takes fans, air conditioning and keyboard away. The file: win-rnnoise.zip	يزيل المراوح والمكيف والكيبورد. الملف: win-rnnoise.zip
+Keeps your voice even and never too loud. The file: 64-bit	يجعل صوتك متساوياً ولا يعلو كثيراً. الملف: 64-bit
+Install Equalizer APO first	ثبّت Equalizer APO أولاً
+Windows did not let Duskayde write there	لم يسمح ويندوز لـ Duskayde بالكتابة هناك
+This zip has no RNNoise for Equalizer APO in it	لا يوجد في هذا الملف RNNoise الخاص بـ Equalizer APO
+CONDENSER	كوندنسر
+DYNAMIC	ديناميك
+HEADSET	سماعة رأس
+On your headphones	على سماعتك
+NEAR	قريب
+Up to 15 cm	حتى 15 سم
+MIDDLE	وسط
+15 to 40 cm	15 إلى 40 سم
+FAR	بعيد
+More than 40 cm	أكثر من 40 سم
+SOFT	خفيف
+Quiet room	غرفة هادئة
+NORMAL	عادي
+Fan, keyboard	مروحة، كيبورد
+STRONG	قوي
+Loud room	غرفة مزعجة
+TOO QUIET	منخفض جداً
+TOO LOUD	عالٍ جداً
+TOO SHARP	حاد جداً
+TOO THIN	نحيف جداً
+NOISE IS HEARD	يُسمع ضجيج
+WORDS ARE CUT	الكلمات تتقطع
+MY VOICE	صوتي
+As it is	كما هو
+NEUTRAL	محايد
+Nothing added	بلا إضافات
+Every word	كل كلمة
+WARM	دافئ
+Soft and full	ناعم وممتلئ
+RADIO	إذاعي
+Deep and close	عميق وقريب
+Windows did not let Duskayde write the settings of Equalizer APO	لم يسمح ويندوز لـ Duskayde بكتابة إعدادات Equalizer APO
+Duskayde's engine could not be put there. Look at Windows Security	تعذّر وضع محرك Duskayde هناك. راجع أمان ويندوز
+The microphone sent nothing. Is another program holding it?	لم يرسل المايك شيئاً. هل يستخدمه برنامج آخر؟
+Your voice was hardly louder than the room. Come nearer and try again	كان صوتك بالكاد أعلى من الغرفة. اقترب وحاول مجدداً
+Windows does not let Duskayde hear the microphone. Look at Settings, Privacy, Microphone	لا يسمح ويندوز لـ Duskayde بسماع المايك. انظر الإعدادات، الخصوصية، الميكروفون
+This microphone is not there now	هذا المايك غير موجود الآن
+RAW	خام
+Another program holds this microphone alone	برنامج آخر يحجز هذا المايك وحده
+Press USE THIS FILTER first, then it can be measured	اضغط «استخدم هذا الفلتر» أولاً، ثم يمكن قياسه
+YOUR FRIENDS HEAR SOMETHING ELSE	أصدقاؤك يسمعون شيئاً آخر
+Set the microphone to 48000 Hz in Windows, now {}: the noise remover needs that	اضبط المايك على 48000 Hz في ويندوز، الآن {}: مزيل الضجيج يحتاج ذلك
+Another effect works on this microphone too. Look into the program of your microphone	تأثير آخر يعمل على هذا المايك أيضاً. راجع برنامج المايك
+_not saved	_غير محفوظ
+This file could not be read	تعذّرت قراءة هذا الملف
+Nothing in this file is for a microphone	لا شيء في هذا الملف يخص المايك
+It only asks for other files, and they are not beside it	يطلب ملفات أخرى فقط، وهي ليست بجانبه
+This is no filter for Equalizer APO	هذا ليس فلتراً لـ Equalizer APO
+Its IF and ENDIF do not fit together	أسطر IF و ENDIF فيه لا تتطابق
+PRESET	فلتر جاهز
+FILTER	فلتر
+noise remover	مزيل الضجيج
+shout guard	حارس الصراخ
+nothing on	لا شيء مفعّل
+Text file  ·  Duskayde does its work: {}	ملف نصي  ·  Duskayde يقوم بعمله: {}
+Text file  ·  {} step{}	ملف نصي  ·  {} خطوة{}
+{} of its lines need Equalizer APO, so they are left out	{} من أسطره تحتاج Equalizer APO فلم تؤخذ
+Not on this PC, so left out: {}	غير موجود على هذا الجهاز فلم يؤخذ: {}
+Text file  ·  {}	ملف نصي  ·  {}
+loudness step	خطوة مستوى صوت
+NOT SAVED YET	غير محفوظ بعد
+NEW FILTER	فلتر جديد
+Duskayde makes it for your voice	يصنعه Duskayde لصوتك
+Windows did not let Duskayde keep your filter	لم يسمح ويندوز لـ Duskayde بحفظ فلترك
+Microphone preset	فلتر المايك الجاهز
+KEEP A SECOND ONE FIRST: TOOLS, MIC FILTER	احفظ فلتراً ثانياً أولاً: الأدوات، فلتر المايك
+MICROPHONE PRESET	فلتر المايك الجاهز
+THE FILTER IS OFF NOW	الفلتر متوقف الآن
+{} asks for files that are not there: {}	{} يطلب ملفات غير موجودة: {}
+MY FILTERS	فلاتري
+MAKE ONE	اصنع واحداً
+NOISE REMOVER	مزيل الضجيج
+SHOUT GUARD	حارس الصراخ
+GATE	البوابة
+LEVELER	موازن الصوت
+LIMITER	المحدِّد
+DE-ESSER	مخفف السين
+Fan, air conditioning, keyboard	مروحة، مكيف، كيبورد
+A shout is never taken for noise	الصراخ لا يُحسب ضجيجاً أبداً
+Quieter while you do not talk	أهدأ عندما لا تتكلم
+Low, middle and high. The curve is below	منخفض ومتوسط وعالٍ. المنحنى في الأسفل
+Quiet and loud words alike	الكلمات الهادئة والعالية بنفس المستوى
+Never above -3 dB, also when you shout	لا يتجاوز -3 dB أبداً، حتى عند الصراخ
+Softer S sounds, only when they are sharp	حرف السين أنعم، فقط عندما يكون حاداً
+HOW MUCH GOES	كم يُزال
+ONLY VOICES	الأصوات البشرية فقط
+STAYS OPEN	يبقى مفتوحاً
+OPENS AT	يفتح عند
+QUIETER BY	أهدأ بمقدار
+OPENS IN	يفتح خلال
+CLOSES IN	يغلق خلال
+BASS	الجهير
+TREBLE	الحدّة
+STRENGTH	القوة
+STARTS AT	يبدأ عند
+THEN LOUDER BY	ثم أعلى بمقدار
+Talk like you do with friends: loud, soft, and a short laugh	تكلم كما تتكلم مع أصدقائك: بصوت عالٍ وهادئ وضحكة قصيرة
+In Discord: Input Profile > Custom, then Noise Suppression, Echo Cancellation and Automatic Gain off. Two that clean the same voice spoil it.\nKeep the microphone 10 to 15 cm from your mouth, a little to the side: no filter does as much.	في Discord: اختر Input Profile ثم Custom، وأوقف Noise Suppression و Echo Cancellation و Automatic Gain. تنظيفان لنفس الصوت يفسدانه.\nأبقِ المايك على بعد 10 إلى 15 سم من فمك ومائلاً قليلاً: لا فلتر يفيد مثل ذلك.
+Ready voices	أصوات جاهزة
+NOT WITH THIS TEXT FILE	ليس مع هذا الملف النصي
+First use a filter: TOOLS, MIC FILTER	استخدم فلتراً أولاً: الأدوات، فلتر المايك
+YOUR VOICE NOW	صوتك الآن
+Your microphone filter is back	عاد فلتر المايك
+Windows had forgotten {}. If a program does not hear it yet, open that program again	كان ويندوز قد نسي {}. إذا لم يسمعه برنامج بعد فافتح البرنامج من جديد
+Your microphone needs you once	المايك يحتاجك مرة واحدة
+{}: open TOOLS, MIC FILTER and press FIX IT	{}: افتح الأدوات ثم فلتر المايك واضغط «أصلحه»
+Every filter is off your microphone. Close Discord and open it again. Still silent? Restart the PC	أزيلت كل الفلاتر من المايك. أغلق Discord وافتحه من جديد. ما زال صامتاً؟ أعد تشغيل الجهاز
+It is not done. Press it again and say Yes to Windows, or untick your microphone in Device Selector	لم يتم. اضغط مرة ثانية ووافق على سؤال ويندوز، أو ألغِ تحديد المايك في Device Selector
+Switch DUSKAYDE SOUND on first	شغّل «صوت DUSKAYDE» أولاً
+Your microphone is not there now	المايك غير موجود الآن
+First use it once: TOOLS, MIC FILTER	استخدمه مرة أولاً: الأدوات، فلتر المايك
+Microphone filter on	فلتر المايك يعمل
+Microphone filter off	فلتر المايك متوقف
+AS IT WAS BEFORE	كما كان من قبل
+Microphone filter	فلتر المايك
+READY VOICES	أصوات جاهزة
+Not with this text file	ليس مع هذا الملف النصي
+Laid over the filter you picked below	تُضاف فوق الفلتر الذي اخترته في الأسفل
+This text file works as it is. Pick one above for a new filter, the file stays	هذا الملف يعمل كما هو. اختر واحداً بالأعلى لفلتر جديد، والملف يبقى
+COMPARE	قارن
+What it heard from you, without and with the filter	ما سمعه منك، بدون الفلتر ومعه
+ROUND {}	الجولة {}
+{} settings tried on your voice	جُرّب {} إعداداً على صوتك
+WHAT KIND IS IT	ما نوعه
+HOW FAR FROM YOUR MOUTH	كم يبعد عن فمك
+NOISE TO TAKE AWAY	الضجيج المراد إزالته
+This text file has parts without sliders. It works as it is	في هذا الملف أجزاء بلا أشرطة. يعمل كما هو
+PARTS	الأجزاء
+A change makes a new filter. Your file stays	أي تغيير يصنع فلتراً جديداً. ملفك يبقى
+Pick one, move its sliders	اختر جزءاً وحرّك أشرطته
+NOT RIGHT YET?	ليس مضبوطاً بعد؟
+Press what bothers you, more than once if needed	اضغط ما يزعجك، أكثر من مرة إذا لزم
+YOUR MICROPHONE	المايك الخاص بك
+No microphone is plugged in	لا يوجد مايك موصول
+Throw away the filter that was made for your voice, and begin again?\n\nUntil the new one is made, the ready one for your kind of microphone is used.	التخلص من الفلتر المصنوع لصوتك والبدء من جديد؟\n\nحتى يُصنع الجديد يُستخدم الفلتر الجاهز لنوع المايك.
+First let it hear you: press START. Or pick READY	دعه يسمعك أولاً: اضغط ابدأ. أو اختر جاهز
+You have settings of your own for this microphone in Equalizer APO.\n\nThey are put aside, not deleted: MY OLD SETTINGS brings them back.\n\nUse the filter of Duskayde now?	لديك إعدادات خاصة لهذا المايك في Equalizer APO.\n\nستوضع جانباً ولا تُحذف: «إعداداتي القديمة» تعيدها.\n\nاستخدام فلتر Duskayde الآن؟
+Take Duskayde Sound off {}, {}?\n\nWhat was there before comes back. Windows asks you once, and all sound is gone for some seconds.	إزالة صوت Duskayde من {}، {}؟\n\nيعود ما كان قبله. سيسألك ويندوز مرة واحدة، ويختفي الصوت كله بضع ثوانٍ.
+Copied. Do it while you share, and send it to whoever helps you	نُسخ. افعل ذلك أثناء المشاركة، وأرسله لمن يساعدك
+It is back. Is a program silent now? Open that program again	عاد. هل يوجد برنامج صامت الآن؟ افتحه من جديد
+Something else sits in its place now. Switch DUSKAYDE SOUND off and on again	شيء آخر أخذ مكانه. أوقف «صوت DUSKAYDE» ثم شغّله
+Tick your microphone in the window of Equalizer APO, under Capture devices, then OK	حدّد المايك في نافذة Equalizer APO تحت Capture devices ثم OK
+The setup of Equalizer APO was not found	لم يوجد برنامج إعداد Equalizer APO
+Add presets for your microphone	أضف فلاتر جاهزة للمايك
+Nobody hears you any more?\n\nThis takes Equalizer APO and Duskayde Sound off every microphone and puts back what was there before. Headphones stay as they are. Windows asks you once, and the sound is gone for some seconds.\n\nDo it now?	لم يعد أحد يسمعك؟\n\nهذا يزيل Equalizer APO وصوت Duskayde من كل مايك ويعيد ما كان قبلهما. السماعة تبقى كما هي. سيسألك ويندوز مرة واحدة، ويختفي الصوت بضع ثوانٍ.\n\nتنفيذ ذلك الآن؟
+Windows asks you now. Press Yes	ويندوز يسألك الآن. اضغط نعم
+thin line: your voice beside a clear one	الخط الرفيع: صوتك بجانب صوت واضح
+nothing below {}	لا شيء تحت {}
+USE THE ZIP	استخدم ملف ZIP
+As it is, without a filter	كما هو، بلا فلتر
+Set it to 48000 Hz in Windows, now {}: else the voice sounds like a robot	اضبطه على 48000 Hz في ويندوز، الآن {}: وإلا صار الصوت كالروبوت
+It is not plugged in now	غير موصول الآن
+It is there. If Windows loses it, Duskayde brings it back	موجود. إذا فقده ويندوز يعيده Duskayde
+Comes back by itself when a Windows update loses it	يعود وحده عندما يفقده تحديث ويندوز
+Windows has forgotten your filter	نسي ويندوز فلترك
+Equalizer APO is not on this microphone	برنامج Equalizer APO ليس على هذا المايك
+"Audio enhancements" are off in Windows	«تحسينات الصوت» متوقفة في ويندوز
+A part of Equalizer APO is missing in Windows	جزء من Equalizer APO ناقص في ويندوز
+Its setup has to be opened once	يجب فتح برنامج إعداده مرة واحدة
+AUTO FIX	إصلاح تلقائي
+SAVE AS NEW	احفظ كجديد
+SAVE OVER OLD	احفظ فوق القديم
+SAVE OVER {}	احفظ فوق {}
+OPEN THE TEXT	افتح النص
+NOBODY HEARS ME	لا أحد يسمعني
+CANCEL	إلغاء
+SMART	ذكي
+It hears you and makes it	يسمعك ويصنعه
+READY	جاهز
+By the kind of microphone	حسب نوع المايك
+SAY NOTHING  ·  {}	لا تتكلم  ·  {}
+It listens to your room	يستمع إلى غرفتك
+TALK NOW  ·  {}	تكلم الآن  ·  {}
+NOW SHOUT  ·  {}	اصرخ الآن  ·  {}
+Like when you win, or laugh loud. Or stay quiet	كما تفعل عند الفوز، أو اضحك عالياً. أو ابقَ هادئاً
+NOW TYPE ON YOUR KEYBOARD  ·  {}	اكتب الآن على الكيبورد  ·  {}
+Say nothing	لا تتكلم
+IT TRIES SETTINGS  ·  {} %	يجرّب الإعدادات  ·  {} %
+Thousands of them, on what it heard	آلاف منها، على ما سمعه
+LISTEN	استمع
+MEND MY FILTER	أصلح فلتري
+MAKE MY FILTER	اصنع فلتري
+23 seconds. It looks for eaten words and noise, and mends only that	23 ثانية. يبحث عن الكلمات الضائعة والضجيج ويصلح ذلك فقط
+Talk with the filter on. It mends what it ate	تكلم والفلتر يعمل. يصلح ما أضاعه
+It hears if it ate words, and mends that	يسمع إن ضاعت كلمات ويصلح ذلك
+23 seconds: be silent, talk, shout, type. It does the rest	23 ثانية: اصمت ثم تكلم ثم اصرخ ثم اكتب. والباقي عليه
+WITHOUT FILTER	بدون الفلتر
+WITH FILTER	مع الفلتر
+MIC FILTER	فلتر المايك
+Do they hear you?  {}:{}   No answer: the old sound comes back	هل يسمعونك؟  {}:{}   بلا جواب: يعود الصوت القديم
+Some games go past the filter. UPDATE closes that way	بعض الألعاب تتجاوز الفلتر. «تحديث» يغلق ذلك الطريق
+Windows has forgotten it, or something else is in its place	نسيه ويندوز، أو أخذ شيء آخر مكانه
+Your filter	فلترك
+Your filter, not saved yet	فلترك، غير محفوظ بعد
+The ready filter	الفلتر الجاهز
+Before	قبل
+After	بعد
+not here	غير موجود
+KEEP MY SOUND	أبقِ نبرتي
+START does not touch your tone or how loud you are	زر ابدأ لا يغيّر نبرتك ولا قوة صوتك
+START may make tone and loudness new too	زر ابدأ قد يغيّر النبرة وقوة الصوت أيضاً
+HIDE LEVEL	أخفِ المستوى
+SHOW LEVEL	أظهر المستوى
+BACK TO WHAT DUSKAYDE MADE	ارجع إلى ما صنعه Duskayde
+START OVER WITH ROUND 1	ابدأ من جديد من الجولة 1
+NO ECHO WHEN YOU SHARE	بلا صدى عند المشاركة
+COPY REPORT	انسخ التقرير
+I USE KRISP OR NVIDIA BROADCAST	أستخدم KRISP أو NVIDIA BROADCAST
+Leave it off if you do not: two of them spoil the voice	اتركه متوقفاً إن كنت لا تستخدمهما: اثنان معاً يفسدان الصوت
+DUSKAYDE'S OWN ENGINE	محرك DUSKAYDE الخاص
+Noise, shouts and loudness in one. Nothing else to install	الضجيج والصراخ ومستوى الصوت في واحد. لا شيء آخر للتثبيت
+RNNoise and ReaPlugs do the work now, without the shout guard	يعمل الآن RNNoise و ReaPlugs، بدون حارس الصراخ
+Like you talk to your friends	كما تتكلم مع أصدقائك
+THIS IS HOW THEY HEAR YOU	هكذا يسمعونك
+MEASURE MY VOICE	قِس صوتي
+Measured: your voice is clear, the room is quiet	القياس: صوتك واضح والغرفة هادئة
+Measured: good. The room can be heard a little	القياس: جيد. تُسمع الغرفة قليلاً
+Measured: the room is loud. Nearer to the microphone helps most	القياس: الغرفة مزعجة. الاقتراب من المايك يفيد أكثر
+10 seconds, then it fits your own voice	10 ثوانٍ ثم يناسب صوتك أنت
+AGAIN	مجدداً
+USE THIS FILTER	استخدم هذا الفلتر
+FILTER OFF FOR NOW	أوقف الفلتر مؤقتاً
+BACK TO MY OLD SETTINGS	ارجع إلى إعداداتي القديمة
+HEAR MYSELF	أسمع نفسي
+AS IT WAS AT FIRST	كما كان في البداية
+Readings	القراءات
+Internet	الإنترنت
+Audio	الصوت
+Microphone	المايك
+BARS	أشرطة
+RINGS	حلقات
+NUMBERS	أرقام
+GRAPHS	رسوم بيانية
+RECORD	القرص
+HANDS	عقارب
+PICTURE	صورة
+WITH A WORD	مع كلمة
+Sun	الأحد
+Mon	الاثنين
+Tue	الثلاثاء
+Wed	الأربعاء
+Thu	الخميس
+Fri	الجمعة
+Sat	السبت
+Jan	يناير
+Feb	فبراير
+Mar	مارس
+Apr	أبريل
+Jun	يونيو
+Jul	يوليو
+Aug	أغسطس
+Sep	سبتمبر
+Oct	أكتوبر
+Nov	نوفمبر
+Dec	ديسمبر
+Paused	متوقف مؤقتاً
+AM	ص
+PM	م
+MUTED	مكتوم
+LIVE	مباشر
+DONE	تم
+TO DO	المهام
+REPEAT	المتكررات
+TOP GAMES	أكثر الألعاب
+WEATHER	الطقس
+TURNTABLE	القرص الدوّار
+BIG CIRCLE	الدائرة الكبيرة
+BONFIRE	موقد النار
+TASKBAR	شريط المهام
+BACKGROUND	الخلفية
+GAMES PANEL	لوحة الألعاب
+YOUR WALLPAPER	خلفيتك أنت
+No program has sound open	لا يوجد برنامج يستخدم الصوت
+All sound	كل الأصوات
+{} MORE ABOVE	{} غيرها في الأعلى
+{} MORE BELOW	{} غيرها في الأسفل
+DLL in {}	DLL في {}
+Mod folder	مجلد مود
+Close the game first, it is using this mod	أغلق اللعبة أولاً، فهي تستخدم هذا المود
+This one is a real folder, not a link: use IMM for it	هذا مجلد حقيقي وليس رابطاً: استخدم IMM له
+Windows did not allow the link: switch it on in IMM	لم يسمح ويندوز بالرابط: شغّله من IMM
+Its folder has no name of its own	مجلده ليس له اسم خاص
+There is another folder with that name	يوجد مجلد آخر بهذا الاسم
+There is another one with that name	يوجد واحد آخر بهذا الاسم
+It is not in the profile any more	لم يعد في الملف الشخصي
+This profile looks different, use Thunderstore for it	هذا الملف الشخصي مختلف، استخدم Thunderstore له
+It switches its mods itself: open it	يبدّل موداته بنفسه: افتحه
+your filter of Duskayde	فلترك من Duskayde
+Move from Equalizer APO?\n	الانتقال من Equalizer APO؟\n
+\nDuskayde Sound takes over here, with the same filter:\n{}\n	\nيتولى صوت Duskayde العمل هنا بنفس الفلتر:\n{}\n
+\n{} filter{} from its folder come{} to MY SOUNDS and MY FILTERS.\n	\n{} فلتر{} من مجلده تنتقل{} إلى «أصواتي» و«فلاتري».\n
+\nThese lines cannot come along, so it may sound different:\n{}\n	\nهذه الأسطر لا يمكن نقلها، فقد يختلف الصوت:\n{}\n
+\nThe files of Equalizer APO stay as they are.	\nملفات Equalizer APO تبقى كما هي.
+ Windows asks you once, and all sound is gone for some seconds. Best not in a game or a call.\n\nThen you have 3 minutes to say that it is right. If you do not, the old sound comes back by itself.	 سيسألك ويندوز مرة واحدة، ويختفي الصوت كله بضع ثوانٍ. الأفضل ألا يكون أثناء لعبة أو مكالمة.\n\nبعدها لديك 3 دقائق لتؤكد أنه صحيح. إن لم تؤكد يعود الصوت القديم وحده.
+\n\nGood to know: Windows only lets signed parts into its sound. For this Duskayde opens that protection for the whole PC.	\n\nللعلم: ويندوز يسمح فقط بالأجزاء الموقّعة في الصوت. لأجل هذا يفتح Duskayde تلك الحماية للجهاز كله.
+Windows did not let Duskayde keep all of them, so nothing was switched	لم يسمح ويندوز لـ Duskayde بحفظها كلها، فلم يتغير شيء
+Your filters are here now: MY SOUNDS for headphones, MY FILTERS for the microphone	فلاترك هنا الآن: «أصواتي» للسماعة و«فلاتري» للمايك
+your microphone	المايك الخاص بك
+One press brings {}	ضغطة واحدة تنقل {}
+MOVE	انقل
+MIX THE THEMES	اخلط الثيمات
+SPECIAL THANKS	شكر خاص
+SEE-THROUGH	شفاف
+SEEN IN FULL SCREEN	الظهور في ملء الشاشة
+ALL GROWS WITH THE WINDOW	كل شيء يكبر مع النافذة
+BOARD	اللوح
+FOCUS ROUNDS	جولات التركيز
+WINDOWS IN THE SEARCH	ويندوز في البحث
+SMALL ICONS	أيقونات صغيرة
+NEON BURNER	شعلة النيون
+NEON NOTCH	نوتش النيون
+FILE SHELF	رف الملفات
+RECYCLE BIN BUTTON	زر سلة المحذوفات
+STREAM DECK BUTTONS	أزرار STREAM DECK
+TRANSLATE	الترجمة
+SUMMARY AFTER PLAYING	ملخص بعد اللعب
+EVERY GAME ITS OWN LOOK	لكل لعبة شكلها
+HOTKEYS	الاختصارات
+BACKUP	نسخة احتياطية
+NEON LINE	خط النيون
+CONVERT	التحويل
+EXPLANATIONS	شروحات
+DELETED GAMES LEAVE	الألعاب المحذوفة تغادر
+VAULT PICTURE	صورة الخزنة
+PANEL	اللوحة
+NEON THE LINES	خطوط النيون
+THIN STRIP	الشريط الرفيع
+EVERY SCREEN	كل الشاشات
+WHAT'S NEW	ما الجديد
+SUN	الأحد
+MON	الاثنين
+TUE	الثلاثاء
+WED	الأربعاء
+THU	الخميس
+FRI	الجمعة
+SAT	السبت
+JAN	يناير
+FEB	فبراير
+MAR	مارس
+APR	أبريل
+MAY	مايو
+JUN	يونيو
+JUL	يوليو
+AUG	أغسطس
+SEP	سبتمبر
+OCT	أكتوبر
+NOV	نوفمبر
+DEC	ديسمبر
+NOTCH	النوتش
+PILL	كبسولة
+BAR	شريط
+OVERLAY	العداد
+DOWNLOADS	التنزيلات
+SETTINGS	الإعدادات
+TOOLS	الأدوات
+DEVICES	الأجهزة
+PLAY	تشغيل
+DRAG IT OUT	اسحبه للخارج
+DRAG ALL {} OUT	اسحب الكل ({}) للخارج
+MIN	د
+None	لا شيء
+IN USE	مستخدم
+{} OF 4	{} من 4
+{} MIN	{} د
+They wait until you drag them out somewhere else	تنتظر حتى تسحبها إلى مكان آخر
+{} - {} of {}	{} - {} من {}
+No program has sound open right now	لا يوجد برنامج يستخدم الصوت الآن
+Copy a text anywhere and it waits here	انسخ نصاً من أي مكان وسينتظر هنا
+One click copies it again  ·  gone when Duskayde closes	ضغطة تنسخه مجدداً  ·  يُمسح عند إغلاق Duskayde
+The games you start with Duskayde come here, the last one first	الألعاب التي تشغّلها من Duskayde تأتي هنا، الأخيرة أولاً
+HOME IS DUSKAYDE'S	زر HOME لـ DUSKAYDE
+DOWNLOADED	اكتمل التنزيل
+CONNECTED	متصل
+DISCONNECTED	انقطع الاتصال
+No sound	لا صوت
+SOUND COMES FROM HERE NOW	الصوت يأتي من هنا الآن
+Microphone off	المايك متوقف
+Microphone on	المايك يعمل
+NOBODY HEARS YOU	لا أحد يسمعك
+THEY HEAR YOU	يسمعونك
+Repeat off	التكرار متوقف
+IT GOES ON TO THE NEXT	ينتقل إلى التالي
+Repeat this one	تكرار هذا
+AGAIN AND AGAIN	مرة بعد مرة
+Repeat all	تكرار الكل
+FROM THE START WHEN IT IS THROUGH	من البداية عند النهاية
+Shuffle off	العشوائي متوقف
+ONE AFTER THE OTHER	واحد بعد الآخر
+Shuffle on	العشوائي يعمل
+ALL MIXED UP	كلها مخلوطة
+Shuffled	تم الخلط
+THE NEXT ONES ARE MIXED	المقاطع التالية مخلوطة
+Not possible here	غير ممكن هنا
+THIS PROGRAM HAS NO SUCH BUTTON	هذا البرنامج ليس فيه هذا الزر
+Battery low	البطارية منخفضة
+BATTERY LOW  ·  {}	البطارية منخفضة  ·  {}
+Nothing to turn	لا شيء لتغييره
+NOTHING PLAYS, OR ITS PROGRAM IS NOT KNOWN	لا شيء يعمل، أو برنامجه غير معروف
+TOP LEFT	أعلى اليسار
+TOP RIGHT	أعلى اليمين
+BOTTOM LEFT	أسفل اليسار
+BOTTOM RIGHT	أسفل اليمين
+Frame time	زمن الفريم
+1% low	أدنى 1%
+GPU load	حمل كرت الشاشة
+GPU temperature	حرارة كرت الشاشة
+GPU clock	سرعة كرت الشاشة
+GPU power	طاقة كرت الشاشة
+GPU power limit	حد طاقة كرت الشاشة
+GPU fan	مروحة كرت الشاشة
+GPU memory clock	سرعة ذاكرة الكرت
+GPU memory load	حمل ذاكرة الكرت
+VRAM used	ذاكرة الكرت المستخدمة
+CPU load	حمل المعالج
+CPU temperature	حرارة المعالج
+CPU clock	سرعة المعالج
+CPU power	طاقة المعالج
+Busiest core	أكثر نواة انشغالاً
+RAM used	الرام المستخدم
+Cached RAM	الرام المؤقت
+RAM of the game	رام اللعبة
+TEST	تجربة
+PREVIEW, FPS IS AN EXAMPLE	معاينة، الفريمات مجرد مثال
+PREVIEW	معاينة
+no permission to read FPS	لا إذن لقراءة الفريمات
+EVERYTHING	كل شيء
+PANEL + SETTINGS	اللوحة + الإعدادات
+CLOCK + BOXES	الساعة + المربعات
+START MENU	قائمة ابدأ
+WINDOW EDGES	حواف النوافذ
+Custom	مخصص
+SINGLE COLOURS	ألوان منفردة
+LIKE EVERYTHING	مثل كل شيء
+YOUR OWN	من اختيارك
+Like everything	مثل كل شيء
+From your wallpaper	من خلفيتك
+Any colour...	أي لون...
+OVERVIEW	نظرة عامة
+CLEAN UP	التنظيف
+Junk files and the cache of programs	الملفات الزائدة والمؤقتة للبرامج
+SPEED	السرعة
+Switches for games, a faster Windows, no ads	مفاتيح للألعاب وويندوز أسرع وبلا إعلانات
+APPS	البرامج
+What starts by itself, what you can remove	ما يعمل وحده وما يمكنك إزالته
+REPAIR	الإصلاح
+Deep clean, repair Windows, its own tools	تنظيف عميق وإصلاح ويندوز وأدواته
+MODS	المودات
+OPTIMIZE	التسريع
+MY PC	جهازي
+LEFT	يسار
+UP	أعلى
+RIGHT	يمين
+DOWN	أسفل
+Windows can't open this picture	لا يستطيع ويندوز فتح هذه الصورة
+Use a GIF, PNG, JPG, BMP or WEBP file	استخدم ملف GIF أو PNG أو JPG أو BMP أو WEBP
+Delete this task	احذف هذه المهمة
+Delete this one	احذف هذا
+Every day	كل يوم
+Every week	كل أسبوع
+Every {} days	كل {} أيام
+Delete what is done	احذف ما أُنجز
+Set the city	حدد المدينة
+City: {}	المدينة: {}
+Put it out	أطفئها
+Your own picture...	صورتك الخاصة...
+Take it from	خذه من
+The clock of my theme	ساعة ثيمي
+Usual clock	الساعة العادية
+Hide this box	أخفِ هذا المربع
+Your picture for the big circle	صورتك للدائرة الكبيرة
+Only with the style NEON RINGS	فقط مع شكل «حلقات النيون»
+Its part of Duskayde is off	هذا الجزء من Duskayde متوقف
+Another program uses these keys, pick others	برنامج آخر يستخدم هذه الأزرار، اختر غيرها
+The same keys as {}	نفس أزرار {}
+Add Ctrl or Alt to that key	أضف Ctrl أو Alt إلى ذلك الزر
+You use those for something else	تستخدمها لشيء آخر
+Another program uses those keys, try others	برنامج آخر يستخدم تلك الأزرار، جرّب غيرها
+OVERLAY IS BACK IN THIS GAME	عاد العداد في هذه اللعبة
+{}  ·  KEPT FOR THIS GAME	{}  ·  محفوظ لهذه اللعبة
+No summary yet	لا يوجد ملخص بعد
+It comes when you close a game you played for 3 minutes or more	يأتي عندما تغلق لعبة لعبتها 3 دقائق أو أكثر
+Backup of Duskayde	نسخة Duskayde الاحتياطية
+Performance overlay	عداد الأداء
+Test it now	جرّبه الآن
+No overlay in {}	بلا عداد في {}
+Overlay settings	إعدادات العداد
+Settings, parts on / off	الإعدادات وتشغيل / إيقاف الأجزاء
+Show the games panel	أظهر لوحة الألعاب
+Open PANEL: mods, downloads, optimize	افتح اللوحة: المودات والتنزيلات والتسريع
+What's new	ما الجديد
+Close Duskayde	أغلق Duskayde
+UPDATE TO {}	حدّث إلى {}
+UPDATING {}%	يتم التحديث {}%
+Duskayde {} is here	وصل Duskayde {}
+Press UPDATE at the top of the panel	اضغط «حدّث» في أعلى اللوحة
+Duskayde was not updated	لم يتم تحديث Duskayde
+Next	التالي
+Back	السابق
+Look	الشكل
+Move left	انقل إلى اليسار
+Move right	انقل إلى اليمين
+Take away	أزِله
+Add	إضافة
+Boxes	مربعات
+Whole width	بعرض الشاشة
+Floating	عائم
+See-through	شفاف
+Sound waves	أمواج الصوت
+Beside the clock	بجانب الساعة
+VAULT	الخزنة
+Picture for VAULT	صورة للخزنة
+Deleted from this PC, so it left the panel. It comes back if you install it again	حُذفت من الجهاز فغادرت اللوحة. تعود إذا ثبّتها من جديد
+Installed again: back on the panel	ثُبّتت من جديد: عادت إلى اللوحة
+New name, then Enter	الاسم الجديد ثم Enter
+Type a name, Enter opens the first	اكتب اسماً، و Enter يفتح الأول
+Rename	إعادة تسمية
+Show file	أظهر الملف
+Move to {}	انقل إلى {}
+Forget its mods folder	انسَ مجلد موداته
+Pick its mods folder...	اختر مجلد موداته...
+Move up	انقل للأعلى
+Move down	انقل للأسفل
+Remove from panel	أزِل من اللوحة
+Change the VAULT picture...	غيّر صورة الخزنة...
+The first picture again	الصورة الأولى مجدداً
+Add...	إضافة...
+{} cores, {} threads	{} نواة، {} مسار
+{} GHz base	{} GHz أساسي
+{} GB memory	{} GB ذاكرة
+MOTHERBOARD	اللوحة الأم
+the one you hear now	ما تسمع منه الآن
+asleep now	نائم الآن
+Windows 10	ويندوز 10
+Windows 11	ويندوز 11
+on for {} days	يعمل منذ {} أيام
+on for {} h	يعمل منذ {} س
+on for {} min	يعمل منذ {} د
+build {}.{}	بناء {}.{}
+MEMORY	الذاكرة
+{} slots free	{} منافذ فارغة
+Your memory runs at {} but can do {}: switch on EXPO / XMP in the BIOS	ذاكرتك تعمل بسرعة {} وتستطيع {}: فعّل EXPO / XMP من BIOS
+Only one memory stick: two of them are faster in games	قطعة ذاكرة واحدة فقط: قطعتان أسرع في الألعاب
+NVMe SSD	قرص NVMe SSD
+USB hard drive	قرص صلب USB
+USB drive	قرص USB
+hard drive	قرص صلب
+SSD	قرص SSD
+DRIVE	القرص
+{} free of {}	{} فارغة من {}
+Drive {}: is nearly full, only {} free	القرص {}: شبه ممتلئ، بقي {} فقط
+Built-in screen	الشاشة المدمجة
+SCREEN	الشاشة
+main screen	الشاشة الرئيسية
+The screen {} runs at {} Hz but can do {} Hz	الشاشة {} تعمل على {} Hz وتستطيع {} Hz
+late {}d	متأخر {} ي
+in {} days	بعد {} أيام
+Rise {}	الشروق {}
+Set {}	الغروب {}
+City, then Enter	المدينة ثم Enter
+Today	اليوم
+Click: set your city	اضغط: حدد مدينتك
+City not found	لم توجد المدينة
+Click: try again	اضغط: حاول مجدداً
+No weather now	لا طقس الآن
+It tries again	سيحاول مجدداً
+Looking...	يبحث...
+Top	الأكثر
+Play something	العب شيئاً
+Repeat	المتكررات
+Like: Gym 3 = 3 days	مثال: نادي 3 = 3 أيام
+New	جديد
+To do	المهام
+Nothing plays	لا شيء يعمل
+Start audio or a video	شغّل صوتاً أو فيديو
+Start audio	شغّل صوتاً
+Vitals	حالة الجهاز
+Trophies	الكؤوس
+Quests	المهمات
+Rituals	العادات
+The sky	السماء
+Bonfire	موقد النار
+Sunday	الأحد
+Monday	الاثنين
+Tuesday	الثلاثاء
+Wednesday	الأربعاء
+Thursday	الخميس
+Friday	الجمعة
+Saturday	السبت
+City not found, click again	لم توجد المدينة، اضغط مجدداً
+Click and type your city	اضغط واكتب مدينتك
+No internet now	لا إنترنت الآن
+Looking at the sky...	ينظر إلى السماء...
+Play something first	العب شيئاً أولاً
+New quest	مهمة جديدة
+Gym 3 = every 3 days	نادي 3 = كل 3 أيام
+New, and after how many days	جديدة، وبعد كم يوم
+The fire is out	انطفأت النار
+Rest. Click to pause	راحة. اضغط للإيقاف المؤقت
+Round 1 of 4	الجولة 1 من 4
+Round 2 of 4	الجولة 2 من 4
+Round 3 of 4	الجولة 3 من 4
+Round 4 of 4	الجولة 4 من 4
+Click to pause	اضغط للإيقاف المؤقت
+Paused. Click to go on	متوقف مؤقتاً. اضغط للاستمرار
+Click to start	اضغط للبدء
+Most played	الأكثر لعباً
+Write a new one	اكتب واحدة جديدة
+Every few days	كل بضعة أيام
+Sunny	مشمس
+Clear	صافٍ
+Some clouds	غيوم متفرقة
+Fog	ضباب
+Rain	مطر
+Snow	ثلج
+Storm	عاصفة
+Cloudy	غائم
+City not found, click and try again	لم توجد المدينة، اضغط وحاول مجدداً
+No internet now, it tries again	لا إنترنت الآن، سيحاول مجدداً
+Sunrise	الشروق
+Sunset	الغروب
+New task	مهمة جديدة
+all done	أُنجزت كلها
+{} to do	{} للإنجاز
+System	النظام
+SKY	السماء
+Memories	الذكريات
+BEST	الأفضل
+Distance travelled	المسافة المقطوعة
+ light years	 سنة ضوئية
+ light minutes	 دقيقة ضوئية
+Light the glass	أضئ الزجاج
+Tonight	الليلة
+A new one	واحدة جديدة
+Again and again	مرة بعد مرة
+Orbits	المدارات
+Take a break	خذ راحة
+Back to work	عد إلى العمل
+Time is up	انتهى الوقت
+Controller	يد التحكم
+Controller {}	يد التحكم {}
+wireless controller	يد تحكم لاسلكية
+Keyboard	الكيبورد
+Headset	السماعة
+{} h {} min	{} س {} د
+Duskayde Summary	ملخص Duskayde
+YOU PLAYED	لعبت
+AVERAGE FPS	متوسط الفريمات
+LOWEST FPS	أدنى فريمات
+GRAPHICS CARD	كرت الشاشة
+FPS FROM START TO END	الفريمات من البداية إلى النهاية
+Too short for a line	أقصر من أن يُرسم خط
+The FPS could not be read this time	تعذّرت قراءة الفريمات هذه المرة
+{}  SHOWS IT AGAIN	{}  يعرضه مجدداً
+MONDAY 12	الاثنين 12
+SILK	حرير
+AURORA	الشفق القطبي
+DEEP SPACE	الفضاء العميق
+EMBERS	شرر
+SOFT LIGHTS	أضواء ناعمة
+ANOTHER EVERY HOUR	واحدة كل ساعة
+MY PICTURE / GIF	صورتي / GIF
+SAME AS THE PANEL	مثل اللوحة
+Backgrounds	الخلفيات
+No connection, or the update can't be reached	لا اتصال، أو لا يمكن الوصول إلى التحديث
+It could not be started	تعذّر البدء
+It could not be read	تعذّرت القراءة
+It is not newer than this one	ليس أحدث من هذا الإصدار
+The connection broke. Nothing was changed	انقطع الاتصال. لم يتغير شيء
+The file is damaged. Nothing was changed	الملف تالف. لم يتغير شيء
+The folder of Duskayde can't be written. Nothing was changed	لا يمكن الكتابة في مجلد Duskayde. لم يتغير شيء
+WHAT DO YOU WANT TO USE?	ماذا تريد أن تستخدم؟
+ON THE DESKTOP	على سطح المكتب
+#ON THE DESKTOP	#على سطح المكتب
+IN YOUR GAMES	داخل ألعابك
+#IN YOUR GAMES	#داخل ألعابك
+#SOUND	#الصوت
+PAGES IN THE PANEL	صفحات اللوحة
+#PAGES IN THE PANEL	#صفحات اللوحة
+PERFORMANCE OVERLAY	عداد الأداء
+THE BIG PICTURE	الصورة الكبيرة
+#THE BIG PICTURE	#الصورة الكبيرة
+#INFO CARD	#بطاقة المعلومات
+ICONS AND EXTRAS	الأيقونات والإضافات
+#ICONS AND EXTRAS	#الأيقونات والإضافات
+KEYS	الأزرار
+#KEYS	#الأزرار
+CLOCK AND READINGS	الساعة والقراءات
+#READINGS	#القراءات
+WHAT THE THIN STRIP SHOWS	ما يعرضه الشريط الرفيع
+#WHAT THE THIN STRIP SHOWS	#ما يعرضه الشريط الرفيع
+THE BOXES	المربعات
+#THE BOXES	#المربعات
+PLAYING	اللعب
+WHILE YOU PLAY	أثناء اللعب
+GENERAL	عام
+MODS PAGE	صفحة المودات
+DOWNLOADS AND UPDATES	التنزيلات والتحديثات
+OPTIMIZE + PC	التسريع + الجهاز
+OPTIMIZE, MY PC, CONVERT	التسريع وجهازي والتحويل
+ON THE OPTIMIZE PAGE	في صفحة التسريع
+#ON THE OPTIMIZE PAGE	#في صفحة التسريع
+SOUND + MOTION	الصوت والحركة
+SOUNDS AND ANIMATIONS	الأصوات والحركات
+MOTION	الحركة
+#MOTION	#الحركة
+BACKGROUNDS	الخلفيات
+NO GAMES	بلا ألعاب
+THE PANEL WITHOUT YOUR GAMES	اللوحة بدون ألعابك
+TRANSLATE YOUR GAMES	ترجمة ألعابك
+ALL THE HOTKEYS	كل الاختصارات
+YOUR MIC FILTER	فلتر المايك
+YOUR HEADPHONES	سماعتك
+BOXES ON THE DESKTOP	مربعات على سطح المكتب
+#BOXES ON THE DESKTOP	#مربعات على سطح المكتب
+BACKGROUND AND TASKBAR	الخلفية وشريط المهام
+#BACKGROUND AND TASKBAR	#الخلفية وشريط المهام
+WHAT MOVES	ما يتحرك
+#WHAT MOVES	#ما يتحرك
+THEME	الثيم
+THEMES	الثيمات
+THANKS	شكر
+MIX	الخلطة
+COLOURS	الألوان
+DESKTOP	سطح المكتب
+PROGRAM	البرنامج
+BASICS	الأساسيات
+STYLES	الأشكال
+PLACE + SIZE	المكان + الحجم
+LOOK	الشكل
+PLACES	الأماكن
+AUDIO AND VIDEOS	الصوت والفيديو
+#AUDIO AND VIDEOS	#الصوت والفيديو
+THE REST	الباقي
+#THE REST	#الباقي
+PAGES	الصفحات
+NOTICES	التنبيهات
+VOLUME	مستوى الصوت
+NEON RINGS	حلقات النيون
+Round meters, the number in the middle	عدادات دائرية والرقم في الوسط
+A bar for every reading	شريط لكل قراءة
+One thin glowing strip along the edge	شريط رفيع مضيء على طول الحافة
+A big FPS number, the rest under it	رقم فريمات كبير والباقي تحته
+Columns of numbers, one row for each part	أعمدة أرقام، سطر لكل قطعة
+STYLE	الشكل
+FONT	الخط
+AUTO	تلقائي
+FPS PLACE	مكان الفريمات
+UNDER RINGS	تحت الحلقات
+ABOVE RINGS	فوق الحلقات
+AT THE BOTTOM	في الأسفل
+CORNER	الزاوية
+MAIN COLOUR	اللون الأساسي
+ORANGE	برتقالي
+RED	أحمر
+YELLOW	أصفر
+GREEN	أخضر
+CYAN	سماوي
+BLUE	أزرق
+PURPLE	بنفسجي
+PINK	وردي
+WHITE	أبيض
+SMOOTHNESS	النعومة
+LIGHTEST	الأخف
+SMOOTHEST	الأنعم
+SHOWS YOUR	يعرض
+All	الكل
+WINDOWS PINS + APPS	مثبتات ويندوز + البرامج
+WINDOWS PINS	مثبتات ويندوز
+GAMES AND APPS	الألعاب والبرامج
+PLACE	المكان
+ABOVE THE TASKBAR	فوق شريط المهام
+LEFT CORNER	الزاوية اليسرى
+MIDDLE OF THE SCREEN	وسط الشاشة
+UNDER THE MOUSE	تحت الماوس
+WAVE	موجة
+SWING	تأرجح
+BOUNCE	ارتداد
+LIFT	ارتفاع
+STILL	ثابت
+A PAGE OPENS	عند فتح صفحة
+ONE BY ONE	واحدة تلو الأخرى
+FAN OUT	مروحة
+ZOOM	تكبير
+TURN IN	دوران
+SLIDE	انزلاق
+AT ONCE	دفعة واحدة
+RISE	صعود
+POP	ظهور مفاجئ
+FADE	تلاشٍ
+RINGS LAYOUT	ترتيب الحلقات
+SIDE BY SIDE	جنباً إلى جنب
+STACKED	فوق بعضها
+BESIDE RINGS	بجانب الحلقات
+LOGO COLOURS	ألوان الشعار
+LIKE THE TASKBAR	مثل شريط المهام
+LIKE DUSKAYDE	مثل DUSKAYDE
+LOGO SHAPE	شكل الشعار
+USAGE + HEAT	الاستخدام + الحرارة
+A LINE EACH	خط لكل منهما
+IN ONE LINE	في خط واحد
+WITH A LINE	مع خط
+JUST THE NUMBER, ABOVE	الرقم فقط، فوق
+JUST THE NUMBER, UNDER	الرقم فقط، تحت
+STRIP	الشريط
+AS LONG AS THE READINGS	بطول القراءات
+ALL ALONG THE SCREEN	على طول الشاشة
+THE ARABIC STANDS	مكان العربي
+OVER THE ENGLISH	فوق الإنجليزي مباشرة
+ABOVE IT	أعلى منه
+UNDER IT	تحته
+TOP OF THE SCREEN	أعلى الشاشة
+BOTTOM OF THE SCREEN	أسفل الشاشة
+TAHOMA	طاهوما
+MAJALLA	مجلة
+TRADITIONAL	تقليدي
+SIMPLIFIED	مبسّط
+ANDALUS	أندلس
+SHAPE	الشكل
+EDGE	الحافة
+BOARD, LEFT	اللوح، اليسار
+BOARD, MIDDLE	اللوح، الوسط
+BOARD, RIGHT	اللوح، اليمين
+HOME, BOX 1	الرئيسية، مربع 1
+HOME, BOX 2	الرئيسية، مربع 2
+HOME, BOX 3	الرئيسية، مربع 3
+HOME, BOX 4	الرئيسية، مربع 4
+CLOSED, LEFT	مغلق، اليسار
+CLOSED, RIGHT	مغلق، اليمين
+PAGES AS	الصفحات كـ
+SIZE IN PANEL	الحجم في اللوحة
+SIZE IN SETTINGS	الحجم في الإعدادات
+OPENS	يفتح
+SMALL, ONE LINE	صغيراً، سطر واحد
+BIG, ALL PROGRAMS	كبيراً، كل البرامج
+ON THE CONTROLLER	في يد التحكم
+THE ECLIPSE	الكسوف
+A CLOCK	ساعة
+AS IT IS	كما هو
+YOUR OWN PICTURE	صورتك الخاصة
+THE SUN	الشمس
+WEATHER OVER IT	الطقس فوقها
+RAIN	مطر
+SNOW	ثلج
+AROUND THE GLASS	حول الزجاج
+YOUR TOP GAMES	أكثر ألعابك
+SIGNS	علامات
+THE GLASS	الزجاج
+ROSE	وردة
+FIREBIRD	طائر النار
+KOI	سمكة الكوي
+PIECES OF YOUR PICTURE	قطع من صورتك
+MEDIUM	متوسط
+BIG	كبير
+SMALL	صغير
+THE MOON	القمر
+THE GALAXY	المجرّة
+WHICH GAMES	أي الألعاب
+ALL YOU EVER PLAYED	كل ما لعبته
+ONLY ON THIS PC	فقط ما على هذا الجهاز
+THE PAPER	الورق
+DARK	داكن
+SOUND WAVES	أمواج الصوت
+WAVES	الأمواج
+MICROPHONE	المايك
+BESIDE THE CLOCK	بجانب الساعة
+IN THE CIRCLE	داخل الدائرة
+AS IN THE THEME	كما في الثيم
+AROUND IT	حولها
+IN THE PANEL	داخل اللوحة
+MADE FOR THE THEME	المصنوعة للثيم
+THE ONE YOU PICK HERE	التي تختارها هنا
+OVERLAY SIZE	حجم العداد
+FROM THE SIDE	من الجانب
+FROM TOP / BOTTOM	من الأعلى / الأسفل
+EDGE STRENGTH	قوة الحافة
+DARK BOX	الصندوق الداكن
+OPACITY	العتامة
+RING SIZE	حجم الحلقة
+RING THICKNESS	سماكة الحلقة
+BRIGHTNESS	السطوع
+CORNERS	الزوايا
+DARKNESS	التعتيم
+GLOW	التوهج
+ROOM AT THE SIDES	المسافة على الجانبين
+SPLIT BOXES AT	فصل المربعات عند
+WIDTH OF A MOD	عرض المود
+HEIGHT OF A MOD	ارتفاع المود
+HOW MANY FILES	كم ملفاً
+SIZE	الحجم
+ICON SIZE	حجم الأيقونات
+TRANSPARENCY	الشفافية
+LOUDNESS	مستوى الصوت
+CARD SIZE	حجم البطاقة
+CARD COMES AFTER	تظهر البطاقة بعد
+CARD DARKNESS	تعتيم البطاقة
+LINE LENGTH	طول الخط
+LINE THICKNESS	سماكة الخط
+SPACE BETWEEN	المسافة بينها
+LETTERS	الحروف
+READS EVERY	يقرأ كل
+WAITS TO FINISH	ينتظر الاكتمال
+STAYS FOR	يبقى لمدة
+STRIP HEIGHT	ارتفاع الشريط
+FPS NUMBER	رقم الفريمات
+OTHER NUMBERS	الأرقام الأخرى
+IN ONE ROW	في الصف الواحد
+ROW HEIGHT	ارتفاع الصف
+AFTER THE NAMES	بعد الأسماء
+OPENS AFTER	يفتح بعد
+BATTERY LOW AT	البطارية منخفضة عند
+FOCUS ROUND	جولة التركيز
+GOES AWAY AFTER	يختفي بعد
+LIST SIZE	حجم القائمة
+Labels, all	كل العناوين
+FPS label	عنوان الفريمات
+GPU labels	عناوين كرت الشاشة
+CPU labels	عناوين المعالج
+RAM labels	عناوين الرام
+Drive, internet, time	القرص والإنترنت والوقت
+FPS number	رقم الفريمات
+Values	القيم
+Units (%, MHz...)	الوحدات (%, MHz...)
+Frame graph	رسم الفريمات
+Ring or line, filled	الحلقة أو الخط، الممتلئ
+Ring or line, empty	الحلقة أو الخط، الفارغ
+Ring number	رقم الحلقة
+Text edge	حافة النص
+Dark box	الصندوق الداكن
+Edge, left	الحافة، اليسار
+Edge, right	الحافة، اليمين
+Box	الصندوق
+Arabic	العربي
+Edge	الحافة
+Edge, middle	الحافة، الوسط
+Inside	الداخل
+Buttons and sliders	الأزرار والأشرطة
+Off = not running at all. This window does not need any of them: it opens from the Duskayde	إيقاف = لا يعمل إطلاقاً. هذه النافذة لا تحتاج أياً منها: تفتح من أيقونة Duskayde
+icon at the bottom right (behind the arrow), or by starting Duskayde once more.	في أسفل الشاشة (خلف السهم)، أو بتشغيل Duskayde مرة ثانية.
+What each ring shows: its middle, and the small text under it. The arrows change the order.	ما تعرضه كل حلقة: وسطها والنص الصغير تحتها. الأسهم تغيّر الترتيب.
+What this style shows is chosen on the page READINGS:	ما يعرضه هذا الشكل يُختار من صفحة «القراءات»:
+One colour for each single piece. AUTO = it follows the colour you picked above.	لون لكل قطعة وحدها. تلقائي = يتبع اللون الذي اخترته في الأعلى.
+Windows' own taskbar, works without the boxes too:	شريط مهام ويندوز نفسه، يعمل بدون المربعات أيضاً:
+Windows' own start menu. Windows hides a few of these in some versions:	قائمة ابدأ الخاصة بويندوز. بعض الإصدارات تخفي بعضها:
+Colours of the boxes. AUTO = your theme.	ألوان المربعات. تلقائي = ثيمك.
+NO OVERLAY IN	بلا عداد في
+RUNNING NOW  ·  click one and the overlay never shows over it	يعمل الآن  ·  اضغط برنامجاً ولن يظهر العداد فوقه أبداً
+Nothing else runs now. Open a program and come back, or switch on SHOW EVERY PROGRAM.	لا يعمل شيء آخر الآن. افتح برنامجاً وارجع، أو شغّل «إظهار كل البرامج».
+BLOCKED  ·  click one to take it off	ممنوع  ·  اضغط واحداً لإزالته
+ALL OTHER PROGRAMS OF THIS PC	كل البرامج الأخرى في هذا الجهاز
+Nothing is blocked.	لا شيء ممنوع.
+For all of them:	لها جميعاً:
+Transparency: 0 % = solid, 50 % = half, 100 % = only the icons and the text stay.	الشفافية: 0 % = معتم، 50 % = نصف، 100 % = تبقى الأيقونات والنص فقط.
+Used at once. A look for one game only: page GAMES.	يُطبق فوراً. شكل خاص بلعبة واحدة: صفحة «الألعاب».
+First: what the bar shows (its number is always the one of the bar). Second: one more number	الأول: ما يعرضه الشريط (رقمه دائماً رقم الشريط). الثاني: رقم إضافي
+on the right, if you want it. The arrows change the order. Temperature: 100° = a full bar.	على الجانب إن أردت. الأسهم تغيّر الترتيب. الحرارة: 100° = شريط ممتلئ.
+Full bar = the most your screen can show	الشريط الممتلئ = أقصى ما تعرضه شاشتك
+Just the number. Its place is chosen above	الرقم فقط. مكانه يُختار في الأعلى
+Click a colour to change it. AUTO = as at first.	اضغط لوناً لتغييره. تلقائي = كما كان في البداية.
+How it reads. Waits: for games that type letter by letter. Stays: after the English is gone.	كيف يقرأ. ينتظر: للألعاب التي تكتب حرفاً حرفاً. يبقى: بعد اختفاء الإنجليزي.
+These games keep their own look:	هذه الألعاب تحتفظ بشكلها الخاص:
+The colours of this look. AUTO = as the look has it, or as your wallpaper when that is on.	ألوان هذا الشكل. تلقائي = كما هي في الشكل، أو كخلفيتك عند تشغيل ذلك.
+BOARD is a page with three big places, the same in every look. Choose what stands where:	«اللوح» صفحة فيها ثلاثة أماكن كبيرة، نفسها في كل شكل. اختر ما يظهر في كل مكان:
+The boxes on HOME, and what stands beside the closed notch:	المربعات في «الرئيسية»، وما يظهر بجانب النوتش المغلق:
+Steam still opens on HOME? In Steam: Settings, Controller, switch off "Guide button focuses Steam".	ما زال Steam يفتح على HOME؟ في Steam: Settings ثم Controller وأوقف "Guide button focuses Steam".
+Duskayde Settings	إعدادات Duskayde
+One click changes the look of your desktop. You can go back any time, nothing is lost.	ضغطة واحدة تغيّر شكل سطح مكتبك. يمكنك الرجوع في أي وقت ولا يضيع شيء.
+Every part out of the theme you like, also over your own wallpaper. Click one and look at your desktop.	كل جزء من الثيم الذي تحبه، حتى فوق خلفيتك. اضغط واحداً وانظر إلى سطح مكتبك.
+Your theme has its own boxes now: they stand in place of this clock.	لثيمك مربعاته الخاصة الآن: تقف مكان هذه الساعة.
+1.  WHAT DO YOU WANT TO COLOUR?	1.  ماذا تريد أن تلوّن؟
+You do not see its colour yet. Switch this first:	لا ترى لونه بعد. شغّل هذا أولاً:
+2.  WHICH COLOUR?	2.  أي لون؟
+1.  WHERE?	1.  أين؟
+2.  WHICH ONE?	2.  أي واحدة؟
+3.  HOW STRONG?	3.  ما قوتها؟
+WINDOWS' OWN TASKBAR	شريط مهام ويندوز نفسه
+THANK YOU	شكراً لكم
+To my friends. Your ideas made Duskayde better	إلى أصدقائي. أفكاركم جعلت Duskayde أفضل
+CHANGE THE BACKGROUND  ›	غيّر الخلفية  ›
+OPEN IT NOW  ›	افتحه الآن  ›
+THEME: {}   ·   CHANGE THE LOOK  ›	الثيم: {}   ·   غيّر الشكل  ›
+{} SETTINGS  ›	إعدادات {}  ›
+CHANGE THE COLOURS  ›	غيّر الألوان  ›
+‹  TAKE IT BACK	‹  تراجع عنه
+FEWER OPTIONS	خيارات أقل
+MORE OPTIONS	خيارات أكثر
+ALL OUT OF MY THEME AGAIN	كلها من ثيمي مجدداً
+ON NOW	يعمل الآن
+USE IT	استخدمه
+AS BEFORE DUSKAYDE	كما قبل DUSKAYDE
+ANOTHER SOUND	صوت آخر
+CHOOSE A SOUND	اختر صوتاً
+PLAY IT	شغّله
+A sound or video of yours. Then you cut out the piece	صوت أو فيديو لك. ثم تقص منه الجزء
+Above: the whole sound, click where it is. Below: pull the white ends. You hear it when you let go.	في الأعلى: الصوت كله، اضغط على مكان الجزء. في الأسفل: اسحب الطرفين الأبيضين. تسمعه عندما تترك.
+{} AS AT FIRST	{} كما في البداية
+READINGS  ›	القراءات  ›
+RESET ALL COLOURS	أعد كل الألوان
+SHOW IT WHERE THE SUBTITLES ARE  ›	أرِه أين تظهر الترجمة  ›
+LOOK AND READING AS AT FIRST	الشكل والقراءة كما في البداية
+Press the new keys now, Esc keeps the old ones	اضغط الأزرار الجديدة الآن، و Esc يبقي القديمة
+AS AT FIRST	كما في البداية
+SHOW THE LAST SUMMARY	اعرض آخر ملخص
+Makes a file for every key. Those work in every game	يصنع ملفاً لكل زر. تعمل في كل لعبة
+SAVE ONE NOW	احفظ واحدة الآن
+BRING ONE BACK	استعد نسخة
+All your settings, icons and apps in one file, in Documents	كل إعداداتك وأيقوناتك وبرامجك في ملف واحد داخل المستندات
+USUAL STYLE	الشكل المعتاد
+USUAL CORNER	الزاوية المعتادة
+USUAL	المعتاد
++  ADD A GAME	+  أضف لعبة
+Open now	مفتوح الآن
+Runs in the background	يعمل في الخلفية
+BLOCKED	ممنوع
+BLOCK	امنع
+YOU HAVE THE NEWEST	لديك أحدث إصدار
+LOOK FOR UPDATES	ابحث عن تحديثات
+STOP TEST	أوقف التجربة
+SHOW IT OVER ANY WINDOW	اعرضه فوق أي نافذة
+PRESS THE KEYS  ·  ESC	اضغط الأزرار  ·  ESC
++  ANOTHER FILE	+  ملف آخر
+VERSION {}	الإصدار {}
+Change this one in Windows' own settings	غيّر هذا من إعدادات ويندوز نفسه
+Picture or GIF for the Windows button	صورة أو GIF لزر ويندوز
+Your picture for it	صورتك له
+Open your game first	افتح لعبتك أولاً
+Then come back here, or press the keys in the game	ثم ارجع إلى هنا، أو اضغط الأزرار داخل اللعبة
+Pick a backup of Duskayde	اختر نسخة احتياطية من Duskayde
+Bring back this backup?\n\n{}\n\nAll settings of Duskayde become as they were then. What you have now is saved first, and Duskayde starts again.	استعادة هذه النسخة؟\n\n{}\n\nكل إعدادات Duskayde تعود كما كانت حينها. ما لديك الآن يُحفظ أولاً، ثم يعمل Duskayde من جديد.
+AS USUAL	كالمعتاد
+ANOTHER FILE...	ملف آخر...
+ICONS	الأيقونات
+IN THE MIDDLE	في الوسط
+SEARCH	البحث
+HIDDEN	مخفي
+ICON	أيقونة
+ICON + TEXT	أيقونة + نص
+BOX	صندوق
+TASK VIEW	عرض المهام
+SHOWN	ظاهر
+WINDOW NAMES	أسماء النوافذ
+NEVER	أبداً
+UNTIL IT IS FULL	حتى يمتلئ
+ALWAYS	دائماً
+WHEN IT IS FULL	عندما يمتلئ
+SECONDS	الثواني
+IN THE CLOCK	في الساعة
+WINDOWS' GLASS	زجاج ويندوز
+ALL APPS AS	كل البرامج كـ
+GROUPS	مجموعات
+GRID	شبكة
+LIST	قائمة
+ALL PINS OPEN	كل المثبتات مفتوحة
+NEW APPS	برامج جديدة
+MOST USED	الأكثر استخداماً
+RECENT FILES	ملفات حديثة
+TIPS AND ADS	نصائح وإعلانات
+ACCOUNT ALERTS	تنبيهات الحساب
+DARK OR LIGHT	داكن أو فاتح
+LOCK	قفل
+Everything stays open, your password opens it again	يبقى كل شيء مفتوحاً، وكلمة مرورك تفتحه
+SIGN OUT	تسجيل الخروج
+Closes your programs and leaves your account	يغلق برامجك ويخرج من حسابك
+SLEEP	سكون
+Everything stays open and the PC rests	يبقى كل شيء مفتوحاً والجهاز يرتاح
+Closes everything and starts Windows again	يغلق كل شيء ويشغّل ويندوز من جديد
+SHUT DOWN	إيقاف التشغيل
+Closes everything and turns the PC off	يغلق كل شيء ويطفئ الجهاز
+Run as administrator	تشغيل كمسؤول
+Open file location	افتح مكان الملف
+Properties	خصائص
+Uninstall...	إلغاء التثبيت...
+ (Administrator)	 (مسؤول)
+Esc, or a click beside the buttons, goes back	زر Esc أو الضغط بجانب الأزرار يرجع
+Esc, or a click beside it, closes this	زر Esc أو الضغط بجانبها يغلقها
+Add to the start menu	إضافة إلى قائمة ابدأ
+ Type to find a game, program or setting	 اكتب للبحث عن لعبة أو برنامج أو إعداد
+Nothing has that name	لا شيء بهذا الاسم
+PINNED	المثبتة
+ALL PROGRAMS	كل البرامج
+Drag something here, or use the + button	اسحب شيئاً إلى هنا، أو استخدم زر +
+LET GO TO ADD IT HERE	اتركه ليُضاف هنا
+The file itself stays where it is	الملف نفسه يبقى في مكانه
+Remove from start menu	إزالة من قائمة ابدأ
+Add to start menu	إضافة إلى قائمة ابدأ
+MOD	مود
+APP	برنامج
+FILE	ملف
+Lock	قفل
+Sign out	تسجيل الخروج
+Sleep	سكون
+Restart	إعادة تشغيل
+Shut down	إيقاف التشغيل
+Steam no longer opens on it	لم يعد Steam يفتح عليه
+My two sisters	أختاي الاثنتان
+Round, glowing, your own wallpaper	دائري ومضيء مع خلفيتك أنت
+PIXEL	بكسل
+Big dots: boxes, taskbar, a lake that moves	نقاط كبيرة: مربعات وشريط مهام وبحيرة متحركة
+EMBER	جمر
+Castle, eclipse, torches and a bonfire	قلعة وكسوف ومشاعل وموقد نار
+INK	حبر
+River, cranes and lanterns on old paper	نهر وطيور كركي وفوانيس على ورق قديم
+STAINED	زجاج ملوّن
+Coloured glass and northern lights	زجاج ملوّن وشفق قطبي
+UPROAR	ضجّة
+A red poster, its city moves with your sound	ملصق أحمر، مدينته تتحرك مع صوتك
+GALAXY	مجرّة
+A spiral of stars, one star for each task	دوامة نجوم، نجمة لكل مهمة
+Windows has no English to read with	ليس في ويندوز لغة إنجليزية للقراءة بها
+Windows' own downloader (curl) is missing	أداة التنزيل في ويندوز (curl) غير موجودة
+It could not be unpacked	تعذّر فك الضغط
+A file was damaged, so it was not used. Try again	ملف تالف فلم يُستخدم. حاول مرة ثانية
+Duskayde Translate	ترجمة Duskayde
+SUBTITLES	الترجمة
+What they say	ما يقولونه
+ANSWERS	الأجوبة
+Lines you choose from	سطور تختار منها
+LEAVE OUT	استبعد
+Never read this	لا تقرأ هذا أبداً
+Duskayde Places	أماكن Duskayde
+DRAW A BOX AROUND THE TEXT, A LITTLE BIGGER THAN IT	ارسم مربعاً حول النص، أكبر منه قليلاً
+TRANSLATION ON   ·   {}: SHOW IT THE SUBTITLES	الترجمة تعمل   ·   {}: أرِه الترجمة المكتوبة
+FIRST PRESS DOWNLOAD ON THE TRANSLATE PAGE	اضغط أولاً «تنزيل» في صفحة الترجمة
+TRANSLATION ON	الترجمة تعمل
+TRANSLATION OFF	الترجمة متوقفة
+READS THE WHOLE SCREEN	يقرأ الشاشة كاملة
+ONLY WHAT THEY SAY	فقط ما يقولونه
+TEMPORARY FILES	ملفات مؤقتة
+Not used for 2 days or more	لم تُستخدم منذ يومين أو أكثر
+CRASH REPORTS	تقارير الأعطال
+Copies of programs that crashed	نسخ من برامج تعطلت
+GAME SHADER CACHE	ذاكرة الشيدر للألعاب
+Slower first start after it	أول تشغيل بعدها أبطأ
+RECYCLE BIN	سلة المحذوفات
+What you deleted, on every drive	ما حذفته، على كل قرص
+You said no to Windows' question	رفضت سؤال ويندوز
+{} given back by programs	البرامج أرجعت {}
+  ·  {} of cache gone	  ·  ذهب {} من المؤقتة
+  ·  Windows kept its cache	  ·  احتفظ ويندوز بذاكرته المؤقتة
+Done  ·  {} free again	تم  ·  {} فارغة الآن
+Done	تم
+Windows did not finish it. Try again after a restart	لم يكمله ويندوز. حاول مجدداً بعد إعادة التشغيل
+While you play: full power, wallpaper paused	أثناء اللعب: طاقة كاملة والخلفية متوقفة
+GAME MODE	وضع الألعاب
+Windows puts your game first	ويندوز يعطي لعبتك الأولوية
+NO BACKGROUND RECORDING	بلا تسجيل في الخلفية
+Windows stops filming your games	ويندوز يتوقف عن تصوير ألعابك
+WINDOWED GAMES FASTER	ألعاب النوافذ أسرع
+Less delay in windowed and borderless games	تأخير أقل في ألعاب النافذة وبلا حدود
+NO MOUSE ACCELERATION	بلا تسارع للماوس
+Same hand move = same way. Better for aiming	نفس حركة اليد = نفس المسافة. أفضل للتصويب
+NO WAIT AFTER START	بلا انتظار بعد التشغيل
+Your startup programs open right away	برامج البدء تفتح فوراً
+QUICK MENUS	قوائم سريعة
+They open without the little pause	تفتح دون الوقفة الصغيرة
+NO ADS IN WINDOWS	بلا إعلانات في ويندوز
+No tips, offers and apps that install themselves	بلا نصائح ولا عروض ولا برامج تتثبت وحدها
+NO PROFILE OF YOU	بلا ملف عنك
+No advertising number, no typing history	بلا رقم إعلاني ولا سجل كتابة
+OPTIMIZE DRIVES	تحسين الأقراص
+WINDOWS CLEANUP	تنظيف ويندوز
+STARTUP APPS	برامج البدء
+Version	الإصدار
+NVIDIA GeForce driver	تعريف NVIDIA GeForce
+close the program first	أغلق البرنامج أولاً
+no newer version fits this one	لا يوجد إصدار أحدث يناسبه
+the file did not pass its check	لم يجتز الملف الفحص
+not enough space	لا توجد مساحة كافية
+the installer stopped ({})	توقف برنامج التثبيت ({})
+winget is missing	أداة winget غير موجودة
+unknown update	تحديث غير معروف
+you said no to Windows' question	رفضت سؤال ويندوز
+only a part of it worked	نجح جزء منه فقط
+Windows Update could not install it	لم يستطع تحديث ويندوز تثبيته
+{} min ago	قبل {} د
+{} h ago	قبل {} س
+{} days ago	قبل {} أيام
+ALL CLEAR!	أُنجزت كلها!
+JOB DONE!	أُنجزت المهمة!
+SUNDAY	الأحد
+MONDAY	الاثنين
+TUESDAY	الثلاثاء
+WEDNESDAY	الأربعاء
+THURSDAY	الخميس
+FRIDAY	الجمعة
+SATURDAY	السبت
+JANUARY	يناير
+FEBRUARY	فبراير
+MARCH	مارس
+APRIL	أبريل
+JUNE	يونيو
+JULY	يوليو
+AUGUST	أغسطس
+SEPTEMBER	سبتمبر
+OCTOBER	أكتوبر
+NOVEMBER	نوفمبر
+DECEMBER	ديسمبر
+LANGUAGE	اللغة
+LIKE WINDOWS	مثل ويندوز
+ENGLISH	الإنجليزية
+HOME	الرئيسية
+NET	الشبكة
+{} free	{} فارغة
+Third game	اللعبة الثالثة
+First game	اللعبة الأولى
+Never played	لم تُلعب بعد
+WOOD	خشب
+WATER DROP	قطرة ماء
+TICK	نقرة
+MIXED	منوّع
+GLASS	زجاج
+DEEP	عميق
+CLASSIC	كلاسيكي
+BUBBLE	فقاعة
+Crimson	قرمزي
+NORTHERN LIGHTS	أضواء الشمال
+BLACK HOLE	الثقب الأسود
+NEON GRID	شبكة النيون
+NEON RAIN	مطر النيون
+asleep	نائم
+No room for it in Documents	لا توجد مساحة لها في المستندات
+The backup did not work, nothing was changed	لم تنجح النسخة الاحتياطية، ولم يتغير شيء
+Saved: {}	حُفظت: {}
+Bringing it back...	جارٍ استعادتها...
+This is no backup of Duskayde, or it is damaged	هذه ليست نسخة من Duskayde، أو أنها تالفة
+No room to unpack it	لا توجد مساحة لفك ضغطها
+No room to unpack it, nothing was changed	لا توجد مساحة لفك ضغطها، ولم يتغير شيء
+Duskayde was not found	لم يوجد Duskayde
+It could not start again, nothing was changed	تعذّر تشغيله من جديد، ولم يتغير شيء
+Duskayde starts again...	Duskayde يعمل من جديد...
+looked now	فُحص الآن
+looked {}	فُحص {}
+looking...	يبحث...
+clean	نظيف
+counting...	يحسب...
+{} freed	أُفرغ {}
+{} sec	{} ث
+Windows sounds	أصوات ويندوز
+quiet	هادئ
+quarter	ربع
+half	نصف
+{} (off)	{} (متوقف)
+{} headphone{}	{} سماعة{}
+{} filter{}	{} فلتر{}
+{} minutes	{} دقيقة
+driver {}	تعريف {}
+charging	يشحن
+cable	كيبل
+wireless	لاسلكي
+unknown	غير معروف
+tomorrow	غداً
+most {}	الأعلى {}
+Second game	اللعبة الثانية
+Buy milk	شراء الحليب
+Call a friend	الاتصال بصديق
+Clean the desk	ترتيب المكتب
+Water the plants	سقي النباتات
+{} files	{} ملفات
+NOT NOW	ليس الآن
+it belongs to a company	يتبع لشركة
+warmer, battery empties faster	يسخن وبطاريته تفرغ أسرع
+Xbox recording may stop	قد يتوقف تسجيل Xbox
+your mouse will feel different	سيختلف إحساس الماوس
+this PC has little memory	ذاكرة الجهاز قليلة
+Windows Insider needs it	يحتاجه Windows Insider
+it is a laptop	هذا لابتوب
+no hibernate, no fast startup	بلا سبات ولا تشغيل سريع
+plug it in first	صِله بالشاحن أولاً
+restart the PC first	أعد تشغيل الجهاز أولاً
+it can't be undone	لا يمكن التراجع عنه
+games stutter at first	قد تتقطع الألعاب في البداية
+it does not come back	لا يمكن استرجاعها
+parents watch over children with it	يتابع به الوالدان الأطفال
+is your mail in it?	هل بريدك فيه؟
+for work, school or calls?	للعمل أو الدراسة أو المكالمات؟
+your video projects	مشاريع الفيديو لديك
+only if you don't use it	فقط إذا كنت لا تستخدمه
+your files stop syncing	تتوقف مزامنة ملفاتك
+it protects this PC	يحمي هذا الجهاز
+belongs to your hardware	يخص قطع جهازك
+Laptop	لابتوب
+Desktop PC	جهاز مكتبي
+{}, Windows Insider	{}، Windows Insider
+{}, of a company	{}، تابع لشركة
+{}, {} GB	{}، {} GB
+Background for Duskayde	خلفية لـ Duskayde
+Add to Duskayde	أضف إلى Duskayde
+Programs {}	البرامج {}
+Programs  {}	البرامج  {}
+Cache of Windows  {}	ذاكرة ويندوز المؤقتة  {}
+Empty  {}	فارغ  {}
+{} of {}	{} من {}
+{} extra apps	{} برامج إضافية
+{} open now	{} مفتوحة الآن
+Your city	مدينتك
+gate	البوابة
+equalizer	المعادل
+leveler	موازن الصوت
+limiter	المحدد
+{} plug-in{}	{} إضافة{}
+{} loudness step{}	{} خطوة صوت{}
+no filter	بلا فلتر
+POWER	الطاقة
+{}h	{} س
+{}d	{} ي
+{} light years	{} سنة ضوئية
+{} light minutes	{} دقيقة ضوئية
+{}h {}m	{} س {} د
+LIGHT COLOURS	فاتح
+TRANSLATE INTO	الترجمة إلى
+Only the one you press is downloaded	ينزل فقط ما تضغط عليه
+Then your games speak your language: over the game, without internet	بعدها تتكلم ألعابك لغتك: فوق اللعبة، دون إنترنت
+The translator into {}, free, {} MB, once	المترجم إلى {}، مجاني، {} MB، مرة واحدة
+On. Over the game, into {}	يعمل. فوق اللعبة، إلى {}
+Into: {}	إلى: {}
+OTHER LANGUAGE	لغة أخرى
+CHANGE THE LANGUAGE  ›	غيّر اللغة  ›
+On this PC	على جهازك
+Take {} off this PC?\n\nThat gives you {} MB back. You can download it again.	إزالة {} من جهازك؟\n\nتوفّر {} MB. ويمكنك تنزيلها مجدداً.
+It could not be deleted	تعذّر حذفها
+One language is still coming. Then the next	لغة ما زالت تنزل. بعدها التالية
+Puts the English of your games into yours	إنجليزية ألعابك بلغتك، فوق اللعبة
+A thin line in your colour around it	خط رفيع بلونك حولها
+Small, above the translation	صغير فوق الترجمة
+IT STANDS	مكان الترجمة
+Writing	الكتابة
+ARABIC	العربية
+SPANISH	الإسبانية
+FRENCH	الفرنسية
+GERMAN	الألمانية
+ITALIAN	الإيطالية
+PORTUGUESE	البرتغالية
+RUSSIAN	الروسية
+CHINESE	الصينية
+HINDI	الهندية
+INDONESIAN	الإندونيسية
+Into	إلى
+CLOSE	إغلاق
+whole screen	الشاشة كاملة
+{} AM	{} ص
+{} PM	{} م
+AROUND THE CIRCLE	حول الدائرة
+PICTURE COLOURS	ألوان الصورة
+YOUR COLOUR	لونك
+THE TRANSLATOR IS SWITCHED OFF	المترجم مطفأ
+In its settings. Your languages and places are still here	من إعداداته. لغاتك وأماكنك ما زالت هنا
+SWITCH IT ON	شغّله
+The whole translator. To stop it for a moment, press its key	المترجم كله. لإيقافه مؤقتاً اضغط زره
+Bring my apps back	رجّع تطبيقاتي
+YOUR APPS	تطبيقاتك
+What left the panel, and what is on your desktop	ما خرج من اللوحة، وما هو على سطح مكتبك
+Nothing is missing, all of them are on the panel	لا شيء ناقص، كلها في اللوحة
+{} came back: {}	رجع {}: {}
+Bring my apps back to the desktop	رجّع تطبيقاتي إلى سطح المكتب
+Bring my apps to the panel	رجّع تطبيقاتي إلى اللوحة
+BACK TO THE DESKTOP	رجّعها لسطح المكتب
+BACK TO THE PANEL	رجّعها للوحة
+Desktop: only what was there before. The panel loses nothing	سطح المكتب: ما كان عليه من قبل فقط. ولا ينقص شيء من اللوحة
+Nothing is missing on the desktop	لا شيء ناقص على سطح المكتب
+Put {} apps back on your desktop?\n\nOnly what was there before. The panel keeps them too.	ترجع {} تطبيقاً إلى سطح المكتب؟\n\nما كان عليه من قبل فقط، وتبقى في اللوحة أيضاً.
+THEY HELPED TOO	ساعدوا أيضاً
+They tried Duskayde and gave ideas or repairs	جرّبوا Duskayde وأعطوا اقتراحات أو إصلاحات
+THE FIRST ONE	الإصدار الأول
+Duskayde 1.0. Everything in it can be switched on and off in HOME	Duskayde 1.0. كل شيء فيه تشغّله وتوقفه من الصفحة الرئيسية
+Your games and apps in one place on the desktop, with the hours you played	ألعابك وبرامجك في مكان واحد على سطح المكتب، مع ساعات لعبك
+Seven looks for the whole desktop, and MIX to put your own together	سبعة أشكال لسطح المكتب كله، و MIX لتركّب شكلك بنفسك
+TASKBAR, NOTCH, START MENU	شريط المهام والنوتش وقائمة ابدأ
+Each in the look of your theme. Windows' own stay where they are	كل واحد بشكل الثيم حقك. والأصلية في ويندوز تبقى مكانها
+English games in your language, while you play, on your own PC	الألعاب الإنجليزية بلغتك وأنت تلعب، على جهازك نفسه
+Measured from your own voice. Takes noise and shouting away	مقاس على صوتك أنت. يشيل الضجيج والصراخ
