@@ -54,6 +54,7 @@ pub const TOPICS: &[Topic] = &[
         ("To add something press +, or drop a file or shortcut from Windows on the panel.", "عشان تضيف شي اضغط +، أو اسحب ملف أو اختصار من ويندوز وأفلته على اللوحة."),
         ("Pull an icon to move it, or onto a tab on the side to put it there.", "اسحب الأيقونة عشان تغيّر مكانها، أو فوق تبويب في الجنب عشان تنقلها له."),
         ("Right click a game for its name, its picture and the rest. Rest the mouse on it for the hours you played.", "كليك يمين على اللعبة لاسمها وصورتها والباقي. ووقّف الماوس عليها تشوف ساعات لعبك."),
+        ("VAULT, the first picture, is a page of its own for games you want apart. They stay out of TOP GAMES and the notch.", "«الخزنة»، أول صورة، صفحة لحالها للألعاب اللي تبيها بعيد عن الباقي. ما تطلع في أكثر الألعاب ولا في النوتش."),
         ("Pull a corner of the panel to make everything bigger, an edge for more room.", "اسحب زاوية اللوحة يكبر كل شي، واسحب الطرف تزيد المساحة."),
         ("{k_apps} hides and shows it.", "{k_apps} يخفيها ويظهرها."),
     ]),
