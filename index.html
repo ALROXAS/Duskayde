@@ -40,6 +40,7 @@ footer{max-width:1040px;margin:auto;padding:40px 24px 48px;display:flex;flex-wra
 footer a{text-decoration:none;padding:8px 0}
 footer a:hover{color:#fff;text-decoration:underline;text-underline-offset:5px}
 footer p{flex-basis:100%;text-align:center;font-size:14px;max-width:60ch;margin:8px auto 0}
+footer .give{flex-basis:100%;text-align:center;font-size:13px;color:#8d869c}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){.sun{animation:none}.get{transition:none}}
 </style>
@@ -57,12 +58,13 @@ footer p{flex-basis:100%;text-align:center;font-size:14px;max-width:60ch;margin:
 <footer>
 <a id="ig" hidden>Instagram</a><a id="x" hidden>X</a><a id="tt" hidden>TikTok</a><a href="https://github.com/ALROXAS/Duskayde">GitHub</a>
 <p data-t="n">ممكن ويندوز يقول إنه ما يعرف البرنامج، لأنه جديد وما عليه شهادة توقيع مدفوعة.</p>
+<a class="give" href="https://creators.sa/axgr" data-t="s">ادعم المشروع لو حاب</a>
 </footer>
 <script>
 // the accounts: an empty one is not shown
 const ACCOUNTS = { ig: "https://www.instagram.com/duskayde/", x: "https://x.com/duskayde", tt: "" };
 for (const k in ACCOUNTS) if (ACCOUNTS[k]) { const a = document.getElementById(k); a.href = ACCOUNTS[k]; a.hidden = false; }
-const EN = { h: "Give your PC a look of its own", w: "Duskayde changes your whole desktop with one click and keeps all your games in one place.", g: "Download for Windows", f: "Free, for Windows 10 and 11.", o: "Or get it from GitHub", n: "Windows may say it does not know this program yet: it is new and not signed with a paid certificate." };
+const EN = { h: "Give your PC a look of its own", w: "Duskayde changes your whole desktop with one click and keeps all your games in one place.", g: "Download for Windows", f: "Free, for Windows 10 and 11.", o: "Or get it from GitHub", n: "Windows may say it does not know this program yet: it is new and not signed with a paid certificate.", s: "Support the project if you like" };
 const parts = [...document.querySelectorAll("[data-t]")], AR = {}, shot = document.getElementById("shot"), b = document.getElementById("lang"), altAr = shot.alt;
 for (const e of parts) AR[e.dataset.t] = e.textContent;
 function speak(l) {
