@@ -62,7 +62,7 @@ footer .give{flex-basis:100%;text-align:center;font-size:13px;color:#8d869c}
 </footer>
 <script>
 // the accounts: an empty one is not shown
-const ACCOUNTS = { ig: "https://www.instagram.com/duskayde/", x: "https://x.com/duskayde", tt: "" };
+const ACCOUNTS = { ig: "https://www.instagram.com/duskayde/", x: "https://x.com/duskayde", tt: "https://www.tiktok.com/@duskayde" };
 for (const k in ACCOUNTS) if (ACCOUNTS[k]) { const a = document.getElementById(k); a.href = ACCOUNTS[k]; a.hidden = false; }
 const EN = { h: "Give your PC a look of its own", w: "Duskayde changes your whole desktop with one click and keeps all your games in one place.", g: "Download for Windows", f: "Free, for Windows 10 and 11.", o: "Or get it from GitHub", n: "Windows may say it does not know this program yet: it is new and not signed with a paid certificate.", s: "Support the project if you like" };
 const parts = [...document.querySelectorAll("[data-t]")], AR = {}, shot = document.getElementById("shot"), b = document.getElementById("lang"), altAr = shot.alt;
