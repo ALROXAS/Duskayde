@@ -976,7 +976,7 @@ impl Panel {
         let h = ((self.gear_y() - HEAD) / l.len() as f32).min(TAB);
         (l, h)
     }
-    fn gear_y(&self) -> f32 { self.ht - 16.0 - TAB - if self.s.on("support") { 34.0 } else { 0.0 } }
+    fn gear_y(&self) -> f32 { self.ht - 16.0 - TAB - if self.s.on("support") { 56.0 } else { 0.0 } }
     /// columns, tile width, tile height. A bigger panel has room for more: the icons grow only a
     /// touch, and only while all of them still fit.
     fn cells(&self) -> (usize, f32, f32) {
@@ -1015,7 +1015,7 @@ impl Panel {
     }
     pub fn at(&self, x: f32, y: f32) -> Hit {
         if x > self.w - RAIL + 4.0 {
-            if self.s.on("support") && y > self.ht - 46.0 { return Hit::Support; }
+            if self.s.on("support") && y > self.ht - 68.0 { return Hit::Support; }
             let g = self.gear_y();
             if y >= g && y < g + TAB { return Hit::Gear; }
             let (l, th) = self.rail();
@@ -1393,7 +1393,11 @@ impl Panel {
             let (g, on) = (self.gear_y(), hot(Hit::Gear)); // Duskayde's own settings
             p.neon(w - RAIL / 2.0, g + 23.0, 26.0, &t, on);
             p.text("SETTINGS", rect(w - RAIL + 8.0, g + 38.0, RAIL - 16.0, 18.0), 11.5, true, if on { t.text } else { t.dim }, Al::C);
-            if self.s.on("support") { p.icon(crate::support::GLYPH, rect(w - RAIL + 8.0, h - 42.0, RAIL - 16.0, 26.0), 14.0, if hot(Hit::Support) { t.text } else { t.dim.a(0.6) }) } // small and quiet: nobody has to
+            if self.s.on("support") {
+                let c = if hot(Hit::Support) { t.text } else { t.dim };
+                p.icon(crate::support::GLYPH, rect(w - RAIL + 8.0, h - 66.0, RAIL - 16.0, 26.0), 19.0, c);
+                p.text("SUPPORT", rect(w - RAIL + 8.0, h - 39.0, RAIL - 16.0, 18.0), 11.5, true, c, Al::C);
+            }
             for i in 0..3 { // the corner you can pull
                 for j in 0..=i { p.fill(rect(w - 8.0 - j as f32 * 4.0, h - 16.0 + i as f32 * 4.0, 1.6, 1.6), 0.8, t.dim.a(0.55)) }
             }
