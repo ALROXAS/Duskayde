@@ -8,14 +8,14 @@ const ROW: f32 = 33.0;
 const LEAST: (f32, f32) = (560.0, 550.0);
 
 pub struct Sect { name: &'static str, title: &'static str, pub opts: &'static [&'static str] }
-pub const SECTS: [Sect; 25] = [
+pub const SECTS: [Sect; 26] = [
     Sect { name: "HOME", title: "WHAT DO YOU WANT TO USE?", opts: &["#ON THE DESKTOP", "panel", "widget", "bar", "notch", "st", "#IN YOUR GAMES", "ov", "tr", "#SOUND", "mic", "ear", "#PAGES IN THE PANEL", "dl", "opt", "pc"] },
     Sect { name: "OVERLAY", title: "PERFORMANCE OVERLAY", opts: &[] }, // its switches: OV_TABS
     Sect { name: "GAMES PANEL", title: "GAMES PANEL", opts: &["panel", "hero", "card", "search", "drop", "gone", "+", "#THE BIG PICTURE", "hero_logo", "heromotion", "#INFO CARD", "card_art", "card_steam", "#ICONS AND EXTRAS", "grow", "arrange", "edgelight", "vault_pic", "#KEYS", "k_apps", "k_panel", "k_desk"] },
     Sect { name: "CLOCK", title: "CLOCK AND READINGS", opts: &["widget", "w_24h", "w_seconds", "w_rings", "#READINGS", "w_temps", "w_net", "w_disks", "+", "w_line", "w_glide", "w_down", "w_game", "k_clock"] },
     Sect { name: "TASKBAR", title: "TASKBAR", opts: &["bar", "bar_clear", "bar_line", "bar_dark", "bar_all", "bar_mini", "bar_logo", "bar_wave", "bar_light", "bar_halo", "bar_song", "bar_clock", "bar_mic", "+", "#WHAT THE THIN STRIP SHOWS", "bar_mini_use", "bar_mini_net", "bar_mini_down", "bar_mini_wx", "bar_mini_all", "bar_logogif", "k_clear", "#THE BOXES"] },
     Sect { name: "PLAYING", title: "WHILE YOU PLAY", opts: crate::extra::PLAYING },
-    Sect { name: "GENERAL", title: "GENERAL", opts: &["autostart", "tray", "selfup", "news", "thanks", "support", "zoom", "+", "k_save"] },
+    Sect { name: "GENERAL", title: "GENERAL", opts: &["autostart", "tray", "selfup", "news", "guide", "thanks", "support", "zoom", "+", "k_save"] },
     Sect { name: "MODS", title: "MODS PAGE", opts: &["mods_list", "mods_pics", "mods_off", "mods_tools"] },
     Sect { name: "DOWNLOADS", title: "DOWNLOADS AND UPDATES", opts: &["dl", "dl_files", "dl_drv", "dl_win", "dl_apps", "dl_auto", "dl_tell"] },
     Sect { name: "START MENU", title: "START MENU", opts: &["st", "st_mouse", "st_all", "st_find", "st_right", "st_power", "+", "st_game", "st_zoom", "st_add", "st_page", "st_tasks", "st_bin"] },
@@ -34,11 +34,13 @@ pub const SECTS: [Sect; 25] = [
     Sect { name: "THANKS", title: "SPECIAL THANKS", opts: &[] }, // 22: thanks.rs
     Sect { name: "MIX", title: "MIX THE THEMES", opts: &["mix", "+", "k_mix"] }, // 23: mix.rs
     Sect { name: "COLOURS", title: "COLOURS", opts: &["tint", "borders", "au_all", "au_panel", "au_clock", "bar_auto", "au_notch", "au_st", "au_ov", "au_tr", "au_bd"] }, // 24: paint.rs, its cards stand for the switches
+    Sect { name: "GUIDE", title: "WHAT IS WHAT", opts: &[] }, // 25: guide.rs
 ];
 /// What stands on the left: the group it begins, its name, its sign, its pages (one of SECTS, the name of the page)
 struct Nav { group: &'static str, name: &'static str, glyph: char, pages: &'static [(usize, &'static str)] }
-const NAV: [Nav; 16] = [
+const NAV: [Nav; 17] = [
     Nav { group: "", name: "HOME", glyph: '\u{E80F}', pages: &[(0, "")] },
+    Nav { group: "", name: "GUIDE", glyph: '\u{E897}', pages: &[(GUIDE, "")] },
     Nav { group: "", name: "THEMES", glyph: '\u{E771}', pages: &[(21, "THEMES"), (23, "MIX"), (12, "BACKGROUNDS")] },
     Nav { group: "", name: "COLOURS", glyph: '\u{E790}', pages: &[(24, "")] },
     Nav { group: "DESKTOP", name: "PANEL", glyph: '\u{E7FC}', pages: &[(2, "GAMES"), (7, "MODS"), (8, "DOWNLOADS"), (10, "OPTIMIZE + PC"), (14, "NO GAMES")] },
@@ -74,6 +76,7 @@ fn parts(suit: usize, wall: usize, more: bool) -> Vec<&'static str> {
     if more { &l[i + 1..] } else { &l[..i] }.iter().copied().filter(|k| !not(k)).collect()
 }
 fn nav_of(sect: usize) -> usize { NAV.iter().position(|n| n.pages.iter().any(|p| p.0 == sect)).unwrap_or(0) }
+const GUIDE: usize = 25;
 const PANEL: usize = 98; // no part of the settings: opens PANEL
 /// Where the gear beside a switch of HOME goes
 fn gear(key: &str) -> usize { match key { "panel" => 2, "widget" => 3, "bar" => 4, "notch" => 17, "st" => 9, "ov" => 1, "tr" => 15, "mic" => 18, "ear" => 19, "dl" => 8, _ => 10 } }
@@ -287,17 +290,18 @@ static PROGS: std::sync::Mutex<Vec<(String, Vec<String>)>> = std::sync::Mutex::n
 
 pub struct SetWin {
     pub h: HWND, _target: Com, root: Visual, bg: Visual, holder: Visual, opts: Visual, chrome: Visual,
-    k: f32, w: f32, ht: f32, pub sect: usize, open: Vec<usize>, spot: usize, part: usize, pub painted: Vec<std::collections::HashMap<String, String>>, pub samples: Vec<crate::samples::Sample>, pub sample_arts: Vec<Option<Com>>, pub sample_own: Option<(Com, f32, f32)>, pub sample_key: String, pub sample_turn: u32, pub sample_beat: u32, pub arts: Vec<Option<Com>>, // open = the pages with all their options, spot = whose background
+    k: f32, w: f32, ht: f32, pub sect: usize, open: Vec<usize>, spot: usize, part: usize, topic: usize, pub painted: Vec<std::collections::HashMap<String, String>>, pub samples: Vec<crate::samples::Sample>, pub sample_arts: Vec<Option<Com>>, pub sample_own: Option<(Com, f32, f32)>, pub sample_key: String, pub sample_turn: u32, pub sample_beat: u32, pub arts: Vec<Option<Com>>, // open = the pages with all their options, spot = whose background
      hit: Hit, down: Hit, pub scroll: Glide, tab: usize, tracking: bool, progs: Vec<Prog>, // progs = what you can block
 }
 impl SetWin {
     /// Where everything on the left stands: Ok = a part, Err = the name of a group. All of them fit, in a low window too
     fn side(&self) -> Vec<(f32, f32, Result<usize, &'static str>)> {
         let heads = NAV.iter().filter(|n| !n.group.is_empty()).count();
+        let hide = |n: &Nav| n.pages[0].0 == GUIDE && !crate::guide::shown();
         let more = crate::support::shown() as usize; // SUPPORT under all of them: no page, it opens the browser
-        let u = ((self.ht - HEAD - 16.0) / ((NAV.len() + more) as f32 + heads as f32 * 0.85)).min(ROW);
+        let u = ((self.ht - HEAD - 16.0) / ((NAV.iter().filter(|n| !hide(n)).count() + more) as f32 + heads as f32 * 0.85)).min(ROW);
         let (mut y, mut v) = (HEAD + 8.0, vec![]);
-        for (i, n) in NAV.iter().enumerate() {
+        for (i, n) in NAV.iter().enumerate().filter(|(_, n)| !hide(n)) {
             if !n.group.is_empty() { v.push((y, u * 0.85, Err(n.group))); y += u * 0.85 }
             v.push((y, u, Ok(i)));
             y += u;
@@ -305,6 +309,8 @@ impl SetWin {
         if more > 0 { v.push((y, u, Ok(NAV.len()))) }
         v
     }
+    /// The ? beside the cross: what this page is for
+    fn ask(&self) -> bool { self.sect != GUIDE && crate::guide::shown() && crate::guide::about(self.sect).is_some() }
     /// The pages above, and which one is open
     fn names(&self) -> (Vec<&'static str>, usize) {
         let l = tabs_of(self.sect);
@@ -422,6 +428,7 @@ impl Panel {
     pub unsafe fn settings(&mut self, sect: usize) {
         crate::thanks::SHOWN.store(self.s.on("thanks"), std::sync::atomic::Ordering::Relaxed);
         crate::support::show(self.s.on("support"));
+        crate::guide::show(self.s.on("guide"));
         if self.set.is_none() {
             let c: Vec<i32> = self.s.text("set_win").split(' ').filter_map(|x| x.parse().ok()).collect();
             let class = wide(if self.testing { "DuskaydeSettingsTest" } else { "DuskaydeSettings" });
@@ -433,7 +440,7 @@ impl Panel {
             for x in [&bg, &holder, &chrome] { root.add(x) }
             holder.add(&opts);
             let k = crate::zoom::k(&self.s, h, "z_set");
-            let x = SetWin { h, _target: g.attach(h, &root), root, bg, holder, opts, chrome, k, w: 0.0, ht: 0.0, sect, open: vec![], spot: 0, part: 0, painted: vec![], samples: vec![], sample_arts: vec![], sample_own: None, sample_key: String::new(), sample_turn: 0, sample_beat: 0, arts: vec![], hit: Hit::None, down: Hit::None, scroll: Glide::new(0.0), tab: 0, tracking: false, progs: vec![] };
+            let x = SetWin { h, _target: g.attach(h, &root), root, bg, holder, opts, chrome, k, w: 0.0, ht: 0.0, sect, open: vec![], spot: 0, part: 0, topic: 0, painted: vec![], samples: vec![], sample_arts: vec![], sample_own: None, sample_key: String::new(), sample_turn: 0, sample_beat: 0, arts: vec![], hit: Hit::None, down: Hit::None, scroll: Glide::new(0.0), tab: 0, tracking: false, progs: vec![] };
             self.set = Some(x);
             if let Some(t) = &self.tray { for i in 0..2 { SendMessageW(h, WM_SETICON, i, t.icon() as isize); } }
             let (w, t) = ((900.0 * k) as i32, (620.0 * k) as i32);
@@ -535,7 +542,7 @@ impl Panel {
     }
     fn set_at(&self, px: f32, py: f32) -> Hit {
         let Some(x) = &self.set else { return Hit::None };
-        if py < HEAD { return if px > x.w - 48.0 { Hit::Close } else { Hit::None }; }
+        if py < HEAD { return if px > x.w - 48.0 { Hit::Close } else if px > x.w - 84.0 && x.ask() { Hit::Ask } else { Hit::None }; }
         if px < SIDE - 14.0 {
             return x.side().into_iter().find(|n| py >= n.0 && py < n.0 + n.1).and_then(|n| n.2.ok()).map_or(Hit::None, |i| NAV.get(i).map_or(Hit::Support, |n| Hit::Sect(n.pages[0].0)));
         }
@@ -543,6 +550,19 @@ impl Panel {
         if py < x.top() { return x.tabs().position(|r| px >= r.l && px < r.r && py >= r.t && py < r.b).map_or(Hit::None, Hit::Tab2); }
         let (a, b) = (px - SIDE, py - x.top() + x.scroll.v);
         self.controls().into_iter().find(|(_, r)| a >= r.l && a < r.r && b >= r.t && b < r.b).map_or(Hit::None, |c| c.0)
+    }
+    /// The lines of the guide in your language, with your keys in them
+    fn guide_lines(&self, a: &crate::guide::Topic) -> Vec<String> {
+        let key = |k: &str| KEYS.iter().position(|x| x.0 == k).filter(|_| self.s.on(k)).and_then(|i| { let (m, k) = self.s.hotkey(i); key_name(m, k) });
+        a.lines.iter().map(|l| crate::guide::fill(if crate::ar::on() { l.1 } else { l.0 }, key)).collect()
+    }
+    /// Opens this one in the guide and brings it up
+    unsafe fn guide_at(&mut self, i: usize) {
+        if let Some(x) = &mut self.set { x.topic = i }
+        let y = self.controls().iter().find(|c| c.0 == Hit::Guide(i)).map_or(0.0, |c| c.1.t);
+        let most = self.set_most();
+        if let Some(x) = &mut self.set { let (from, room) = (x.scroll.v, x.ht - x.top() - 120.0); if y < from || y > from + room * 0.5 { x.scroll = Glide::new((y - 34.0).clamp(0.0, most)) } }
+        self.set_layout()
     }
     /// The settings of the notch, where you choose what stands where
     pub unsafe fn notch_places(&mut self) { self.settings(17); if self.set.is_some() { self.set_click(Hit::Tab2(1)) } }
@@ -632,7 +652,11 @@ impl Panel {
             *y += many.div_ceil(n) as f32 * 46.0 + 8.0;
         };
         let mut y = top;
-        if x.sect == 0 { v.push((Hit::Go(21), rect(0.0, y, w, 34.0))); y += 46.0 }
+        if x.sect == 0 {
+            if crate::guide::shown() && self.s.text("guided").is_empty() { v.push((Hit::Go(GUIDE), rect(0.0, y, w, 34.0))); y += 42.0 } // until it was opened once
+            v.push((Hit::Go(21), rect(0.0, y, w, 34.0)));
+            y += 46.0
+        }
         if x.sect == 21 {
             v.push((Hit::Say("One click changes the look of your desktop. You can go back any time, nothing is lost."), rect(4.0, y, w, 20.0)));
             y += 28.0;
@@ -914,6 +938,16 @@ impl Panel {
                 for i in l { v.push((Hit::News(i), rect(0.0, y, w, 54.0))); y += 60.0 }
                 y += 10.0;
             },
+            GUIDE => for (i, a) in crate::guide::TOPICS.iter().enumerate() {
+                if !a.group.is_empty() { if i > 0 { y += 12.0 } v.push((Hit::Head(a.group), rect(4.0, y, w, 20.0))); y += 28.0 }
+                let mut high = 54.0;
+                if x.topic == i {
+                    high += self.guide_lines(a).iter().map(|s| unsafe { self.g.para_height(s, 13.5, false, crate::ar::on(), w - 92.0) } + 10.0).sum::<f32>() + 8.0;
+                    if a.to.is_some() { v.push((Hit::GuideGo(i), rect(56.0, y + high, 150.0, 30.0))); high += 44.0 }
+                }
+                v.push((Hit::Guide(i), rect(0.0, y, w, high)));
+                y += high + 6.0;
+            },
             22 => {
                 v.push((Hit::ThanksTop, rect(0.0, y, w, 104.0)));
                 y += 116.0;
@@ -1046,6 +1080,7 @@ impl Panel {
             p.stroke(rect(0.0, 0.0, w, h), 12.0, WHITE.a(0.1), 1.0);
             p.text("DUSKAYDE", rect(18.0, 8.0, 130.0, 32.0), 16.0, true, t.red, Al::L);
             p.text(SECTS[x.sect].title, rect(SIDE, 8.0, 300.0, 32.0), 17.0, true, t.text, Al::L);
+            if x.ask() { p.icon('\u{E897}', rect(w - 80.0, 8.0, 32.0, 30.0), 16.0, if x.hit == Hit::Ask { t.red } else { t.dim }) }
             p.icon('\u{E8BB}', rect(w - 44.0, 8.0, 34.0, 30.0), 12.0, if x.hit == Hit::Close { t.red } else { t.dim });
             let (names, now) = x.names();
             for (i, r) in x.tabs().enumerate() {
@@ -1079,7 +1114,7 @@ impl Panel {
             let colour = |s: &str| u32::from_str_radix(s, 16).ok().map(hex);
             let main = crate::overlay::own_colour(&self.s).unwrap_or(self.tt[crate::panel::OVERLAY].red);
             let mut l: Vec<_> = c.iter().collect();
-            l.sort_by_key(|c| (matches!(c.0, Hit::Auto(_)), !matches!(c.0, Hit::KeyRow(_) | Hit::Look(_)))); // a button on a card comes over it
+            l.sort_by_key(|c| (matches!(c.0, Hit::Auto(_)), !matches!(c.0, Hit::KeyRow(_) | Hit::Look(_) | Hit::Guide(_)))); // a button on a card comes over it
             for (hit, r) in l {
                 let hot = *hit == x.hit || (*hit == x.down && matches!(hit, Hit::Slide(_)));
                 let button = |s: &str, on: bool| { p.fill(*r, 7.0, if hot || on { t.red } else { WHITE.a(0.09) }); p.text(s, *r, 12.5, true, t.text, Al::C) };
@@ -1117,11 +1152,30 @@ impl Panel {
                         p.text(what, rect(r.l + 56.0, r.t + 27.0, r.r - r.l - 96.0, 18.0), 12.0, false, t.dim, Al::L);
                         if to.is_some() { p.icon('\u{E76C}', rect(r.r - 36.0, r.t, 28.0, 54.0), 11.0, if hot { t.red } else { t.dim }) }
                     }
+                    Hit::Guide(i) => {
+                        let a = &crate::guide::TOPICS[i];
+                        let (open, ar) = (x.topic == i, crate::ar::on());
+                        p.fill(*r, 10.0, WHITE.a(if hot { 0.1 } else { 0.05 }));
+                        if open || hot { p.stroke(*r, 10.0, t.red.a(if open { 0.55 } else { 0.8 }), 1.0) }
+                        p.icon(a.sign, rect(r.l + 8.0, r.t, 40.0, 54.0), 19.0, t.red);
+                        p.text(a.name, rect(r.l + 56.0, r.t + 7.0, r.r - r.l - 96.0, 20.0), 13.5, true, t.text, Al::L);
+                        p.text(if ar { a.what.1 } else { a.what.0 }, rect(r.l + 56.0, r.t + 27.0, r.r - r.l - 96.0, 18.0), 12.5, false, t.dim, Al::L);
+                        p.icon(if open { '\u{E70E}' } else { '\u{E70D}' }, rect(r.r - 36.0, r.t, 28.0, 54.0), 11.0, if hot { t.red } else { t.dim });
+                        let (mut y, wide) = (r.t + 58.0, r.r - r.l - 92.0);
+                        if open { for s in self.guide_lines(a) {
+                            let high = self.g.para_height(&s, 13.5, false, ar, wide);
+                            p.fill(rect(r.l + 60.0, y + 6.0, 5.0, 5.0), 2.5, t.red);
+                            p.para(&s, rect(r.l + 76.0, y, wide, high + 2.0), 13.5, false, t.text, ar);
+                            y += high + 10.0;
+                        } }
+                    }
+                    Hit::GuideGo(_) => button("TAKE ME THERE  \u{203A}", false),
                     Hit::Go(_) if r.r - r.l < 60.0 => {
                         p.fill(*r, 10.0, if hot { t.red } else { WHITE.a(0.045) });
                         p.icon('\u{E713}', *r, 15.0, if hot { WHITE } else { t.dim });
                     }
                     Hit::Go(i) => button(&match i {
+                        GUIDE => "NEW HERE? THE GUIDE EXPLAINS EVERYTHING  \u{203A}".into(),
                         12 => "CHANGE THE BACKGROUND  \u{203A}".to_string(), PANEL => "OPEN IT NOW  \u{203A}".into(),
                         21 => format!("THEME: {}   \u{b7}   CHANGE THE LOOK  \u{203A}", crate::themes::name(self.suit())),
                         _ => format!("{} SETTINGS  \u{203A}", SECTS[i].name),
@@ -1448,7 +1502,18 @@ impl Panel {
         match hit {
             Hit::Close => self.set_close(),
             Hit::Support => crate::support::open(),
+            Hit::Ask => {
+                let at = self.set.as_ref().and_then(|x| crate::guide::about(x.sect)).unwrap_or(0);
+                self.set_click(Hit::Sect(GUIDE));
+                self.guide_at(at)
+            }
+            Hit::Guide(i) => { self.play(Ev::Tab); if self.set.as_ref().is_some_and(|x| x.topic == i) { if let Some(x) = &mut self.set { x.topic = usize::MAX } self.set_layout() } else { self.guide_at(i) } }
+            Hit::GuideGo(i) => if let Some((s, tab)) = crate::guide::TOPICS[i].to {
+                self.set_click(Hit::Sect(s));
+                if !tabs_of(s).is_empty() { self.set_click(Hit::Tab2(tab)) }
+            },
             Hit::Sect(i) => {
+                if i == GUIDE && self.s.text("guided").is_empty() { self.s.put("guided", "1".into()) }
                 self.play(Ev::Tab);
                 if let Some(x) = &mut self.set { (x.sect, x.tab, x.scroll) = (i, if x.sect == 17 || i == 17 { 0 } else { x.tab }, Glide::new(0.0)) }
                 self.find_progs();
@@ -1611,6 +1676,7 @@ impl Panel {
                 if matches!(OPTS[i].0, "mic_voices" | "mic_same" | "mic_meter") { self.mic_page() }
                 if OPTS[i].0 == "mic_pres" { self.keep_keys(); self.mic_again(); self.mic_page() }
                 if OPTS[i].0 == "mic_keep" { self.mic_guard(); if self.listed() && self.tab == crate::panel::MIC { self.mic_load(); self.list_show() } }
+                if OPTS[i].0 == "guide" { crate::guide::show(self.s.on("guide")) }
                 if OPTS[i].0 == "support" { crate::support::show(self.s.on("support")) }
                 if OPTS[i].0 == "thanks" { crate::thanks::SHOWN.store(self.s.on("thanks"), std::sync::atomic::Ordering::Relaxed) }
                 if OPTS[i].0 == "eq_move" { self.hear_page(); self.mic_page() }

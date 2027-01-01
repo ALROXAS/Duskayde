@@ -2624,3 +2624,17 @@ TASKBAR, NOTCH, START MENU	شريط المهام والنوتش وقائمة ا�
 Each in the look of your theme. Windows' own stay where they are	كل واحد بشكل الثيم حقك. والأصلية في ويندوز تبقى مكانها
 English games in your language, while you play, on your own PC	الألعاب الإنجليزية بلغتك وأنت تلعب، على جهازك نفسه
 Measured from your own voice. Takes noise and shouting away	مقاس على صوتك أنت. يشيل الضجيج والصراخ
+GUIDE	الشرح
+WHAT IS WHAT	تعرّف على كل شيء
+Explains every part, under HOME and behind the ?	يشرح كل جزء، تحت الرئيسية وعند علامة ؟
+TAKE ME THERE  ›	ودّني له  ›
+NEW HERE? THE GUIDE EXPLAINS EVERYTHING  ›	جديد هنا؟ الشرح يعرّفك على كل شيء  ›
+NEW HERE?	جديد هنا؟
+THE FIRST FIVE MINUTES	أول خمس دقائق
+WHERE IS WHAT	العلامات ومعناها
+THE DESKTOP	سطح المكتب
+THE PROGRAM	البرنامج
+OPTIMIZE + MY PC	التسريع وجهازي
+CLOCK AND BOXES	الساعة والمربعات
+THEMES AND MIX	الثيمات والخلطة
+SOMETHING IS WRONG?	فيه شي ما يشتغل؟
