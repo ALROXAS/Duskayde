@@ -3,7 +3,7 @@ use crate::{gfx::*, panel::{Panel, WHITE}, pixel::Dots, store::{hex, Theme}};
 
 /// The themes: name, what it is, its parts, where the parts you had are kept, what they need, the colours that come with it
 struct Suit { name: &'static str, say: &'static str, parts: &'static [&'static str], was: &'static str, need: &'static [(&'static str, &'static str)], colour: &'static str }
-const SUITS: [Suit; 7] = [
+const SUITS: [Suit; 8] = [
     Suit { name: "DUSKAYDE", say: "Round, glowing, your own wallpaper", parts: &[], was: "", need: &[], colour: "" },
     Suit { name: "PIXEL", say: "Big dots: boxes, taskbar, a lake that moves", parts: &["px", "px_wall", "px_bar"], was: "px_was", need: &[("px", "widget"), ("px_bar", "bar")], colour: "" },
     Suit { name: "EMBER", say: "Castle, eclipse, torches and a bonfire", parts: &["em", "em_wall", "em_bar"], was: "em_was", need: &[("em", "widget"), ("em_bar", "bar")], colour: "Ember" },
@@ -11,6 +11,7 @@ const SUITS: [Suit; 7] = [
     Suit { name: "STAINED", say: "Coloured glass and northern lights", parts: &["sg", "sg_wall", "sg_bar"], was: "sg_was", need: &[("sg", "widget"), ("sg_bar", "bar")], colour: "Stained" },
     Suit { name: "UPROAR", say: "A red poster, its city moves with your sound", parts: &["rt", "rt_wall", "rt_bar"], was: "rt_was", need: &[("rt", "widget"), ("rt_bar", "bar")], colour: "Uproar" },
     Suit { name: "GALAXY", say: "A spiral of stars, one star for each task", parts: &["gx", "gx_wall", "gx_bar"], was: "gx_was", need: &[("gx", "widget"), ("gx_bar", "bar")], colour: "Galaxy" },
+    Suit { name: "AFTERGLOW", say: "Last light over dunes, in your wallpaper's colours", parts: &["ag", "ag_wall", "ag_bar"], was: "ag_was", need: &[("ag", "widget"), ("ag_bar", "bar")], colour: "Afterglow" },
 ];
 pub const COUNT: usize = SUITS.len();
 pub fn name(i: usize) -> &'static str { SUITS[i].name }
@@ -42,6 +43,9 @@ impl Panel {
             if !o.colour.is_empty() && self.s.theme_name() == o.colour { let c = self.s.text("theme_was").to_string(); if c.is_empty() { self.s.set.remove("theme"); self.s.save() } else { self.s.put("theme", c) } }
         }
         crate::paint::theme_comes(&mut self.s, i);
+        // AFTERGLOW dresses the notch too; the look it had comes back with the next theme
+        if now == crate::dusk::SUIT && self.s.text("notch_design") == "afterglow" { let l = self.s.text("notch_before").to_string(); self.s.put("notch_design", l) }
+        if i == crate::dusk::SUIT && self.s.text("notch_design") != "afterglow" { let l = self.s.text("notch_design").to_string(); self.s.put("notch_before", l); self.s.put("notch_design", "afterglow".into()) }
         let o = &SUITS[i];
         if i == 0 { if had_boxes && self.s.text("dk").is_empty() { self.s.put("dk", "1".into()) } } // your boxes come along, in the other look
         else {
@@ -56,6 +60,7 @@ impl Panel {
         self.recolour();
         self.clock();
         self.taskbar();
+        self.notch_step(None);
         self.keep_keys();
         self.layout();
         self.set_layout();
@@ -67,7 +72,7 @@ impl Panel {
 pub unsafe fn arts(g: &Gfx, now: usize) -> Vec<Option<Com>> { (0..COUNT).map(|i| one_art(g, i, now)).collect() } // a theme brings its own colours: only the one that is on is in yours
 pub unsafe fn one_art(g: &Gfx, i: usize, now: usize) -> Option<Com> {
     let _t = crate::tint::on(g, if i == now { i } else { 0 }, crate::tint::WALL);
-    match i { 0 => None, 1 => lake(g), 2 => castle(g), 3 => river(g), 4 => crate::glass::card(g), 5 => crate::uproar::card(g), _ => crate::galaxy::card(g) }
+    match i { 0 => None, 1 => lake(g), 2 => castle(g), 3 => river(g), 4 => crate::glass::card(g), 5 => crate::uproar::card(g), 6 => crate::galaxy::card(g), _ => crate::afterglow::card(g, crate::tint::MOOD.load(std::sync::atomic::Ordering::Relaxed)) }
 }
 /// Your own wallpaper, small
 pub unsafe fn own_wall(g: &Gfx, w: u32) -> Option<(Com, f32, f32)> {
@@ -121,13 +126,14 @@ pub unsafe fn art(p: &Pen, suit: usize, r: Rect, t: Theme, arts: &[Option<Com>],
         let bx = |b: Rect| match suit {
             4 => three::pane(p, b.l as f64, b.t as f64, (b.r - b.l) as f64, (b.b - b.t) as f64, 1.0),
             5 => uproar::poly(p, &[b.l as f64, b.t as f64 + 4.0, b.r as f64, b.t as f64, b.r as f64 - 5.0, b.b as f64 - 2.0, b.l as f64 + 6.0, b.b as f64], uproar::BLACK, Some((uproar::PAPER, 1.8))),
+            7 => { crate::dusk::aim(None, crate::tint::WALL, (b.r - b.l, b.b - b.t)); crate::dusk::glass(p, b, 10.0, 4.0, 0.4, 1.0) }
             _ => three::glass(p, b, 7.0, 1.0),
         };
-        let k = [[hex(0x5FE08A), hex(0x5FB0FF), hex(0xFFC857)], [uproar::RED, uproar::PAPER, uproar::PAPER], [hex(0xFFB98A), hex(0xA9B8FF), hex(0x7FD0FF)]][suit - 4];
+        let k = [[hex(0x5FE08A), hex(0x5FB0FF), hex(0xFFC857)], [uproar::RED, uproar::PAPER, uproar::PAPER], [hex(0xFFB98A), hex(0xA9B8FF), hex(0x7FD0FF)], [hex(0xFF8F86), hex(0xF07A8C), hex(0xFFB07A)]][suit - 4];
         let a = rect(r.l + 12.0, r.t + 16.0, 84.0, 40.0);
         if suit != 6 { bx(a) }
-        p.g().face.set(["Palatino Linotype", "Impact", "Segoe UI Variable Display|300"][suit - 4]);
-        p.text("12:45", rect(a.l, a.t + 3.0, 84.0, 34.0), if suit == 6 { 30.0 } else { 23.0 }, false, WHITE, Al::C);
+        p.g().face.set(["Palatino Linotype", "Impact", "Segoe UI Variable Display|300", "Bahnschrift"][suit - 4]);
+        p.text("12:45", rect(a.l, a.t + 3.0, 84.0, 34.0), if suit == 6 { 30.0 } else { 23.0 }, suit == 7, WHITE, Al::C);
         p.g().face.set("");
         let b = rect(r.r - 96.0, r.t + 16.0, 84.0, 52.0);
         bx(b);

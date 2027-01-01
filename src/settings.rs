@@ -29,11 +29,11 @@ pub const SECTS: [Sect; 26] = [
     Sect { name: "NOTCH", title: "NEON NOTCH", opts: &[] }, // 17, its switches: NT_TABS
     Sect { name: "MIC FILTER", title: "YOUR MIC FILTER", opts: &["mic", "mic_pres", "mic_voices", "mic_echo", "mic_keep", "mic_tell", "+", "mic_same", "mic_meter", "#KEYS", "k_mic", "k_micv", "k_micn", "k_micx"] }, // 18
     Sect { name: "HEADPHONES", title: "YOUR HEADPHONES", opts: &["ear", "eq_move", "k_ear"] }, // 19
-    Sect { name: "PARTS", title: "", opts: &["#BOXES ON THE DESKTOP", "dk", "px", "em", "in", "sg", "rt", "gx", "px_wx", "px_pc", "px_games", "px_todo", "px_again", "px_disc", "px_dial", "px_fire", "#BACKGROUND AND TASKBAR", "px_wall", "em_wall", "in_wall", "sg_wall", "rt_wall", "gx_wall", "px_wall_all", "px_bar", "em_bar", "in_bar", "sg_bar", "rt_bar", "gx_bar", "sg_light", "+", "#WHAT MOVES", "em_move", "em_fire", "em_st", "em_torch", "em_sparks", "em_fog", "in_bird", "in_lan", "in_boat", "in_fog", "in_pet", "sg_st", "sg_gem", "sg_bits", "sg_beam", "rt_st", "rt_eq", "rt_ro", "rt_job", "gx_st", "gx_met", "gx_ro", "gx_cl", "#THE BOXES", "px_st", "px_sun", "px_net", "px_more", "top_all", "px_play", "px_many", "px_disc_l", "k_todo", "k_rep"] }, // 20: no page of its own, stands on THEMES under the two pictures
+    Sect { name: "PARTS", title: "", opts: &["#BOXES ON THE DESKTOP", "dk", "px", "em", "in", "sg", "rt", "gx", "ag", "px_wx", "px_pc", "px_games", "px_todo", "px_again", "px_disc", "px_dial", "px_fire", "#BACKGROUND AND TASKBAR", "px_wall", "em_wall", "in_wall", "sg_wall", "rt_wall", "gx_wall", "ag_wall", "px_wall_all", "px_bar", "em_bar", "in_bar", "sg_bar", "rt_bar", "gx_bar", "ag_bar", "sg_light", "+", "#WHAT MOVES", "em_move", "em_fire", "em_st", "em_torch", "em_sparks", "em_fog", "in_bird", "in_lan", "in_boat", "in_fog", "in_pet", "sg_st", "sg_gem", "sg_bits", "sg_beam", "rt_st", "rt_eq", "rt_ro", "rt_job", "gx_st", "gx_met", "gx_ro", "gx_cl", "ag_st", "ag_ro", "ag_eq", "#THE BOXES", "px_st", "px_sun", "px_net", "px_more", "top_all", "px_play", "px_many", "px_disc_l", "k_todo", "k_rep"] }, // 20: no page of its own, stands on THEMES under the two pictures
     Sect { name: "THEME", title: "THEMES", opts: &["skin", "+"] }, // 21
     Sect { name: "THANKS", title: "SPECIAL THANKS", opts: &[] }, // 22: thanks.rs
     Sect { name: "MIX", title: "MIX THE THEMES", opts: &["mix", "+", "k_mix"] }, // 23: mix.rs
-    Sect { name: "COLOURS", title: "COLOURS", opts: &["tint", "borders", "au_all", "au_panel", "au_clock", "bar_auto", "au_notch", "au_st", "au_ov", "au_tr", "au_bd"] }, // 24: paint.rs, its cards stand for the switches
+    Sect { name: "COLOURS", title: "COLOURS", opts: &["tint", "ag_seen", "borders", "au_all", "au_panel", "au_clock", "bar_auto", "au_notch", "au_st", "au_ov", "au_tr", "au_bd"] }, // 24: paint.rs, its cards stand for the switches
     Sect { name: "GUIDE", title: "WHAT IS WHAT", opts: &[] }, // 25: guide.rs
 ];
 /// What stands on the left: the group it begins, its name, its sign, its pages (one of SECTS, the name of the page)
@@ -58,7 +58,7 @@ const NAV: [Nav; 17] = [
     Nav { group: "", name: "WHAT'S NEW", glyph: '\u{E8E1}', pages: &[(13, "WHAT'S NEW"), (22, "SPECIAL THANKS")] },
 ];
 /// Which theme alone has this switch
-fn whose(k: &str) -> Option<usize> { ["em", "in", "sg", "rt", "gx"].iter().position(|p| k == *p || k.strip_prefix(p).is_some_and(|r| r.starts_with('_'))).map(|i| i + 2) }
+fn whose(k: &str) -> Option<usize> { ["em", "in", "sg", "rt", "gx", "ag"].iter().position(|p| k == *p || k.strip_prefix(p).is_some_and(|r| r.starts_with('_'))).map(|i| i + 2) }
 /// What the page THEMES shows of the parts: all have nearly the same boxes, the others than DUSKAYDE a background and a taskbar of their own
 fn parts(suit: usize, wall: usize, more: bool) -> Vec<&'static str> {
     let from = if more { wall } else { suit }; // what moves belongs to the background, wherever it comes from
@@ -156,7 +156,7 @@ const LOGO: usize = 18; // the place of LOGO SHAPE in PICKS
 /// Words, buttons and icons of a window
 const SIZES: [(&str, &str); 8] = [("80", "80 %"), ("90", "90 %"), ("", "100 %"), ("115", "115 %"), ("130", "130 %"), ("150", "150 %"), ("175", "175 %"), ("200", "200 %")];
 /// One of a few: key, name, (value, what you see). The first is the one at first.
-const PICKS: [(&str, &str, &[(&str, &str)]); 66] = [
+const PICKS: [(&str, &str, &[(&str, &str)]); 67] = [
     ("ov_style", "STYLE", &[("rings", "NEON RINGS"), ("lines", "NEON THE LINES"), ("nline", "NEON LINE"), ("neon", "DUSKAYDE BASH"), ("msi", "NEON BURNER")]),
     ("ov_font", "FONT", &[("", "AUTO"), ("Bahnschrift", "BAHNSCHRIFT"), ("Consolas", "CONSOLAS"), ("Segoe UI", "SEGOE"), ("Arial", "ARIAL")]),
     ("ov_fpspos", "FPS PLACE", &[("rings", "UNDER RINGS"), ("top", "ABOVE RINGS"), ("bottom", "AT THE BOTTOM")]),
@@ -210,6 +210,7 @@ const PICKS: [(&str, &str, &[(&str, &str)]); 66] = [
     ("lang", "LANGUAGE", &[("", "LIKE WINDOWS"), ("en", "ENGLISH"), ("ar", "العربية")]), // 62
     ("dial_bare", "AROUND THE CIRCLE", &[("", "AS IN THE THEME"), ("1", "NOTHING")]), // 63 - 65: the big circle; the last for the one out of STAINED
     ("dial_tone", "PICTURE COLOURS", &[("", "AS IN THE THEME"), ("mine", "YOUR COLOUR"), ("own", "CLASSIC")]), ("dial_glass", "PICTURE COLOURS", &[("", "CLASSIC"), ("mine", "YOUR COLOUR")]),
+    ("ag_sky", "THE SKY", &crate::afterglow::SKIES), // 66: AFTERGLOW
 ];
 /// Numbers with a slider: key, name, from, to, step, at first, unit
 const NUMS: [(&str, &str, f32, f32, f32, f32, &str); 61] = [
@@ -673,6 +674,7 @@ impl Panel {
             if has("sg_wall") { picks(&mut v, &mut y, 45); if self.s.text("sg_art") == "pic" { picks(&mut v, &mut y, 46) } picks(&mut v, &mut y, 44); if self.s.text("sg_ring") == "games" { picks(&mut v, &mut y, 49) } }
             if has("rt_wall") { picks(&mut v, &mut y, 47) }
             if has("gx_wall") { picks(&mut v, &mut y, 48) }
+            if has("ag_wall") { picks(&mut v, &mut y, 66) }
             v.push((Hit::Colours(crate::paint::ALL), rect(0.0, y + 4.0, 270.0, 30.0)));
             y += 48.0;
         }
@@ -838,6 +840,7 @@ impl Panel {
                 let l = crate::paint::parts(&self.s);
                 for i in l.clone() { v.push((Hit::PaintPart(i), rect((i % m) as f32 * sw, y + (i / m) as f32 * 72.0, sw - 10.0, 62.0))) }
                 y += l.end.div_ceil(m) as f32 * 72.0 + 12.0;
+                if part == crate::paint::ALL && crate::dusk::there(&self.s) { grid(&mut v, &mut y, &["ag_seen"]); y += 10.0 }
                 let off = crate::paint::hides(&self.s, part);
                 if !off.is_empty() {
                     v.push((Hit::Say("You do not see its colour yet. Switch this first:"), rect(4.0, y, w, 20.0)));
@@ -932,12 +935,13 @@ impl Panel {
                 if !self.s.on("panel") && self.s.on("pages") && self.s.on("k_apps") { key(&mut v, &mut y, 2) }
                 for (i, s) in [7, 8, 10].into_iter().enumerate() { v.push((Hit::Go(s), if wide { rect(i as f32 * (w / 3.0), y + 6.0, w / 3.0 - 8.0, 28.0) } else { rect(0.0, y + 6.0 + i as f32 * 36.0, 230.0, 28.0) })) }
             }
-            13 => for (n, (_, l)) in crate::news::versions().into_iter().enumerate() {
+            13 => { let all = crate::news::versions(); let line = all.iter().position(|x| crate::news::beta(x.0)); for (n, (_, l)) in all.into_iter().enumerate() {
+                if line == Some(n) { v.push((Hit::NewsLine, rect(4.0, y, w - 8.0, 30.0))); y += 44.0 }
                 v.push((Hit::NewsHead(n), rect(4.0, y, w, 26.0)));
                 y += 32.0;
                 for i in l { v.push((Hit::News(i), rect(0.0, y, w, 54.0))); y += 60.0 }
                 y += 10.0;
-            },
+            } }
             GUIDE => for (i, a) in crate::guide::TOPICS.iter().enumerate() {
                 if !a.group.is_empty() { if i > 0 { y += 12.0 } v.push((Hit::Head(a.group), rect(4.0, y, w, 20.0))); y += 28.0 }
                 let mut high = 54.0;
@@ -1121,7 +1125,17 @@ impl Panel {
                 match *hit {
                     Hit::NewsHead(n) => {
                         let v = crate::news::versions()[n].0;
-                        p.text(&format!("DUSKAYDE {}", crate::selfup::name(v)), *r, 15.0, true, if n == 0 { t.red } else { t.steel }, Al::L);
+                        let name = crate::news::title(v);
+                        p.text(&name, *r, 15.0, true, if n == 0 { t.red } else { t.steel }, Al::L);
+                        let w = p.g().width(&name, 15.0, true) + 16.0;
+                        p.text(&crate::news::day(v), rect(r.l + w, r.t + 1.0, 200.0, r.b - r.t), 13.0, false, t.dim, Al::L); // the day it came
+                    }
+                    Hit::NewsLine => { // from here on down it was not official yet
+                        let s = "THE BETA  \u{b7}  BEFORE 1.0";
+                        let (w, m, y) = (p.g().width(s, 12.5, true) / 2.0 + 16.0, (r.l + r.r) / 2.0, (r.t + r.b) / 2.0);
+                        p.gradient(Rect { l: r.l, t: y - 0.8, r: m - w, b: y + 0.8 }, 0.0, (r.l, 0.0), (m - w, 0.0), &[(0.0, t.steel.a(0.0)), (1.0, t.steel)]);
+                        p.gradient(Rect { l: m + w, t: y - 0.8, r: r.r, b: y + 0.8 }, 0.0, (m + w, 0.0), (r.r, 0.0), &[(0.0, t.steel), (1.0, t.steel.a(0.0))]);
+                        p.text(s, *r, 12.5, true, t.steel, Al::C);
                     }
                     Hit::ThanksTop => {
                         p.fill(*r, 14.0, WHITE.a(0.05));
@@ -1576,7 +1590,7 @@ impl Panel {
                 if !self.s.text("bar_logopic").is_empty() { self.s.put("bar_logoshape", "pic".into()) }
                 self.play(Ev::Tab); self.taskbar(); self.set_redraw()
             }
-            Hit::Choice(c @ (41..=50), j) => { // the eclipse, the sun; your own picture: picked now, kept as a copy
+            Hit::Choice(c @ (41..=50 | 66), j) => { // the eclipse, the sun; your own picture: picked now, kept as a copy
                 let at = &PICKS[c].0[..2];
                 let own = format!("{at}_pic");
                 if PICKS[c].2[j].0 == "pic" {
@@ -1662,6 +1676,7 @@ impl Panel {
                     self.keep_keys();
                 }
                 if matches!(OPTS[i].0, "mix" | "skin" | "tint") { self.remix() }
+                if OPTS[i].0 == "ag_seen" { self.dusk_news() }
                 if OPTS[i].0.starts_with("ov") { self.overlay(); self.look() }
                 if OPTS[i].0 == "bar_clear" && self.s.on("bar_clear") && !self.s.on("bar") { self.s.flip("bar") }
                 if OPTS[i].0 == "bar_mini" && self.s.on("bar_mini") && !self.s.on("bar") { self.s.flip("bar") } // it is one of the boxes

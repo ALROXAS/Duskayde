@@ -4,7 +4,7 @@ use crate::{gfx::{Color, Gfx}, store::{hex, Store, Theme}};
 use std::sync::Mutex;
 
 /// The colour each theme is painted in, and the colours of the settings that come with it: with those it is as painted
-const OWN: [(u32, &str); 7] = [(0, ""), (0xE0586A, "-"), (0xF0832E, "Ember"), (0xD2392E, "Ink"), (0x4A6CE0, "Stained"), (0xE01222, "Uproar"), (0x8C6BE0, "Galaxy")];
+const OWN: [(u32, &str); 8] = [(0, ""), (0xE0586A, "-"), (0xF0832E, "Ember"), (0xD2392E, "Ink"), (0x4A6CE0, "Stained"), (0xE01222, "Uproar"), (0x8C6BE0, "Galaxy"), (0xC2475F, "Afterglow")];
 /// Your colours now; None = everything as painted
 static MINE: Mutex<[Mine; 4]> = Mutex::new([const { None }; 4]);
 /// Name, the two colours, all of it: a taskbar with a colour of its own is that colour, also where the theme has a second one
@@ -109,7 +109,8 @@ pub fn set(s: &Store, panel: Theme, clock: Theme, bar: Theme) -> bool {
 }
 /// What a theme needs to come out in your colours; None = nothing, it is as painted
 pub fn of(suit: usize, place: usize) -> Option<Tint> {
-    let (own, name) = OWN[suit];
+    let (mut own, name) = OWN[suit];
+    if suit == crate::dusk::SUIT { if place != WALL && crate::dusk::is_live(place) { return None; } own = crate::afterglow::MOODS[if place == WALL { MOOD.load(std::sync::atomic::Ordering::Relaxed) } else { 0 }][1] } // it has those of the background already
     let m = MINE.lock().unwrap();
     let (n, c, all) = m[place].as_ref()?;
     (own != 0 && (n != name || name == "-")).then(|| Tint { all: *all, ..Tint::new(hex(own), *c) })
@@ -132,9 +133,11 @@ pub fn dot(c: (u8, u8, u8)) -> (u8, u8, u8) {
         *k.2.entry(c).or_insert_with(|| { let v = t.of(c.0 as f32 / 255.0, c.1 as f32 / 255.0, c.2 as f32 / 255.0).map(|x| (x * 255.0 + 0.5) as u8); (v[0], v[1], v[2]) })
     })
 }
+/// Which of its moods AFTERGLOW has
+pub static MOOD: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
 pub static LAKE: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
 /// Something short that changes when the colours of this theme do
-pub fn mark(suit: usize, place: usize) -> u32 { of(suit, place).map_or(0, |t| { let c = t.keep[0]; 1 << 24 | ((c.0 * 255.0) as u32) << 16 | ((c.1 * 255.0) as u32) << 8 | (c.2 * 255.0) as u32 }) }
+pub fn mark(suit: usize, place: usize) -> u32 { if suit == crate::dusk::SUIT && place != WALL { let n = crate::dusk::turn(place); if n > 0 { return n; } } of(suit, place).map_or(0, |t| { let c = t.keep[0]; 1 << 24 | ((c.0 * 255.0) as u32) << 16 | ((c.1 * 255.0) as u32) << 8 | (c.2 * 255.0) as u32 }) }
 
 #[cfg(test)]
 mod tests {

@@ -49,7 +49,8 @@ impl Dial {
         let (art, games, night) = (s.text("dial_art").to_string(), look == PANE && s.text("dial_ring") == "games", look == INK && s.text("in_mode") == "night");
         let icons = if games { stage::icons() } else { vec![] };
         let _t = crate::tint::on(g, crate::mix::suit_of(look), crate::tint::BOXES);
-        let want = format!("{look} {pic} {burns} {art} {games} {night} {bare} {tone} {} {icons:?} {}", if tone == 2 { format!("{red:?}") } else { String::new() }, crate::tint::mark(crate::mix::suit_of(look), crate::tint::BOXES));
+        let inked = if look == DUSK && crate::dusk::is_live(crate::tint::BOXES) { 0 } else { crate::tint::mark(crate::mix::suit_of(look), crate::tint::BOXES) }; // those of the background only colour what is around your picture
+        let want = format!("{look} {pic} {burns} {art} {games} {night} {bare} {tone} {} {icons:?} {}", if tone == 2 { format!("{red:?}") } else { String::new() }, inked);
         if want != self.want {
             *self = Dial { want, ..Dial::new() };
             if burns || !pic.is_empty() {
@@ -64,6 +65,7 @@ impl Dial {
                             _ if tone > 0 => pixels(f, 1000, 1000).map_or(Ready::None, |p| Ready::Dots(toned(&p, (tone == 2).then_some(red)))),
                             EMBER => ember::picture(f).map_or(Ready::None, Ready::Dots), INK => ink::picture(f).map_or(Ready::None, Ready::Dots),
                             PANE => pixels(f, 1000, 1000).map_or(Ready::None, |p| Ready::Dots(glass::pieces(&p, 0.6))),
+                            DUSK => pixels(f, 1000, 1000).map_or(Ready::None, |p| Ready::Dots(toned(&p, None))),
                             _ => pixels(f, 700, 700).map_or(Ready::None, |p| Ready::Drawn(crate::tone::figure(&p, 1.0))),
                         }
                     };
@@ -88,7 +90,7 @@ impl Dial {
         let (w, h) = (WIDE as f32, high(look) as f32);
         let (hour, min, sec) = stage::clock();
         let burning = !self.fire.is_empty();
-        let key = format!("{} {} {}", hour as u32, min as u32, if burning { 0 } else { sec as u32 / 15 });
+        let key = format!("{} {} {}{}", hour as u32, min as u32, if burning { 0 } else { sec as u32 / 15 }, if look == DUSK { crate::dusk::mark() } else { String::new() });
         let new = key != self.key;
         if new {
             self.key = key;
@@ -161,6 +163,7 @@ unsafe fn shape(p: &Pen, look: u8, base: Option<&Com>, pic: Option<&Com>, burnin
             if bare || whole { if let Some(b) = pic { let y = if whole { -200.0 } else { -218.0 }; p.image(b, rect(-200.0, y, 400.0, 400.0), 1.0) } }
             uproar::face(p, hour, min, pic.is_some())
         }),
+        DUSK => p.within((M as f32, M as f32), 1.0, || crate::afterglow::face(p, hour, min, pic, bare, whole)),
         _ => p.within((M as f32, h / 2.0), 0.555, || {
             // dark behind it: stars need a night
             p.by([1.0, 0.0, 0.0, 0.64, 0.0, 0.0], || p.glow(rect(-396.0, -396.0, 792.0, 792.0), &[(0.0, stage::rgb(5, 6, 22, 0.86)), (0.72, stage::rgb(5, 6, 22, 0.70)), (1.0, stage::rgb(5, 6, 22, 0.0))]));
@@ -175,6 +178,7 @@ pub unsafe fn still(g: &Gfx, s: &Store, look: u8, u: f32) -> Option<(Com, f32, f
     let (w, h) = ((WIDE as f32 * u).ceil(), (high(look) as f32 * u).ceil());
     let gl = stage::Look { kind: 3, ring: 1, pick: match s.text("dial_art") { "bird" => 1, "koi" => 2, _ => 0 }, ..Default::default() };
     ink::set_night(look == INK && s.text("in_mode") == "night");
+    if look == DUSK { crate::dusk::aim(None, crate::tint::BOXES, (WIDE as f32, WIDE as f32)) }
     let base = ground(g, look, (w as u32 * 2).max(64), &gl, None);
     g.face.set(match look { EMBER => "Georgia", _ => "" });
     let (hour, min, _) = stage::clock();

@@ -15,7 +15,7 @@ static RUNS: AtomicBool = AtomicBool::new(false);
 pub static FOUND: Mutex<Vec<(usize, [Color; 2])>> = Mutex::new(vec![]);
 
 /// The background of one screen, made small. Blue, green, red, nothing.
-unsafe fn small(r: &RECT) -> Option<Vec<u8>> {
+pub unsafe fn small(r: &RECT) -> Option<Vec<u8>> {
     if let Some(f) = std::env::var_os("DUSKAYDE_WALL") { co_start(); return pixels(std::path::Path::new(&f), W as u32, H as u32).filter(|p| (p.w, p.h) == (W as u32, H as u32)).map(|p| p.d); } // tests: this picture
     if let Some(d) = crate::stage::small(r).or_else(|| crate::pxwall::small(r, W, H)) { return Some(d); } // our own one lies there
     let (w, h) = (r.right - r.left, r.bottom - r.top);

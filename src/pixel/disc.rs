@@ -7,7 +7,7 @@ use std::f32::consts::TAU;
 // all for a box 300 wide
 pub const HIGH: i32 = 276;
 /// How far all of it lies from the corner of its box, and how high the box is: every look has an edge of its own
-pub fn room(look: u8) -> (f32, f32, i32) { match look { EMBER => (15.0, 8.0, HIGH + 18), INK => (25.0, 14.0, HIGH + 32), PANE => (20.0, 24.0, HIGH + 34), SHARD => (20.0, 20.0, HIGH + 38), ORBIT => (20.0, 5.0, HIGH + 12), _ => (0.0, 0.0, HIGH) } }
+pub fn room(look: u8) -> (f32, f32, i32) { match look { EMBER => (15.0, 8.0, HIGH + 18), INK => (25.0, 14.0, HIGH + 32), PANE => (20.0, 24.0, HIGH + 34), SHARD => (20.0, 20.0, HIGH + 38), ORBIT | DUSK => (20.0, 5.0, HIGH + 12), _ => (0.0, 0.0, HIGH) } }
 const CX: f32 = 118.0;
 const CY: f32 = 112.0;
 const R: f32 = 86.0;
@@ -30,6 +30,7 @@ pub fn skin(s: &Store, t: &Theme, look: u8) -> Skin {
         INK => of(0x221C1C, 0x3A3232, 0xB92B22, 0x221C1C, 0x6E6358),
         PANE => of(0x0B103A, 0xDFE6FF, 0xFFC857, 0xF3F5FF, 0xAFBAE8),
         SHARD => of(0x0A0A0B, 0xF4F1EA, 0xF0202E, 0xF4F1EA, 0xA5A5AA),
+        DUSK => { let c = crate::dusk::pal(); Skin { low: c.t, line: c.b, main: c.a, text: hex(0xFFFFFF), dim: hex(0xFFFFFF).a(0.64) } }
         ORBIT => of(0x070914, 0xC9B7C4, 0xFFC9A0, 0xF2F3FF, 0x9FA8D8),
         _ => Skin { low: t.bg, line: t.steel, main: t.red, text: t.text, dim: t.dim },
     }

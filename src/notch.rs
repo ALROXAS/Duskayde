@@ -46,6 +46,7 @@ struct Note { icon: char, text: String, small: String, part: Option<f32>, bad: b
 fn dev(o: &ears::Out) -> String { if o.name.is_empty() { o.kind.clone() } else { o.name.clone() } }
 fn worn(o: Option<&ears::Out>) -> char { if o.is_some_and(|o| o.worn) { '\u{E7F6}' } else { '\u{E7F5}' } }
 /// "2 h 5 m"
+fn q_of(l: &[(Hot, f32)], h: Hot) -> f32 { l.iter().find(|x| x.0 == h).map_or(0.0, |x| x.1) }
 fn hours(m: f64) -> String { let m = m as u32; if m >= 60 { format!("{}h {:02}m", m / 60, m % 60) } else { format!("{m}m") } }
 unsafe fn draw_mic(p: &Pen, r: Rect, size: f32, off: bool, on: Color, bad: Color) {
     p.icon('\u{E720}', r, size, if off { bad } else { on });
@@ -64,7 +65,7 @@ pub struct Notch {
     under: Under, shown: bool, forced: bool, edge: Option<Instant>, polls: u32, moves: bool,
     key: String, keyo: String, art: Option<(PathBuf, u32, Option<Com>)>, games: Vec<(App, Option<Com>)>, vol: Option<(f32, bool)>, down: Option<Hot>,
     next: Option<usize>, off: usize, files: Vec<PathBuf>, clips: Vec<String>, mix: Vec<Prog>, asked: Instant, pics: std::collections::HashMap<PathBuf, Com>, grab: Option<(f32, f32)>, said: Option<Instant>, dragged: bool, wave: Visual, bars: [f32; 5], waves: bool, high: f32, note: Option<Note>, ears: Option<Ears>, keyed: Option<Instant>, born: Instant, ends: Vec<String>, played: (f64, f64), counted: Option<Instant>, side: extra::Side,
-    kind: u8, tint: Option<Color>, wash: Option<Com>, ear: (Visual, Visual), eared: String, went: (f32, f32), vol_page: Mixer, bats: Vec<crate::power::Dev>, told: Vec<String>, song: Option<Prog>, turns: f32, lasts: String, own: isle::Own, extra: bool, pitch: f32, first: f32, signs: bool, months: i32, // off: scrolled by this many
+    kind: u8, dusk: bool, lev: f32, names: Vec<f32>, tint: Option<Color>, wash: Option<Com>, ear: (Visual, Visual), eared: String, went: (f32, f32), vol_page: Mixer, bats: Vec<crate::power::Dev>, told: Vec<String>, song: Option<Prog>, turns: f32, lasts: String, own: isle::Own, extra: bool, pitch: f32, first: f32, signs: bool, months: i32, // off: scrolled by this many
 }
 
 unsafe extern "system" fn proc(h: HWND, m: u32, wp: WPARAM, lp: LPARAM) -> LRESULT {
@@ -188,7 +189,7 @@ impl Notch {
             under: Under::Free, shown: false, forced: false, edge: None, polls: 0, moves: false, key: String::new(), keyo: String::new(), art: None, games: vec![], vol: None, down: None,
             next: None, off: 0, files: vec![], clips: vec![], mix: vec![], asked: now, pics: Default::default(), grab: None, said: None, dragged: false,
             wave, bars: [0.0; 5], waves: false, high: HIGH, note: None, ears: None, keyed: None, born: now, ends: vec![], played: (0.0, 0.0), counted: None, side: extra::Side::new(),
-            kind: isle::design(s), tint: None, wash: None, ear, eared: String::new(), went: (0.0, 0.0), vol_page: Mixer::new(), bats: vec![], told: vec![], song: None, turns: 0.0, lasts: String::new(), own: isle::Own::of(s), extra: false, pitch: 80.0, first: 16.0, signs: false, months: 0 }
+            kind: isle::built(s).0, dusk: isle::built(s).1, lev: 0.3, names: vec![], tint: None, wash: None, ear, eared: String::new(), went: (0.0, 0.0), vol_page: Mixer::new(), bats: vec![], told: vec![], song: None, turns: 0.0, lasts: String::new(), own: isle::Own::of(s), extra: false, pitch: 80.0, first: 16.0, signs: false, months: 0 }
     }
     pub unsafe fn close(&mut self) {
         self.vol_end();
@@ -202,6 +203,8 @@ impl Notch {
         DestroyWindow(self.h);
         DestroyWindow(self.view);
     }
+    /// The shapes of AFTERGLOW for all that is drawn in it
+    fn form(&self, g: &Gfx) { g.form.set(if self.dusk { Form { look: crate::pixel::DUSK, dark: false } } else { Form::NONE }) }
     fn goal(&self) -> (f32, f32) { if self.leaving { (self.closed, 0.0) } else if self.open { (self.wide(), self.tall()) } else { (self.closed, self.high) } }
     /// Something in it moves: the main loop gives it one step per refresh of the screen
     pub fn busy(&self) -> bool { (self.shown || self.leaving) && (self.moving || self.leaving || self.turn < 1.0 || self.swap < 1.0 || self.open && !(self.tab.still() && self.warm() && (self.page != 8 || self.side.still())) || self.note.is_some() && !self.level.still()) }
@@ -240,7 +243,7 @@ impl Notch {
         g.round_clip(&self.shape, w * k, (h + up) * k, rad * k);
         let dark = s.num("notch_dark", 100.0) / 100.0;
         if self.kind == 1 && kind == 0 { // the corners that lead into it grow with it
-            let z = (10.0 + 19.0 * part) / isle::EAR;
+            let z = self.ear_part();
             self.ear.0.at(left - isle::EAR * k + 0.5, -gone);
             self.ear.0.turn(z, 0.0, isle::EAR * k, 0.0);
             self.ear.1.at(left + (w - isle::OVER) * k - 0.5, -gone);
@@ -260,11 +263,12 @@ impl Notch {
         // the pages: the old one leaves to one side, the new one comes from the other
         let e = ease(self.turn);
         let way = |x: f32| if self.vol_page.up && self.page == VOL { (0.0, x.round()) } else { (x.round(), 0.0) }; // sideways, or up and down
-        let to = way((1.0 - e) * 34.0 * self.dir * k * (self.turn < 1.0) as u8 as f32);
+        let far = if self.dusk { 26.0 } else { 34.0 };
+        let to = way((1.0 - e) * far * self.dir * k * (self.turn < 1.0) as u8 as f32);
         self.body.at(to.0, to.1);
         self.body.opacity(soft(self.turn * 1.4 - 0.2 * (1.0 - self.turn)));
-        if self.turn < 1.0 { let to = way(-e * 34.0 * self.dir * k); self.back.at(to.0, to.1); self.back.opacity(1.0 - soft(self.turn * 2.4)) } else { self.back.at(-9000.0, 0.0) }
-        self.mark.at((self.first + self.tab.v * self.pitch) * k, if self.tab.to < 0.0 { -9000.0 } else { 9.0 * k });
+        if self.turn < 1.0 { let to = way(-e * far * self.dir * k); self.back.at(to.0, to.1); self.back.opacity(1.0 - soft(self.turn * 2.4)) } else { self.back.at(-9000.0, 0.0) }
+        self.mark.at((self.first + self.tab.v * self.pitch) * k, if self.tab.to < 0.0 || self.grows() { -9000.0 } else { 9.0 * k });
     }
     /// The shape sets out for its new size, with the speed it already has
     unsafe fn begin(&mut self, g: &Gfx, s: &Store, t: Theme) {
@@ -286,7 +290,7 @@ impl Notch {
         if let Some(l) = self.pace.1.filter(|_| self.gaps.len() < 200) { self.gaps.push((now - l).as_secs_f32() * 1000.0) }
         (self.pace.0, self.pace.1) = (self.pace.0 + 1, Some(now));
         if self.moving {
-            let ((w, h), (time, damp)) = (self.goal(), if self.open { (0.40, 0.80) } else { (0.34, 1.0) });
+            let ((w, h), (time, damp)) = (self.goal(), match (self.open, self.dusk) { (true, false) => (0.40, 0.80), (true, true) => (0.42, 0.80), (_, true) => (0.38, 0.92), _ => (0.34, 1.0) });
             let a = spring(&mut self.size.0, &mut self.speed.0, w, time, damp, dt);
             let b = spring(&mut self.size.1, &mut self.speed.1, h, time * 1.06, (damp + 0.05).min(1.0), dt);
             self.moving = !(a && b);
@@ -294,7 +298,9 @@ impl Notch {
         }
         self.turn = (self.turn + dt / 0.28).min(1.0);
         self.swap = (self.swap + dt / 0.26).min(1.0);
-        self.tab.step(dt, 20.0);
+        let glides = self.grows() && !self.tab.still();
+        self.tab.step(dt, if self.dusk { 13.0 } else { 20.0 });
+        if glides && self.open && self.warm() { self.draw_open(g, s, t); }
         let goes = self.open && self.page == 8 && !self.side.still();
         if goes { self.side.step(dt) }
         if self.open && self.warm() && goes { self.draw_open(g, s, t); }
@@ -401,11 +407,15 @@ impl Notch {
         if self.counted.is_none_or(|t| t.elapsed().as_secs() > 30) { (self.counted, self.played) = (Some(Instant::now()), s.played()) }
         let t = self.dye(t);
         g.face.set(self.font());
+        self.form(g);
         let r = self.draw_shut_in(g, s, t);
+        g.form.set(Form::NONE);
         g.face.set(""); r }
     unsafe fn draw_open(&mut self, g: &Gfx, s: &Store, t: Theme) -> bool {
         g.face.set(self.font());
+        self.form(g);
         let r = self.draw_open_in(g, s, t);
+        g.form.set(Form::NONE);
         g.face.set("");
         if self.open && self.shown && self.went != self.goal() { self.begin(g, s, t) } // a page of another height
         else if r && self.kind == 2 && !self.moving { self.place(g, s, t) }
@@ -506,8 +516,9 @@ impl Notch {
         if self.page == VOL { return self.vol_spots(); }
         let mut v = vec![];
         let (tabs, signs, x, q) = isle::nav(s);
-        for (n, i) in tabs.iter().enumerate() { v.push((Hot::Page(*i), if signs { rect(x + n as f32 * q, 5.0, q, 34.0) } else { rect(x + n as f32 * q, 9.0, q - 6.0, 26.0) })) }
-        if signs { v.push((Hot::Gear, rect(x + tabs.len() as f32 * q + 14.0, 5.0, q, 34.0))) }
+        let grown = if self.grows() { self.grown(tabs.len()) } else { vec![] };
+        for (n, i) in tabs.iter().enumerate() { v.push((Hot::Page(*i), if self.grows() { let a = grown[n]; rect(a.0, 5.0, a.1, 34.0) } else if signs { rect(x + n as f32 * q, 5.0, q, 34.0) } else { rect(x + n as f32 * q, 9.0, q - 6.0, 26.0) })) }
+        if let Some(a) = grown.last() { v.push((Hot::Gear, rect(a.0, 5.0, a.1, 34.0))) } else if signs { v.push((Hot::Gear, rect(x + tabs.len() as f32 * q + 14.0, 5.0, q, 34.0))) }
         v.push((Hot::Pin, rect(if signs { 14.0 } else { OW - 42.0 }, 9.0, 28.0, 26.0)));
         if s.on("notch_power") && !signs { v.push((Hot::Bat, rect(342.0, 9.0, 34.0, 26.0))) }
         if self.kind > 0 && self.page == 0 { v.extend(self.isle_spots(s, m)); return v; }
@@ -558,6 +569,7 @@ impl Notch {
         let (tabs, signs, first, pitch) = isle::nav(s);
         if signs != self.signs { self.drew = usize::MAX } // the point jumps to its new place
         (self.signs, self.first, self.pitch) = (signs, first, pitch);
+        if self.grows() { let w: Vec<f32> = tabs.iter().map(|i| g.width(PAGES[*i].1, 12.5, true) + 8.0).collect(); self.names = w }
         self.extra = self.kind > 0 && s.on("notch_under") && media::on(s) && media::now().is_some();
         if self.has(s, "files") { let l = pocket::files(); if l != self.files { pocket::make_pics(self.h, PICS, l.clone()); self.files = l } }
         if self.has(s, "copy") { self.clips = pocket::clips() }
@@ -610,7 +622,7 @@ impl Notch {
             6 => format!("{}{}{}{:?}", face(tm.left()), tm.runs(), tm.total, pocket::round()), _ => format!("{states:?}") };
         if !s.on("motion") { self.heat = if self.hot == Hot::None { vec![] } else { vec![(self.hot, 1.0)] } }
         let warmth: Vec<_> = self.heat.iter().map(|x| (x.0, (x.1 * 50.0) as i32)).collect();
-        let key = format!("{tabs:?}{signs}{}{:?}{}{}{time}{date}{warmth:?}{}{}{:?}{key}", self.kind, self.bats, self.page, self.off, self.pin, self.k, t.red);
+        let key = format!("{}{tabs:?}{signs}{}{:?}{}{}{time}{date}{warmth:?}{}{}{:?}{key}", if self.grows() { (self.tab.v * 200.0) as i32 } else { 0 }, self.kind, self.bats, self.page, self.off, self.pin, self.k, t.red);
         if self.keyo == key { return false; }
         self.keyo = key;
         // ---- another page: the one before leaves
@@ -641,6 +653,14 @@ impl Notch {
             let q = |h: Hot| self.heat.iter().find(|x| x.0 == h).map_or(0.0, |x| x.1); // how warm: 0 - 1
             let button = |r: &Rect, on: f32, t1: &str| { p.fill(*r, 10.0, mix(WHITE.a(0.06), t.red.a(0.30), on)); if on > 0.0 { p.stroke(*r, 10.0, t.red.a(0.85 * on), 1.0) } p.text(t1, rect(r.l, (r.t + r.b) / 2.0 - 10.0, r.r - r.l, 20.0), 12.5, true, WHITE, Al::C) };
             if self.page == VOL { if !head { self.vol_draw(p, t) } return; }
+            if head && self.grows() { // the light glides under the page you are on
+                let l = self.grown(tabs.len());
+                let v = self.tab.v.clamp(0.0, (tabs.len() - 1) as f32);
+                let (i, f) = (v as usize, v.fract());
+                let (a, b) = (l[i], l[(i + 1).min(tabs.len() - 1)]);
+                let o = Rect { l: a.0 + (b.0 - a.0) * f, t: 6.0, r: a.0 + a.1 + (b.0 + b.1 - a.0 - a.1) * f, b: 38.0 };
+                if self.tab.to >= 0.0 { let c = [crate::dusk::card(o, 11.0, 4.0)]; p.inside(&c, || { p.fill(o, 0.0, WHITE.a(0.11)); p.fill(Rect { t: o.b - 2.0, ..o }, 0.0, t.red) }) }
+            }
             if !head && self.page == 10 { self.board(p, g, s, t, &song, &time, &date) }
             for (h, r) in &spots {
                 if matches!(h, Hot::Page(_) | Hot::Pin | Hot::Bat | Hot::Gear) != head { continue; }
@@ -648,6 +668,14 @@ impl Notch {
                 if let Hot::Small(i) = h { self.draw_small(p, *i, r, q(*h), t); continue; }
                 if !head && (self.kind > 0 && self.page == 0 || matches!(h, Hot::Ago | Hot::Ahead | Hot::Cover)) && self.isle_hot(p, s, t, *h, r, q(*h), &song) { continue; }
                 match *h {
+                    Hot::Page(i) if self.grows() => {
+                        let n = tabs.iter().position(|x| *x == i).unwrap_or(0);
+                        let (x, w, on) = self.grown(tabs.len())[n];
+                        let q = w - self.names.get(n).copied().unwrap_or(0.0) * on;
+                        let c = WHITE.a((0.55 + 0.3 * q_of(&self.heat, *h)).max(0.55 + 0.45 * on));
+                        p.icon(isle::sign_of(i), rect(x, 12.0, q, 20.0), 16.0, c);
+                        if on > 0.02 { p.clip(rect(x, 5.0, w - 4.0, 34.0), || p.text(PAGES[i].1, rect(x + q - 3.0, 12.0, w - q + 20.0, 20.0), 12.5, true, WHITE.a(on), Al::L)) }
+                    }
                     Hot::Page(i) if signs => { let now = i == self.page || i == 0 && self.page == 8; p.icon(isle::sign_of(i), rect(r.l, 11.0, r.r - r.l, 20.0), 17.0, WHITE.a(if now { 1.0 } else { 0.62 + 0.3 * q(*h) })) }
                     Hot::Gear => { p.fill(rect(r.l - 7.0, 14.0, 1.0, 15.0), 0.0, WHITE.a(0.25)); p.icon('\u{E713}', rect(r.l, 11.0, r.r - r.l, 20.0), 17.0, WHITE.a(0.62 + 0.3 * q(*h))) }
                     Hot::Page(i) => {
@@ -911,8 +939,8 @@ impl Panel {
             if !n.open { n.screen = info(MonitorFromPoint(pt, MONITOR_DEFAULTTOPRIMARY)) }
             let q = n.screen;
             let k = ((q.right - q.left) as f32 / 2560.0).min((q.bottom - q.top) as f32 / 1440.0).clamp(0.7, 4.0) * s.num("notch_size", 100.0) / 100.0;
-            let kind = isle::design(s);
-            if n.kind != kind { n.kind = kind; (n.art, n.wash, n.tint) = (None, None, None); n.key.clear(); n.keyo.clear(); n.eared.clear(); n.who.clear() }
+            let (kind, dusk) = isle::built(s);
+            if n.kind != kind || n.dusk != dusk { (n.kind, n.dusk, n.drew, n.lev) = (kind, dusk, usize::MAX, 0.3); n.marked.clear(); (n.art, n.wash, n.tint) = (None, None, None); n.key.clear(); n.keyo.clear(); n.eared.clear(); n.who.clear() }
             let own = isle::Own::of(s);
             if n.own != own { n.own = own; n.key.clear(); n.keyo.clear() }
             let power = s.on("notch_power");
@@ -943,7 +971,7 @@ impl Panel {
             if n.open && n.vol.is_some() && !matches!(n.down, Some(Hot::Loud | Hot::VolBar(0))) { n.vol = media::volume() }
             if show || n.key.is_empty() {
                 let mut new = n.draw_shut(&p.g, s, p.tt[NOTCH]);
-                let look = format!("{kind} {:?}{:?}{:?} {} {} {:?}{:?}", n.own, n.tint, p.tt[NOTCH].bg, shape_of(s), s.num("notch_dark", 100.0), p.tt[NOTCH].red, p.tt[NOTCH].steel);
+                let look = format!("{kind} {} {:?}{:?}{:?} {} {} {:?}{:?}", if dusk { n.dye(p.tt[NOTCH]); crate::dusk::mark() } else { String::new() }, n.own, n.tint, p.tt[NOTCH].bg, shape_of(s), s.num("notch_dark", 100.0), p.tt[NOTCH].red, p.tt[NOTCH].steel);
                 if n.open { new |= n.draw_open(&p.g, s, p.tt[NOTCH]) }
                 if show && !was { n.begin(&p.g, s, p.tt[NOTCH]) } else if fresh || p.notch_look != look { if !n.moving { n.size = n.goal() } if n.kind == 1 { n.isle_ears(&p.g, s.num("notch_dark", 100.0) / 100.0, p.tt[NOTCH]) } n.window(s); n.place(&p.g, s, p.tt[NOTCH]); new = true }
                 p.notch_look = look;
@@ -1183,15 +1211,21 @@ impl Notch {
     }
     /// The waves move only while someone can see them
     unsafe fn tick(&mut self, s: &Store) {
-        let on = self.shown && !self.open && self.waves && self.note.is_none() && s.on("notch_waves");
+        let on = self.shown && (!self.open || self.dusk) && self.waves && self.note.is_none() && s.on("notch_waves");
+        if !on && self.lev != 0.3 { self.lev = 0.3; self.keyo.clear() }
         if on { SetTimer(self.h, 4, 33, None); } else { KillTimer(self.h, 4); }
     }
 }
 impl Panel {
     unsafe fn notch_waves(&mut self) {
         self.with(|p, n| {
-            if !n.shown || n.open || !n.waves || n.note.is_some() { KillTimer(n.h, 4); return; }
+            if !n.shown || n.open && !n.dusk || !n.waves || n.note.is_some() { KillTimer(n.h, 4); return; }
             let (x, at) = (ears::peak(n.born).powf(0.6), n.born.elapsed().as_secs_f32());
+            if n.dusk { // the light in its edge goes with the sound
+                n.lev += (0.35 + 0.65 * x - n.lev) * if x > n.lev { 0.30 } else { 0.14 };
+                if !n.busy() { n.place(&p.g, &p.s, p.tt[NOTCH]); if n.open { p.g.commit(); } }
+                if n.open { return; }
+            }
             for (i, b) in n.bars.iter_mut().enumerate() { let to = x * (0.45 + 0.55 * (at * [7.1, 9.7, 6.3, 11.3, 8.2][i] + i as f32 * 1.7).sin().abs()); *b += (to - *b) * 0.34 }
             let (t, bars) = (if n.own.quiet() && n.kind > 0 { Theme { red: WHITE, steel: WHITE, ..p.tt[NOTCH] } } else { n.dye(p.tt[NOTCH]) }, n.bars);
             p.g.paint(&n.wave, 26.0, 18.0, n.k, |q| for (i, b) in bars.iter().enumerate() {

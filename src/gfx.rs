@@ -595,6 +595,21 @@ impl Pen<'_> {
         }
         self.text_in(font, s, r, size, bold, c, al);
     }
+    /// One line that runs from one colour into another; it stands on the lower edge of r
+    pub unsafe fn shaded(&self, font: &str, s: &str, r: Rect, size: f32, bold: bool, al: Al, from: (f32, f32), to: (f32, f32), stops: &[(f32, Color)]) {
+        if self.g.flip.get() { return self.straight(r, || self.shaded(font, s, r, size, bold, self.swap(al), from, to, stops)); }
+        let t = wide(s);
+        let Some(tf) = self.g.font(font, size, bold) else { return };
+        vc!(tf.0, 6, (i32) -> i32; 0);
+        vc!(tf.0, 3, (i32) -> i32; match al { Al::L => 0, Al::R => 1, Al::C => 2 });
+        vc!(tf.0, 4, (i32) -> i32; 1);
+        vc!(tf.0, 5, (i32) -> i32; 1);
+        let st = self.stops(stops);
+        let (mut b, p) = (null_mut(), [from.0, from.1, to.0, to.1]);
+        ok(vc!(self.dc.0, 10, (*const [f32; 4], *const c_void, Ptr, *mut Ptr) -> i32; &p, null(), st.0, &mut b), "linear");
+        let b = Com(b);
+        vc!(self.dc.0, 27, (*const u16, u32, Ptr, *const Rect, Ptr, u32, u32); t.as_ptr(), t.len() as u32 - 1, tf.0, &r, b.0, 0, 0);
+    }
     /// Text over several lines; ar = Arabic, from the right
     pub unsafe fn para(&self, s: &str, r: Rect, size: f32, bold: bool, c: Color, ar: bool) {
         if self.g.flip.get() { return self.straight(r, || self.para(s, r, size, bold, c, ar)); }

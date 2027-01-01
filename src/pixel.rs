@@ -178,12 +178,15 @@ pub const INK: u8 = 3;
 pub const PANE: u8 = 4;
 pub const SHARD: u8 = 5;
 pub const ORBIT: u8 = 6;
+pub const DUSK: u8 = 7;
+/// Its corners are cut by the window, nothing stands over them
+pub fn round_frame(look: u8) -> bool { look == ORBIT || look == DUSK }
 /// The switches of the looks after PIXEL and DUSKAYDE
-const OWN: [&str; 5] = ["em", "in", "sg", "rt", "gx"];
+const OWN: [&str; 6] = ["em", "in", "sg", "rt", "gx", "ag"];
 /// Its switch, how wide in dots. Which of them a theme has: Pixel::shown
 const ALL: [(Kind, &str, i32); 9] = [(Kind::Time, "px", 150), (Kind::Pc, "px_pc", 138), (Kind::Games, "px_games", 138), (Kind::Todo, "px_todo", 138), (Kind::Again, "px_again", 138), (Kind::Sky, "px_wx", 150), (Kind::Fire, "px_fire", 138), (Kind::Disc, "px_disc", 138), (Kind::Dial, "px_dial", 138)];
 /// Where it stands is kept: each theme has its own places, also for what is mixed in
-fn at_key(i: usize, look: u8) -> String { format!("{}{i}", ["px_at", "dk_at", "em_at", "in_at", "sg_at", "rt_at", "gx_at"][look as usize]) }
+fn at_key(i: usize, look: u8) -> String { format!("{}{i}", ["px_at", "dk_at", "em_at", "in_at", "sg_at", "rt_at", "gx_at", "ag_at"][look as usize]) }
 impl Kind { pub fn key(self, look: u8) -> &'static str { if self == Kind::Time && look >= EMBER { OWN[look as usize - 2] } else { ALL[self as usize].1 } } }
 
 pub struct Bit { grip: disc::Zone, pub h: HWND, pub kind: Kind, _target: Com, _root: Visual, under: Visual, pic: Visual, over: Visual, fire: Option<gold::Fire>, disc: Option<disc::Disc>, dial: Option<dial::Dial>, still: Option<Com>, home: u8, soon: Instant, pub look: u8, u: f32, rel: f32, high: i32, shown: String, seen: bool, pub typing: Option<String>, up: bool, rows: Vec<(i32, i32, usize)> } // rows: from, to, which task
@@ -288,6 +291,7 @@ impl Bit {
     unsafe fn round(&mut self, g: &Gfx, s: &Store, t: Theme) {
         let high = dial::high(self.look);
         if self.u == 0.0 || self.high != high { self.high = high; self.fit(); keep_on_screen(self.h) }
+        self.aim();
         if !self.seen && !self.shown.is_empty() && !self.dial.as_ref().is_some_and(|d| d.waits()) { KillTimer(self.h, 2); return; }
         self.shown = "dial".into();
         let more = self.dial.get_or_insert_with(dial::Dial::new).step(g, s, t.red, self.look, self.u, self.seen, &self.under, &self.over);
@@ -297,11 +301,19 @@ impl Bit {
     pub unsafe fn spin(&mut self, g: &Gfx, s: &Store, t: Theme) {
         let _t = crate::tint::on(g, crate::mix::suit_of(self.look), crate::tint::BOXES);
         if self.u <= 0.0 { return; }
+        self.aim();
         let (m, k) = (crate::media::now(), disc::skin(s, &t, self.look));
         let d = self.disc.get_or_insert_with(|| disc::Disc::new(g, &self.under, &self.over, self.look));
         d.dress(g, &k, self.u, &m);
         let more = d.step(g, &k, &m, self.seen, s.on("px_disc_l"));
         if more || self.soon.elapsed() < Duration::from_millis(1500) { SetTimer(self.h, 2, 33, None); } else { KillTimer(self.h, 2); }
+    }
+    /// AFTERGLOW: its colours are those of what lies behind it
+    unsafe fn aim(&self) {
+        if self.look != DUSK { return; }
+        let mut r: RECT = zeroed();
+        let there = !self.h.is_null() && GetWindowRect(self.h, &mut r) != 0;
+        crate::dusk::aim(there.then_some(r), crate::tint::BOXES, (self.wide() as f32, self.high.max(1) as f32))
     }
     /// A place in its window, in the measure of the record
     fn on_disc(&self, x: i32, y: i32) -> (f32, f32) {
@@ -363,7 +375,7 @@ impl Bit {
             Kind::Dial => String::new(),
             Kind::Disc => format!("{} {:?}", disc::key(&song, held), { let k = disc::skin(s, &t, self.look); [k.line, k.main, k.text] }),
             Kind::Fire => format!("{} {} {} {} {:?} {}", crate::pocket::face(fire.left()), fire.runs(), fire.begun(), fire.rings(), crate::pocket::round(), s.num("notch_fmin", 25.0)),
-        } + &format!("{:?}{:?}{many}{} {}", self.typing, s.clear("w_scene"), s.text("in_mode"), crate::tint::mark(crate::mix::suit_of(self.look), crate::tint::BOXES));
+        } + &if self.look == DUSK { self.aim(); crate::dusk::mark() } else { String::new() } + &format!("{:?}{:?}{many}{} {}", self.typing, s.clear("w_scene"), s.text("in_mode"), crate::tint::mark(crate::mix::suit_of(self.look), crate::tint::BOXES));
         if key == self.shown { return; }
         if self.look != DOTS {
             if crate::ar::on() { for a in &mut again { a.name = crate::ar::raw(&a.name) } }
@@ -373,6 +385,7 @@ impl Bit {
             let look = self.look;
             let (high, rows) = match look { EMBER => gold::high(g, s, &v, &more), INK => paper::high(g, s, &v, &more), ROUND => soft::high(g, s, &v), _ => three::high(g, s, &v, &more, look) };
             if high != self.high || self.u == 0.0 { self.high = high; self.fit(); if !self.h.is_null() { keep_on_screen(self.h) } }
+            self.aim();
             self.shown = key;
             let (w, h) = (self.wide() as f32, self.high as f32);
             g.round_clip(&self._root, w * self.u, h * self.u, if look >= EMBER { 0.0 } else { 14.0 * self.u });

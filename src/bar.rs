@@ -623,6 +623,7 @@ pub unsafe fn sample(p: &Pen, s: &Store, t: Theme, b: Rect) {
     for k in ["bar_dark", "bar_line"] { z.set.insert(k.into(), "1".into()); }
     for k in ["bar_clear", "bar_c1", "bar_c2", "bar_c3"] { z.set.remove(k); }
     let was = RIM.swap(false, Relaxed);
+    crate::dusk::aim(None, crate::tint::BAR, (b.r + b.l, b.b + b.t));
     frame(p, &z, b, [t.steel, t.red], t.bg);
     RIM.store(was, Relaxed);
     let round = if crate::mix::bar(&z) == 1 { 0.0 } else { 6.0 };
@@ -634,7 +635,10 @@ unsafe fn sheet(q: &Pen, s: &Store, w: f32, [c1, c2]: [Color; 2], c3: Color) {
     let b = rect(0.0, 0.0, w, 48.0);
     let down = |t: Color, e: Color| if dark { q.gradient(b, 0.0, (0.0, 0.0), (0.0, 48.0), &[(0.0, t), (1.0, e)]) };
     let _t = crate::tint::on(q.g(), crate::mix::bar(s), crate::tint::BAR);
-    if crate::mix::has(s, "px_bar") {
+    if crate::mix::has(s, "ag_bar") {
+        if dark { crate::dusk::glass(q, b, 0.0, 0.0, 1.0, 1.0) }
+        if line { crate::dusk::line(q, 0.0, w, 0.0, 1.8, 1.0, crate::dusk::pal()) }
+    } else if crate::mix::has(s, "px_bar") {
         if dark { q.fill(b, 0.0, c3.a(1.0)) }
         if line { q.fill(rect(0.0, 0.0, w, 2.0), 0.0, c2) }
     } else if crate::mix::has(s, "in_bar") {
@@ -666,6 +670,12 @@ unsafe fn sheet(q: &Pen, s: &Store, w: f32, [c1, c2]: [Color; 2], c3: Color) {
 unsafe fn frame(q: &Pen, s: &Store, b: Rect, [c1, c2]: [Color; 2], c3: Color) {
     let _t = crate::tint::on(q.g(), crate::mix::bar(s), crate::tint::BAR);
     if RIM.load(Relaxed) && crate::mix::has(s, "px_bar") { return if s.on("bar_line") { q.stroke(Rect { l: b.l - 1.0, t: b.t - 1.0, r: b.r + 1.0, b: b.b + 1.0 }, 0.0, c2, 2.0) }; }
+    if crate::mix::has(s, "ag_bar") { // its glass, the last light on the lower edge
+        let round = s.num("bar_round", 13.0);
+        if glass(s) { crate::dusk::glass(q, b, round + 4.0, (round - 5.0).max(round * 0.4), 0.8, 1.0) }
+        if s.on("bar_line") { crate::dusk::line(q, b.l + 4.0, b.r - 4.0, b.b - 1.8, 1.8, 1.0, crate::dusk::pal()) }
+        return;
+    }
     if crate::mix::has(s, "px_bar") { // square, one colour, whole dots
         q.fill(Rect { l: b.l - 2.0, t: b.t - 2.0, r: b.r + 2.0, b: b.b + 2.0 }, 0.0, if s.on("bar_line") { c2 } else { c3.a(1.0) });
         return q.fill(b, 0.0, c3.a(1.0));
@@ -836,6 +846,8 @@ impl Bar {
         }
         self.since = Instant::now();
     }
+    /// AFTERGLOW: on the way to the colours of another background
+    pub unsafe fn dusk(&mut self, g: &Gfx, s: &Store, t: Theme) { for i in 0..self.plates.len() { self.boxes(g, s, &t, i, true) } g.commit() }
     /// A step to the new colours; true: there
     pub unsafe fn fade(&mut self, g: &Gfx, s: &Store, t: Theme) -> bool {
         if !s.on("bar_auto") { return true; }
@@ -899,7 +911,7 @@ impl Bar {
     }
     /// The two colours of the light
     fn wave_tints(&self, bar: usize, s: &Store, t: &Theme) -> [Color; 2] {
-        for (k, a, b) in [("em_bar", 0xD9822B, 0xF3C46A), ("in_bar", 0xE9DDC2, 0xD2392E), ("rt_bar", 0xF4F1EA, 0xF0202E), ("sg_bar", 0x5FB0F0, 0xFFC857), ("gx_bar", 0x78B4FF, 0xFFD6B4)] { if crate::mix::has(s, k) { let t = crate::tint::of(crate::mix::bar(s), crate::tint::BAR); return [a, b].map(|c| t.map_or(hex(c), |t| t.color(hex(c)))); } }
+        for (k, a, b) in [("em_bar", 0xD9822B, 0xF3C46A), ("in_bar", 0xE9DDC2, 0xD2392E), ("rt_bar", 0xF4F1EA, 0xF0202E), ("sg_bar", 0x5FB0F0, 0xFFC857), ("gx_bar", 0x78B4FF, 0xFFD6B4), ("ag_bar", 0, 0)] { if crate::mix::has(s, k) { if k == "ag_bar" { let c = crate::dusk::pal(); return [c.b, c.a]; } let t = crate::tint::of(crate::mix::bar(s), crate::tint::BAR); return [a, b].map(|c| t.map_or(hex(c), |t| t.color(hex(c)))); } }
         self.colours(bar, s, t)
     }
     /// One step of all the light. Back: in how many ms the next one is due
@@ -1010,7 +1022,10 @@ impl Bar {
         let k = (r.bottom - r.top) as f32 / 48.0;
         if k <= 0.0 { return; }
         let clear = s.on("bar_clear");
+        let dusk = crate::mix::has(s, "ag_bar");
+        let aim = |l: i32, w: i32| if dusk { crate::dusk::aim(Some(RECT { left: r.left + l, top: r.top, right: r.left + l + w, bottom: r.bottom }), crate::tint::BAR, (w as f32 / k, 48.0)) };
         if all {
+            aim(0, r.right - r.left);
             p.one = whole(r.right - r.left, r.bottom - r.top);
             p.lift(g, &self.top, &r, tiled_now() || ["bar_wave", "bar_light", "bar_halo"].iter().any(|k| s.on(k)));
             let w = (r.right - r.left) as f32 / k;
@@ -1036,6 +1051,7 @@ impl Bar {
             if !all && was == b { continue; }
             v.at((b[0] - m) as f32, 0.0);
             if none { if all { g.paint(v, 1.0, 1.0, 1.0, |_| {}) } } else if all || (b[2] - b[0], b[1], b[3]) != (was[2] - was[0], was[1], was[3]) {
+                aim(b[0] - m, b[2] - b[0] + 2 * m);
                 let (l, r) = (m as f32 / k, (b[2] - b[0] + m) as f32 / k);
                 g.paint(v, r + l, 48.0, k, |q| frame(q, s, Rect { l, t: b[1] as f32 / k, r, b: b[3] as f32 / k }, c, c3));
             }

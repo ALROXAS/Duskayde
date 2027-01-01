@@ -1,7 +1,7 @@
 //! Duskayde in Rust: the app panel. One window, no Rainmeter, no Python.
 #![windows_subsystem = "windows"]
 #[macro_use] #[cfg_attr(private, path = "../private/extra.rs")] mod extra; // first: its macros
-mod api; mod ar;
+mod api; mod ar; mod dusk; mod afterglow;
 mod mt; // the translator: mt, read, words, tr, trwin
 mod read;
 mod words;
@@ -169,11 +169,11 @@ unsafe extern "system" fn wndproc(h: HWND, m: u32, wp: WPARAM, lp: LPARAM) -> LR
         WM_TIMER => { match wp { 2 if p.start.as_ref().is_some_and(|s| s.on && !s.rise.still()) || p.notch.as_ref().is_some_and(|n| n.runs()) => {} // the menu or the notch first, half a second later again
             6 | 7 => p.follow(wp == 7),
             logo::TURN => if let Some(l) = &mut p.logo { l.turn(&p.g) },
-            bar::WAVE => p.bar_wave(), bar::SOON => p.strip_soon(true), 4 => p.bar_fade(), samples::STEP => p.samples_step(), 2 => p.watch(), 3 => p.card_due(), _ => p.tick() } return 0; }
+            bar::WAVE => p.bar_wave(), bar::SOON => p.strip_soon(true), 4 => p.bar_fade(), samples::STEP => p.samples_step(), dusk::FADE => p.dusk_step(), 2 => p.watch(), 3 => p.card_due(), _ => p.tick() } return 0; }
         bar::HEARD => { p.strip_soon(false); return 0; }
         bar::CHANGED if wp >= 10 => { p.strip_press(wp == 11, (lp & 0xffff) as i16 as i32, (lp >> 16 & 0xffff) as i16 as i32); return 0; }
         bar::CHANGED => { if wp == 2 { p.taskbar_step() } else if wp == 1 { p.bar_colours(); p.recolour() } else { p.taskbar() } return 0; }
-        updates::CHANGED => { if wp == keep::NEWS { p.keep_news() } else if wp == keep::NEWS + 1 { PostMessageW(h, WM_CLOSE, 0, 0); } else if wp == tr::NEWS { p.tr_news() } else if wp == mic::NEWS { p.mic_news() } else if wp == mic::LEVELS { p.mic_loud() } else if wp == own::NEWS { p.own_news() } else if wp == convert::NEWS { p.conv_news() } else if wp == gone::NEWS { p.gone_news() } else if wp == 11 { p.card_news() } else if wp == 12 { p.progs_news() } else if wp == 10 { p.start_news() } else { p.list_news(wp) } return 0; }
+        updates::CHANGED => { if wp == dusk::NEWS { p.dusk_news() } else if wp == keep::NEWS { p.keep_news() } else if wp == keep::NEWS + 1 { PostMessageW(h, WM_CLOSE, 0, 0); } else if wp == tr::NEWS { p.tr_news() } else if wp == mic::NEWS { p.mic_news() } else if wp == mic::LEVELS { p.mic_loud() } else if wp == own::NEWS { p.own_news() } else if wp == convert::NEWS { p.conv_news() } else if wp == gone::NEWS { p.gone_news() } else if wp == 11 { p.card_news() } else if wp == 12 { p.progs_news() } else if wp == 10 { p.start_news() } else { p.list_news(wp) } return 0; }
         click::DONE => { p.cut_done(); return 0; }
         logo::MOVED => { p.logo_paint(); return 0; }
         start::KEY => { if wp == start::CARRY { p.start_carried() } else { p.start_key() } return 0; }
@@ -402,7 +402,7 @@ fn main() {
         (*P).tick();
         if first && (test.is_none() || std::env::var("DUSKAYDE_FIRST").is_ok()) { (*P).settings(0) } // the very first start: pick what you want
         // after an update: what it brought, once
-        if ((*P).s.num("news_seen", 0.0) as u32) < news::NEWEST {
+        if news::order((*P).s.num("news_seen", 0.0) as u32) < news::order(news::NEWEST) {
             (*P).s.put("news_seen", news::NEWEST.to_string());
             (*P).news_due = !first && (*P).s.on("news") && (test.is_none() || std::env::var("DUSKAYDE_NEWS").is_ok());
         }

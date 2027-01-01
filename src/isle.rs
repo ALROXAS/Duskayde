@@ -4,7 +4,9 @@
 use super::*;
 use crate::power::{Dev, Kind};
 
-pub const DESIGNS: [(&str, &str); 3] = [("", "NEON"), ("midnight", "MIDNIGHT"), ("cover", "COVER")];
+pub const DESIGNS: [(&str, &str); 4] = [("", "NEON"), ("midnight", "MIDNIGHT"), ("cover", "COVER"), ("afterglow", "AFTERGLOW")];
+/// How it is built, and is it the glass of AFTERGLOW: that one stands like MIDNIGHT, in the colours of your background and with a light that goes with the sound
+pub(super) fn built(s: &Store) -> (u8, bool) { match design(s) { 3 => (1, true), i => (i, false) } }
 const GREEN: Color = Color(0.19, 0.82, 0.35, 1.0);
 const EMPTY: Color = Color(1.0, 0.27, 0.23, 1.0);
 const GREY: Color = Color(0.62, 0.62, 0.65, 1.0);
@@ -28,6 +30,18 @@ pub(super) fn nav(s: &Store) -> (Vec<usize>, bool, f32, f32) {
     let q = 41.0f32.min(380.0 / n);
     (l, true, OW / 2.0 - (n * q + 14.0) / 2.0, q)
 }
+/// AFTERGLOW: the page you are on shows its name too, the others make room for it. For each: left edge, how wide, how far it is the one
+impl Notch {
+    pub(super) fn grown(&self, n: usize) -> Vec<(f32, f32, f32)> {
+        let most = self.names.iter().cloned().fold(0.0, f32::max);
+        let q = 38.0f32.min((464.0 - most) / (n + 1) as f32);
+        let part = |i: usize| (1.0 - (i as f32 - self.tab.v).abs()).clamp(0.0, 1.0);
+        let wide = |i: usize| if i < n { q + self.names.get(i).copied().unwrap_or(0.0) * part(i) } else { q };
+        let mut x = OW / 2.0 - ((0..=n).map(wide).sum::<f32>() + 14.0) / 2.0;
+        (0..=n).map(|i| { if i == n { x += 14.0 } let at = x; x += wide(i); (at, wide(i), if i < n { part(i) } else { 0.0 }) }).collect()
+    }
+    pub(super) fn grows(&self) -> bool { self.dusk && self.signs }
+}
 pub const RIMS: [(&str, &str); 4] = [("", "AS THE LOOK"), ("light", "LIGHT"), ("thin", "THIN LINE"), ("none", "NONE")];
 pub fn colour_key(s: &Store, i: usize) -> String { format!("nt{}_{}", design(s), COLOURS[i]) }
 /// What you chose; nothing = as the look has it
@@ -42,8 +56,11 @@ impl Own {
 impl Own { pub(super) fn quiet(&self) -> bool { self.press.is_none() && !self.wall } }
 /// What AUTO means for this one, for the settings
 pub fn at_first(s: &Store, t: Theme, i: usize) -> Color {
+    if design(s) == 3 && !s.on("au_notch") { let c = glass(); return [c.a, c.b, c.t, c.a][i.min(3)]; }
     match (design(s), i, s.on("au_notch")) { (0, 2, false) => Color(0.03, 0.03, 0.038, 1.0), (1, 2, false) => Color(0.0, 0.0, 0.0, 1.0), (_, 2, false) => Color(0.20, 0.20, 0.23, 1.0), (_, 2, _) => times(t.bg, 1.9), (0, 1, _) | (_, 1, true) => t.steel, (0, ..) | (_, _, true) => t.red, (1, 3, _) => PEACH, (1, ..) => Color(0.0, 0.0, 0.0, 1.0), _ => WHITE }
 }
+/// The colours of AFTERGLOW for the place where the notch is
+fn glass() -> crate::dusk::Pal { crate::dusk::aim(Some(RECT { left: 845, top: 0, right: 1715, bottom: 288 }), crate::dusk::NOTCH, (OW, OH)); crate::dusk::pal() }
 fn lum(c: Color) -> f32 { c.0 * 0.3 + c.1 * 0.59 + c.2 * 0.11 }
 /// White words stand on it: a light colour gets darker
 fn deep(c: Color) -> Color { let q = (0.26 / lum(c).max(0.001)).min(1.0); times(c, q) }
@@ -140,11 +157,14 @@ impl Notch {
         let one = |c: Color| grey(Theme { red: c, steel: if self.kind == 0 { Color(c.0 + (1.0 - c.0) * 0.35, c.1 + (1.0 - c.1) * 0.35, c.2 + (1.0 - c.2) * 0.35, 1.0) } else { c }, ..t });
         if let Some(c) = self.own.press { return one(c); }
         if self.own.wall { return grey(t); }
+        if self.dusk { let c = glass(); return grey(Theme { red: c.a, steel: c.b, ..t }); }
         match self.kind { 0 => self.tint.filter(|_| self.own.song).map_or(t, one), 1 => one(self.tint.unwrap_or(PEACH)), _ => one(WHITE) }
     }
+    fn faint(&self) -> Color { if self.dusk { WHITE.a(0.64) } else { GREY } }
     /// Quiet words: on a picture they need more light
-    fn grey(&self) -> Color { if self.kind == 2 { WHITE.a(0.72) } else { GREY } }
+    fn grey(&self) -> Color { if self.dusk { WHITE.a(0.64) } else if self.kind == 2 { WHITE.a(0.72) } else { GREY } }
     pub(super) fn round(&self, s: &Store, part: f32) -> f32 {
+        if self.dusk && shape_of(s) != 1 { let h = self.size.1.max(self.base()); return 21.0f32.min(h * 0.455); }
         let r = match (self.kind, shape_of(s)) { (0, 1) => 17.0 + 5.0 * part, (0, k) => (if k == 2 { 10.0 } else { 16.0 }) + 6.0 * part, (1, 1) => 17.0 + 21.0 * part, (1, _) => 13.0 + 29.0 * part, _ => 20.0 + 20.0 * part };
         if self.page == VOL { r.min(if self.vol_page.big { 28.0 } else { 22.0 }) } else { r }
     }
@@ -152,13 +172,30 @@ impl Notch {
     fn inside(&self, t: Theme) -> Option<Color> { self.own.fill.or_else(|| self.own.wall.then(|| times(t.bg, 1.9))) }
     fn floor(&self, t: Theme) -> Color { self.inside(t).unwrap_or(match self.kind { 0 => Color(0.03, 0.03, 0.038, 1.0), 1 => Color(0.0, 0.0, 0.0, 1.0), _ => Color(0.043, 0.043, 0.05, 1.0) }) }
     /// The edge: 0 none, 1 a thin line, 2 a tube of light
-    fn rim(&self) -> u8 { self.own.rim.unwrap_or(match self.kind { 0 => 2, _ if self.own.wall || self.own.edge.iter().any(|c| c.is_some()) => 2, 1 => 0, _ => 1 }) }
+    fn rim(&self) -> u8 { self.own.rim.unwrap_or(match self.kind { _ if self.dusk => 0, 0 => 2, _ if self.own.wall || self.own.edge.iter().any(|c| c.is_some()) => 2, 1 => 0, _ => 1 }) }
     /// Its colours from side to side, for so much light
     fn light(&self, t: Theme, a: f32) -> [(f32, Color); 3] { let (e, m) = (self.own.edge[0].unwrap_or(t.red), self.own.edge[1].unwrap_or(self.own.edge[0].filter(|_| self.kind > 0).unwrap_or(t.steel))); [(0.0, e.a(a)), (0.5, m.a(a)), (1.0, e.a(a))] }
     fn tubes(&self) -> &'static [(f32, f32, f32)] { match self.rim() { 0 => &[], 1 => &[(0.6, 0.30, 1.0)], _ => &[(1.7, 0.16, 5.0), (1.2, 0.28, 2.6), (0.7, 0.95, 1.3)] } }
     /// The shape itself: what is behind everything, and its edge. ears: up to where they begin the edge is theirs
     pub(super) unsafe fn paint_shell(&self, p: &Pen, w: f32, h: f32, up: f32, part: f32, dark: f32, rad: f32, t: Theme, ears: bool) {
         let all = rect(0.0, 0.0, w, h);
+        if self.dusk {
+            let (u, l) = self.ends(t);
+            let c = glass();
+            let (a, b) = (self.own.edge[0].unwrap_or(c.a), self.own.edge[1].or(self.own.edge[0]).unwrap_or(c.b));
+            let high = h - up;
+            p.gradient(all, 0.0, (0.0, up), (w, h), &[(0.0, u.a(dark)), (1.0, l.a(dark))]);
+            p.gradient(all, 0.0, (0.0, up), (0.0, up + (high * 0.8).max(40.0)), &[(0.0, Color(0.0, 0.0, 0.0, 0.62 * dark)), (1.0, Color(0.0, 0.0, 0.0, 0.0))]);
+            // the light in the lower edge: wider and brighter when it is open, and with the sound
+            let light = (0.25 + 0.75 * part) * (0.55 + 0.45 * self.lev);
+            let far = (high * 0.75).min(120.0) * (0.8 + 0.3 * self.lev);
+            let q = |c: Color, x: f32| c.a(x * light * 0.55);
+            p.glow(Rect { l: -w * 0.025, t: h + 4.0 - far, r: w * 1.025, b: h + 4.0 + far }, &[(0.0, q(a, 1.0)), (0.38, q(b, 0.62)), (0.7, q(b, 0.17)), (1.0, q(b, 0.0))]);
+            let e = (0.4 + 0.6 * light).min(1.0);
+            p.gradient(rect(0.0, h - 1.6, w, 1.6), 0.0, (0.0, 0.0), (w, 0.0), &[(0.06, a.a(0.0)), (0.35, a.a(e)), (0.65, b.a(e)), (0.94, b.a(0.0))]);
+            for (d, a, q) in self.tubes() { p.edge(rect(*d, *d, w - d * 2.0, h - d * 2.0), rad - d, (0.0, 0.0), (w, 0.0), &self.light(t, *a), *q) }
+            return;
+        }
         p.fill(all, 0.0, self.floor(t).a(dark));
         if self.kind == 2 && part > 0.0 {
             match (self.inside(t), &self.wash) {
@@ -171,21 +208,33 @@ impl Notch {
         let edge = || for (d, a, q) in self.tubes() { p.edge(rect(*d, *d, w - d * 2.0, h - d * 2.0), rad - d, (0.0, 0.0), (w, 0.0), &self.light(t, *a), *q) };
         if ears { p.clip(rect(0.0, up + 10.0 + 19.0 * part, w, h), edge) } else { edge() }
     }
+    /// AFTERGLOW: what it is filled with, from the upper left to the lower right
+    fn ends(&self, t: Theme) -> (Color, Color) { match self.inside(t) { Some(c) => (times(c, 1.25), times(c, 0.6)), None => { let c = glass(); (c.u, c.t) } } }
+    /// So much of its full size have the corners that lead into it
+    pub(super) fn ear_part(&self) -> f32 { if self.dusk { 12.0f32.min(self.size.1.max(self.base()) * 0.35) / EAR } else { (10.0 + 19.0 * self.part()) / EAR } }
     /// The two corners that lead from the screen's edge into the shape
     pub(super) unsafe fn isle_ears(&mut self, g: &Gfx, dark: f32, t: Theme) {
         let t = self.dye(t);
-        let z = (10.0 + 19.0 * self.part()) / EAR; // they grow with it, the line on them does not
-        let want = format!("{}{dark}{:?}{:?}{}", self.k, self.floor(t), self.light(t, 1.0), if self.rim() > 0 { (z * 40.0).round() as i32 + self.rim() as i32 * 1000 } else { 0 });
+        let z = self.ear_part(); // they grow with it, the line on them does not
+        // on glass they go on where its two upper corners are
+        let glass = self.dusk.then(|| {
+            let (u, l) = self.ends(t);
+            let (w, h) = (self.size.0, self.size.1.max(self.base()));
+            let shade = |y: f32| { let a = 0.62 * (1.0 - y / (h * 0.8).max(40.0)).max(0.0); move |c: Color| Color(c.0 * (1.0 - a), c.1 * (1.0 - a), c.2 * (1.0 - a), dark) };
+            [u, mix(u, l, w * w / (w * w + h * h))].map(|c| [shade(0.0)(c), shade(EAR * z)(c)])
+        });
+        let want = format!("{glass:?}{}{dark}{:?}{:?}{}", self.k, self.floor(t), self.light(t, 1.0), if self.rim() > 0 { (z * 40.0).round() as i32 + self.rim() as i32 * 1000 } else { 0 });
         if self.eared == want { return; }
         self.eared = want;
         let c = self.floor(t).a(dark);
         for (v, left) in [(&self.ear.0, true), (&self.ear.1, false)] {
+            let c = glass.map_or([c, c], |g| g[!left as usize]);
             let x = |a: f32| if left { a } else { EAR + OVER - a };
             let arc = |d: f32| (0..=32).map(move |i| { let a = std::f32::consts::FRAC_PI_2 * i as f32 / 32.0; [x((EAR + d) * a.cos()), EAR - (EAR + d) * a.sin()] });
             let mut f = vec![[x(0.0), 0.0], [x(EAR), 0.0]];
             f.extend(arc(0.0));
             g.paint(v, EAR + OVER, EAR, self.k, |p| {
-                p.polys(&[f], (0.0, 0.0), (0.0, EAR), &[(0.0, c), (1.0, c)]);
+                p.polys(&[f], (0.0, 0.0), (0.0, EAR), &[(0.0, c[0]), (1.0, c[1])]);
                 for (d, a, q) in self.tubes() { p.line(&arc(d / z).collect::<Vec<_>>(), q / z, self.light(t, *a)[0].1) }
             });
         }
@@ -195,7 +244,7 @@ impl Notch {
     pub(super) unsafe fn isle_note(&self, p: &Pen, n: &Note, l: f32, r: f32) {
         let bad = if n.bad { EMPTY } else { WHITE };
         let q = rect(l + 16.0, 9.0, 30.0, 30.0);
-        if n.icon == '\u{E768}' && n.part.is_none() && self.art.is_some() { self.draw_art(p, q, 8.0, Theme { red: PEACH, steel: PEACH, text: WHITE, dim: GREY, bg: WHITE }) }
+        if n.icon == '\u{E768}' && n.part.is_none() && self.art.is_some() { self.draw_art(p, q, 8.0, Theme { red: PEACH, steel: PEACH, text: WHITE, dim: self.faint(), bg: WHITE }) }
         else if n.icon == '\u{E720}' { draw_mic(p, q, 17.0, n.bad, WHITE, EMPTY) } else { p.icon(n.icon, q, 18.0, bad) }
         if n.part.is_some() {
             let (a, w) = (self.level.v, r - l - 58.0 - 66.0);
@@ -205,7 +254,7 @@ impl Notch {
         }
         let end = match &n.dev { Some(d) => { p.text(&pct(d), rect(r - 64.0, 14.0, 46.0, 20.0), 14.5, true, WHITE, Al::R); ring(p, r - 80.0, 24.0, 10.0, d, None); 96.0 } None => 16.0 };
         p.text(&n.text, rect(l + 58.0, 6.0, r - l - 58.0 - end, 20.0), 14.5, true, WHITE, Al::L);
-        p.text(&calm(&n.small), rect(l + 58.0, 25.0, r - l - 58.0 - end, 16.0), 12.0, false, GREY, Al::L);
+        p.text(&calm(&n.small), rect(l + 58.0, 25.0, r - l - 58.0 - end, 16.0), 12.0, false, self.faint(), Al::L);
     }
     pub(super) unsafe fn isle_shut(&mut self, g: &Gfx, s: &Store, t: Theme) -> bool {
         let song = media::now().filter(|m| media::on(s) && m.plays);
@@ -259,7 +308,7 @@ impl Notch {
                 match &song {
                     Some(m) => { self.draw_art(p, rect(9.0, 6.5, 28.0, 28.0), 8.0, t); p.text(&if m.by.is_empty() { m.title.clone() } else { format!("{} - {}", m.title, m.by) }, rect(left, 9.5, room - 6.0, 22.0), 15.5, false, WHITE, Al::L) }
                     None if rings => p.text(pocket::rang(), rect(left, 9.5, room, 22.0), 15.5, true, WHITE, Al::L),
-                    None => { p.text(&time, rect(left, 9.5, 80.0, 22.0), 15.5, true, WHITE, Al::L); p.text(&calm(&date), rect(left, 9.5, room, 22.0), 14.0, false, GREY, Al::R) }
+                    None => { p.text(&time, rect(left, 9.5, 80.0, 22.0), 15.5, true, WHITE, Al::L); p.text(&calm(&date), rect(left, 9.5, room, 22.0), 14.0, false, self.faint(), Al::R) }
                 }
                 let mut x = w - 38.0 - more - shown;
                 for (c, q) in cells.iter().zip(&wide) { cell(p, c, x, 20.5); x += q }
@@ -365,8 +414,8 @@ impl Notch {
                 if one {
                     self.draw_art(p, rect(29.7, 46.0, 82.6, 82.6), 14.0, t);
                     p.text(&m.title, rect(134.0, 63.0, 400.0, 27.0), 19.5, true, WHITE, Al::L);
-                    p.text(&m.by, rect(134.0, 88.0, 400.0, 21.0), 15.0, false, GREY, Al::L);
-                    if m.long > 0.0 { p.text(&mins(m.at), rect(34.0, 138.0, 66.0, 20.0), 14.0, false, GREY, Al::L); p.text(&format!("-{}", mins(m.long - m.at)), rect(452.0, 138.0, 74.0, 20.0), 14.0, false, GREY, Al::R) }
+                    p.text(&m.by, rect(134.0, 88.0, 400.0, 21.0), 15.0, false, self.faint(), Al::L);
+                    if m.long > 0.0 { p.text(&mins(m.at), rect(34.0, 138.0, 66.0, 20.0), 14.0, false, self.faint(), Al::L); p.text(&format!("-{}", mins(m.long - m.at)), rect(452.0, 138.0, 74.0, 20.0), 14.0, false, self.faint(), Al::R) }
                 } else {
                     self.draw_art(p, rect(19.0, 54.5, 87.0, 87.0), 18.0, t);
                     if let Some(b) = self.song.as_ref().and_then(|x| self.pics.get(&x.exe)) { p.fill(rect(82.0, 117.5, 31.0, 31.0), 9.0, Color(0.05, 0.05, 0.06, 1.0)); p.image(b, rect(86.0, 121.5, 23.0, 23.0), 1.0) }
@@ -379,7 +428,7 @@ impl Notch {
             None => {
                 let y = if one { 46.0 } else { 56.0 };
                 p.text(time, rect(24.0, y, 220.0, 58.0), 46.0, true, WHITE, Al::L);
-                if !one { p.text(&calm(date), rect(150.0, y + 20.0, 130.0, 24.0), 16.0, false, GREY, Al::L) }
+                if !one { p.text(&calm(date), rect(150.0, y + 20.0, 130.0, 24.0), 16.0, false, self.faint(), Al::L) }
             }
         }
     }

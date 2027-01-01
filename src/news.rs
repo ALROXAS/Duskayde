@@ -1,7 +1,7 @@
 //! WHAT'S NEW: what every version brought. Opens once after an update, and from the settings.
 /// Version, sign, name, what it is, where you find it: (part of the settings, page of the overlay)
 pub type Item = (u32, char, &'static str, &'static str, Option<(usize, usize)>);
-#[cfg(all(private, not(plus)))] pub use crate::extra::news::ITEMS;
+#[cfg(all(private, not(plus)))] pub use crate::extra::news::{ITEMS, WHEN};
 #[cfg(any(not(private), plus))] pub const ITEMS: &[Item] = &[
     (100, '\u{E734}', "THE FIRST ONE", "Duskayde 1.0. Everything in it can be switched on and off in HOME", Some((0, 0))),
     (100, '\u{E7FC}', "GAMES PANEL", "Your games and apps in one place on the desktop, with the hours you played", Some((2, 0))),
@@ -11,6 +11,19 @@ pub type Item = (u32, char, &'static str, &'static str, Option<(usize, usize)>);
     (100, '\u{E774}', "TRANSLATE", "English games in your language, while you play, on your own PC", Some((15, 0))),
     (100, '\u{E720}', "MIC FILTER", "Measured from your own voice. Takes noise and shouting away", Some((18, 0))),
 ];
+/// The day each of them came: year, month, day. A new version needs its line here too
+#[cfg(any(not(private), plus))] pub const WHEN: &[(u32, u32)] = &[(100, 20270101)];
+/// "1 January 2027"
+pub fn day(v: u32) -> String {
+    const M: [&str; 12] = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+    WHEN.iter().find(|x| x.0 == v).map_or(String::new(), |x| format!("{} {} {}", x.1 % 100, M[(x.1 / 100 % 100).clamp(1, 12) as usize - 1], x.1 / 10000))
+}
+/// 2.09 to 3.30 came before the official 1.0: they are the beta
+pub fn beta(v: u32) -> bool { (209..=330).contains(&v) }
+/// Which is newer: 1.0 comes after the whole beta. 0 = never saw any
+pub fn order(v: u32) -> u32 { if v == 0 || beta(v) { v } else { v + 1000 } }
+/// "DUSKAYDE 1.1", "DUSKAYDE 3.30 BETA"
+pub fn title(v: u32) -> String { format!("DUSKAYDE {}{}", crate::selfup::name(v), if beta(v) { " BETA" } else { "" }) }
 pub const NEWEST: u32 = ITEMS[0].0;
 /// The versions, newest first, each with its places in the list
 pub fn versions() -> Vec<(u32, std::ops::Range<usize>)> {
@@ -21,7 +34,11 @@ pub fn versions() -> Vec<(u32, std::ops::Range<usize>)> {
 #[test]
 fn newest_first_and_every_link_leads_somewhere() {
     let v = versions();
-    assert!(v.windows(2).all(|w| w[0].0 > w[1].0));
+    assert!(v.windows(2).all(|w| order(w[0].0) > order(w[1].0)));
+    assert!(order(100) > order(330) && order(330) > order(329) && order(110) > order(100) && order(209) > order(0) && order(100) > order(0));
+    assert_eq!([title(110), title(330)], ["DUSKAYDE 1.10", "DUSKAYDE 3.30 BETA"]);
     assert_eq!(v.iter().map(|x| x.1.len()).sum::<usize>(), ITEMS.len());
+    assert!(v.iter().all(|x| !day(x.0).is_empty()) && WHEN.windows(2).all(|w| order(w[0].0) > order(w[1].0) && w[0].1 >= w[1].1), "every version has its day, in order");
+    assert_eq!(day(100).is_empty() || day(100) == "1 January 2027", true);
     assert!(ITEMS.iter().all(|x| x.4.is_none_or(|(s, t)| s < crate::settings::SECTS.len() && t < 7) && x.3.len() < 100));
 }

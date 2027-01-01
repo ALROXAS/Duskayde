@@ -1,5 +1,5 @@
 //! What the GAMES PANEL wears: the frame, the shapes, the title and the marks of a theme, not only its colours. DUSKAYDE keeps the panel as it always was.
-use crate::{ember::{gem, GOLD}, gfx::*, ink::{self, round}, mix, pixel::{gold, paper, three, Dots, DOTS, EMBER, INK, ORBIT, PANE, ROUND, SHARD}, stage::{glow, rgb, Dice, Path}, store::{hex, Store, Theme}, themes, tint, uproar::{self, poly, star, BLACK, PAPER, RED}};
+use crate::{ember::{gem, GOLD}, gfx::*, ink::{self, round}, mix, pixel::{gold, paper, three, Dots, DOTS, DUSK, EMBER, INK, ORBIT, PANE, ROUND, SHARD}, stage::{glow, rgb, Dice, Path}, store::{hex, Store, Theme}, themes, tint, uproar::{self, poly, star, BLACK, PAPER, RED}};
 
 /// Out of which theme the panel is now
 pub fn suit(s: &Store) -> usize { if !s.on("skin") { return 0; } mix::chosen(s, "panel").unwrap_or_else(|| themes::suit(s)) }
@@ -12,7 +12,7 @@ pub fn pictured(s: &Store) -> bool { look(s).is_some() && s.text("skin_sc") == "
 /// The background that belongs to the theme is in it: none of ours is chosen
 pub fn own(s: &Store) -> bool { look(s).is_some() && !pictured(s) }
 /// Where it is seen
-pub fn hole(look: u8, w: f32, h: f32) -> Rect { let (l, t, r, b) = match look { EMBER | PANE => (2.0, 2.0, 2.0, 2.0), INK => (3.0, 5.0, 3.0, 6.0), SHARD => (12.0, 14.0, 11.0, 16.0), ORBIT => (1.0, 1.0, 1.0, 1.0), _ => (12.0, 12.0, 12.0, 12.0) }; Rect { l, t, r: w - r, b: h - b } }
+pub fn hole(look: u8, w: f32, h: f32) -> Rect { let (l, t, r, b) = match look { EMBER | PANE => (2.0, 2.0, 2.0, 2.0), INK => (3.0, 5.0, 3.0, 6.0), SHARD => (12.0, 14.0, 11.0, 16.0), ORBIT | DUSK => (1.0, 1.0, 1.0, 1.0), _ => (12.0, 12.0, 12.0, 12.0) }; Rect { l, t, r: w - r, b: h - b } }
 /// What is drawn while this is there has the shapes of the theme
 pub struct Worn(*const Gfx);
 impl Drop for Worn { fn drop(&mut self) { unsafe { (*self.0).form.set(Form::NONE) } } }
@@ -41,6 +41,7 @@ pub fn outline(look: u8, r: Rect, rad: f32) -> Option<Vec<[f32; 2]>> {
     let n = ((r.l * 3.1 + r.t * 7.7 + w * 1.3).abs() as u32).wrapping_mul(2654435761) >> 8;
     let at = |i: u32| ((n >> (i * 4)) & 15) as f32 / 15.0;
     match look {
+        DUSK => Some(crate::dusk::card(r, rad.min(h * 0.5), (rad * 0.38).max(3.0))),
         EMBER => gold::outline(r.l as f64, r.t as f64, w as f64, h as f64, 0.0, (rad as f64 * 0.65).min(9.0).min(h as f64 * 0.24)).l.pop(),
         INK => { let z = (h * 0.045).min(2.2); Some(vec![[r.l + z * at(0), r.t + z * at(1)], [r.l + w * 0.5, r.t + z * (at(2) - 0.4)], [r.r - z * at(3), r.t + z * at(4)], [r.r - z * at(5) * 0.5, r.t + h * 0.6], [r.r - z * at(1), r.b - z * at(2)], [r.l + w * 0.4, r.b - z * (at(3) - 0.4)], [r.l + z * at(4), r.b - z * at(5)], [r.l + z * at(2) * 0.5, r.t + h * 0.4]]) }
         PANE => { let z = (rad * 0.62).min(h * 0.26).min(9.0); Some(vec![[r.l + z, r.t], [r.r - z, r.t], [r.r, r.t + z], [r.r, r.b - z], [r.r - z, r.b], [r.l + z, r.b], [r.l, r.b - z], [r.l, r.t + z]]) }
@@ -48,7 +49,7 @@ pub fn outline(look: u8, r: Rect, rad: f32) -> Option<Vec<[f32; 2]>> {
         _ => None,
     }
 }
-fn face(look: u8) -> &'static str { match look { EMBER => "Georgia", INK => paper::FACE, PANE | SHARD | ORBIT => three::face(look), _ => "" } }
+fn face(look: u8) -> &'static str { match look { EMBER => "Georgia", INK => paper::FACE, PANE | SHARD | ORBIT | DUSK => three::face(look), _ => "" } }
 
 /// The whole of it, behind everything: w wide, h high, rail = the width of the pages at the right
 pub unsafe fn frame(p: &Pen, s: &Store, look: u8, t: Theme, w: f32, h: f32, rail: f32, over: bool) {
@@ -168,6 +169,21 @@ pub unsafe fn frame(p: &Pen, s: &Store, look: u8, t: Theme, w: f32, h: f32, rail
             }
             p.gradient(rect(x + 3.0, 48.0, 1.0, h - 74.0), 0.0, (0.0, 48.0), (0.0, h - 26.0), &[(0.0, rgb(180, 195, 255, 0.0)), (0.5, rgb(180, 195, 255, 0.45)), (1.0, rgb(180, 195, 255, 0.0))]);
         }
+        DUSK => {
+            let c = crate::dusk::pal();
+            if over { crate::dusk::horizon(p, rect(0.0, 0.0, w, h), 1.6, 0.30, c) }
+            else {
+                crate::dusk::glass(p, rect(0.0, 0.0, w, h), 22.0, 10.0, 1.6, solid);
+                // much is written here: a little darker than a box, most where the pages are
+                p.inside(&[crate::dusk::card(rect(0.0, 0.0, w, h), 22.0, 10.0)], || {
+                    p.fill(rect(0.0, 0.0, w, h), 0.0, Color(c.t.0 * 0.45, c.t.1 * 0.45, c.t.2 * 0.45, 0.42 * solid));
+                    p.gradient(rect(x + 3.0, 0.0, rail, h), 0.0, (x, 0.0), (w, 0.0), &[(0.0, rgb(0, 0, 0, 0.0)), (1.0, rgb(0, 0, 0, 0.24 * z))]);
+                    crate::dusk::horizon(p, rect(0.0, 0.0, w, h), 2.2, 0.34 * solid, c);
+                });
+            }
+            let white = |a: f64| rgb(255, 255, 255, a);
+            p.gradient(rect(x + 3.0, 48.0, 1.0, h - 74.0), 0.0, (0.0, 48.0), (0.0, h - 26.0), &[(0.0, white(0.0)), (0.5, white(0.16)), (1.0, white(0.0))]);
+        }
         _ => { // whole dots of three
             let c = Color(t.bg.0, t.bg.1, t.bg.2, 1.0);
             let b = |i: f32, q: f32, c: Color| { p.fill(rect(i + q, i, w - (i + q) * 2.0, h - i * 2.0), 0.0, c); p.fill(rect(i, i + q, w - i * 2.0, h - (i + q) * 2.0), 0.0, c) };
@@ -190,6 +206,7 @@ pub unsafe fn frame(p: &Pen, s: &Store, look: u8, t: Theme, w: f32, h: f32, rail
 pub unsafe fn sample(p: &Pen, s: &Store, t: Theme, w: f32, h: f32) {
     let look = look(s);
     let solid = Color(t.bg.0, t.bg.1, t.bg.2, 1.0);
+    if look == Some(DUSK) { crate::dusk::aim(None, tint::PANEL, (w, h)) }
     match look {
         Some(l) => frame(p, s, l, t, w, h, 92.0, false),
         None => { p.fill(rect(0.0, 0.0, w, h), 16.0, solid); p.gradient(rect(0.0, 0.0, w, h), 16.0, (0.0, 0.0), (w, h), &[(0.0, t.steel.a(0.20)), (0.5, t.bg.a(0.0)), (1.0, t.red.a(0.28))]); p.gradient(rect(12.0, 0.0, w - 24.0, 3.0), 0.0, (0.0, 0.0), (w, 0.0), &[(0.0, t.steel), (1.0, t.red)]); p.stroke(rect(0.0, 0.0, w, h), 16.0, Color(1.0, 1.0, 1.0, 0.16), 2.0) }
@@ -228,6 +245,7 @@ pub unsafe fn mark(p: &Pen, s: &Store, look: u8, t: Theme, w: f32, h: f32) {
         INK => { paper::brush(p, &mut Dice(9), 5.0, wd - 3.0, hd - 4.0, 5.0, ink::red(), 1.0, 7.0); p.fill(rect(4.0, 2.0, w - 8.0, h - 8.0), 0.0, ink::red().a(0.09)) }
         PANE => { let z = 9.0; let l = vec![[z, 1.0], [w - z, 1.0], [w - 1.0, z], [w - 1.0, h - z], [w - z, h - 1.0], [z, h - 1.0], [1.0, h - z], [1.0, z], [z, 1.0]]; p.polys(&[l.clone()], (0.0, 0.0), (0.0, h), &[(0.0, rgb(130, 160, 255, 0.42)), (1.0, rgb(80, 100, 220, 0.18))]); p.line(&l, 1.6, hex(0xDFE6FF)) }
         SHARD => { poly(p, &[7.0, 8.0, wd, 4.0, wd - 8.0, hd - 1.0, 4.0, hd - 5.0], PAPER, None); poly(p, &[3.0, 5.0, wd - 3.0, 0.0, wd - 10.0, hd - 5.0, 0.0, hd - 8.0], RED, None) }
+        DUSK => { let c = crate::dusk::pal(); let f = [crate::dusk::card(rect(0.0, 0.0, w, h), 14.0, 5.0)]; p.inside(&f, || { p.fill(rect(0.0, 0.0, w, h), 0.0, rgb(255, 255, 255, 0.11)); p.fill(rect(0.0, h - 2.0, w, 2.0), 0.0, c.a) }) }
         ORBIT => { p.fill(rect(0.0, 0.0, w, h), 14.0, rgb(160, 175, 255, 0.10)); p.edge(rect(0.5, 0.5, w - 1.0, h - 1.0), 14.0, (0.0, 0.0), (w, h), &[(0.0, rgb(255, 214, 180, 0.8)), (0.5, rgb(150, 165, 230, 0.15)), (1.0, rgb(120, 180, 255, 0.7))], 1.2); glow(p, wd - 9.0, 9.0, 9.0, rgb(255, 236, 214, 1.0), 1.0); round(p, wd - 9.0, 9.0, 2.2, rgb(255, 250, 240, 1.0)) }
         _ => { p.fill(rect(0.0, 0.0, w, h), 0.0, t.red.a(0.20)); for (a, b, c, d) in [(0.0, 0.0, 12.0, 3.0), (0.0, 0.0, 3.0, 12.0), (w - 12.0, 0.0, 12.0, 3.0), (w - 3.0, 0.0, 3.0, 12.0), (0.0, h - 3.0, 12.0, 3.0), (0.0, h - 12.0, 3.0, 12.0), (w - 12.0, h - 3.0, 12.0, 3.0), (w - 3.0, h - 12.0, 3.0, 12.0)] { p.fill(rect(a, b, c, d), 0.0, t.red) } }
     });
@@ -269,6 +287,7 @@ pub unsafe fn plate(p: &Pen, s: &Store, look: u8, t: &Theme, b: Rect) {
         INK => { let mut d = Dice(b.l as u64 * 7 + 5); paper::brush(p, &mut d, l + q * 0.02, l + q * 1.0, y + q + 4.0, (q * 0.075).max(3.0), ink::black().a(0.8), 1.0, 3.0) }
         PANE => { let i = 3.5; let r = o(i); let k = q as f32 * 0.17; let f = vec![[r.l + k, r.t], [r.r - k, r.t], [r.r, r.t + k], [r.r, r.b - k], [r.r - k, r.b], [r.l + k, r.b], [r.l, r.b - k], [r.l, r.t + k], [r.l + k, r.t]]; p.polys(&[f.clone()], (r.l, r.t), (r.r, r.b), &[(0.0, rgb(150, 180, 255, 0.34)), (1.0, rgb(60, 80, 190, 0.20))]); p.line(&f, 1.3, hex(0xBCC9FF).a(0.75)) }
         SHARD => { let k = q * 0.07; poly(p, &[l + k * 0.4, y + k, l + q + k * 1.9, y + k * 0.2, l + q + k * 1.2, y + q + k * 1.5, l + k * 1.3, y + q + k * 1.1], RED, None); poly(p, &[l - k * 0.7, y - k * 0.2, l + q + k * 0.4, y - k * 0.8, l + q + k * 0.5, y + q + k * 0.3, l - k * 0.4, y + q + k * 0.8], PAPER, None); p.fill(rect(b.l + 1.0, b.t + 1.0, z - 2.0, z - 2.0), 0.0, BLACK) }
+        DUSK => { let c = crate::dusk::pal(); glow(p, l + q / 2.0, y + q * 1.02, q * 0.66, c.a, 0.30); crate::dusk::line(p, b.l, b.r, b.b + 3.5, 1.6, 0.9, c) }
         ORBIT => { glow(p, l + q / 2.0, y + q * 0.55, q * 0.78, rgb(130, 140, 255, 1.0), 0.26); p.edge(o(3.0), z * 0.25, (b.l, b.t), (b.r, b.b), &[(0.0, rgb(255, 224, 196, 0.6)), (0.5, rgb(150, 165, 230, 0.08)), (1.0, rgb(130, 185, 255, 0.55))], 1.1) }
         _ => { p.fill(o(3.0), 0.0, t.steel.a(0.55)); p.fill(o(1.0), 0.0, Color(t.bg.0, t.bg.1, t.bg.2, 1.0)) }
     });
@@ -278,6 +297,7 @@ pub fn cut(look: u8, r: Rect, i: f32) -> Vec<[f32; 2]> {
     let (w, h) = (r.r - r.l, r.b - r.t);
     match look {
         EMBER => gold::outline(r.l as f64, r.t as f64, w as f64, h as f64, i as f64 + 1.0, 14.0).l.pop().unwrap_or_default(),
+        DUSK => crate::dusk::card(Rect { l: r.l + i, t: r.t + i, r: r.r - i, b: r.b - i }, 18.0, 7.0),
         PANE => { let (a, k) = (i + 1.0, 15.0); vec![[r.l + a + k, r.t + a], [r.r - a - k, r.t + a], [r.r - a, r.t + a + k], [r.r - a, r.b - a - k], [r.r - a - k, r.b - a], [r.l + a + k, r.b - a], [r.l + a, r.b - a - k], [r.l + a, r.t + a + k]] }
         SHARD => vec![[r.l + 3.0 + i, r.t + 11.0 + i], [r.r - 13.0 - i, r.t + 2.0 + i], [r.r - 2.0 - i, r.b - 9.0 - i], [r.l + 12.0 + i, r.b - 2.0 - i]],
         INK => outline(INK, Rect { l: r.l + 1.0 + i, t: r.t + 1.0 + i, r: r.r - 1.0 - i, b: r.b - 1.0 - i }, 12.0).unwrap_or_default(),
@@ -290,12 +310,13 @@ pub unsafe fn banner(p: &Pen, s: &Store, look: u8, t: &Theme, r: Rect, hot: bool
     let shut = |i: f32| { let mut l = cut(i); if let Some(q) = l.first().copied() { l.push(q) } l };
     bare(p, s, || {
         let back = match look { EMBER => rgb(20, 13, 15, 1.0), INK => { let c = ink::paper_at(0.3, 0.2); rgb(c[0] as i32, c[1] as i32, c[2] as i32, 1.0) } PANE => rgb(24, 34, 98, 1.0), SHARD => BLACK, _ => Color(t.bg.0, t.bg.1, t.bg.2, 1.0) };
-        if look != ORBIT && !pictured(s) { let e = 1.0; p.polys(&[vec![[r.l - e, r.t - e], [r.r + e, r.t - e], [r.r + e, r.b + e], [r.l - e, r.b + e]], cut(0.0)], (0.0, 0.0), (0.0, 1.0), &[(0.0, back), (1.0, back)]) }
+        if !crate::pixel::round_frame(look) && !pictured(s) { let e = 1.0; p.polys(&[vec![[r.l - e, r.t - e], [r.r + e, r.t - e], [r.r + e, r.b + e], [r.l - e, r.b + e]], cut(0.0)], (0.0, 0.0), (0.0, 1.0), &[(0.0, back), (1.0, back)]) }
         match look {
             EMBER => { p.line(&shut(0.0), if hot { 2.6 } else { 1.6 }, GOLD); p.line(&shut(4.5), 1.0, GOLD.a(0.45)) }
             PANE => { p.line(&shut(0.0), if hot { 3.2 } else { 2.2 }, hex(0xDFE6FF)); p.line(&shut(4.0), 1.0, hex(0x7F95EC)) }
             SHARD => p.line(&shut(0.0), if hot { 5.0 } else { 3.4 }, if hot { RED } else { PAPER }),
             INK => { let mut d = Dice(51); p.line(&shut(0.0), if hot { 2.6 } else { 1.4 }, ink::black().a(0.8)); paper::brush(p, &mut d, r.l as f64 - 3.0, r.r as f64 + 3.0, r.b as f64 - 1.0, 5.0, if hot { ink::red() } else { ink::black() }, 1.0, 9.0) }
+            DUSK => { let c = crate::dusk::pal(); p.edge(r, 12.0, (0.0, r.t), (0.0, r.b), &[(0.0, rgb(255, 255, 255, 0.10)), (0.6, c.b.a(if hot { 0.7 } else { 0.14 })), (1.0, c.a.a(if hot { 1.0 } else { 0.6 }))], 1.4); crate::dusk::line(p, r.l + 10.0, r.r - 10.0, r.b - 2.0, 2.0, 1.0, c) }
             ORBIT => p.edge(r, 12.0, (r.l, r.t), (r.r, r.b), &[(0.0, rgb(255, 214, 180, 0.9)), (0.5, rgb(150, 165, 230, if hot { 0.8 } else { 0.25 })), (1.0, rgb(120, 180, 255, 0.8))], 1.4),
             _ => p.line(&shut(0.0), 3.0, if hot { t.red } else { t.steel }),
         }
@@ -306,7 +327,7 @@ mod tests {
     use super::*;
     #[test]
     fn shapes_stay_in_their_place() {
-        for look in [DOTS, EMBER, INK, PANE, SHARD, ORBIT] { for (w, h) in [(300.0, 40.0), (92.0, 26.0), (640.0, 128.0), (24.0, 200.0)] { for x in 0..9 {
+        for look in [DOTS, EMBER, INK, PANE, SHARD, ORBIT, DUSK] { for (w, h) in [(300.0, 40.0), (92.0, 26.0), (640.0, 128.0), (24.0, 200.0)] { for x in 0..9 {
             let r = rect(x as f32 * 13.0, x as f32 * 31.0, w, h);
             if let Some(l) = outline(look, r, 12.0) { assert!(l.len() >= 4 && l.iter().all(|p| p[0] >= r.l - 1.0 && p[0] <= r.r + 1.0 && p[1] >= r.t - 1.0 && p[1] <= r.b + 1.0), "{look} {l:?}") }
         } } }

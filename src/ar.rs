@@ -155,6 +155,7 @@ mod tests {
     fn translates() {
         assert_eq!(t("SETTINGS"), "الإعدادات");
         assert_eq!(t("Wednesday 30 December"), "الأربعاء 30 ديسمبر");
+        assert_eq!(t("1 January 2027"), "1 يناير 2027");
         assert_eq!(t("3 h 20 min"), "3 س 20 د");
         assert_eq!(t("in 5 days"), "بعد 5 أيام");
         assert_eq!(order("قبل 2 أيام \u{b7} 95 KB"), "قبل 2 أيام \u{b7} \u{200e}95 KB");

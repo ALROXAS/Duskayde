@@ -11,12 +11,13 @@ pub fn face(look: u8) -> &'static str { match look { PANE => "Palatino Linotype"
 struct Skin { text: Color, dim: Color, main: Color, edge: Color, three: [Color; 3] }
 fn skin(look: u8) -> Skin {
     match look {
+        DUSK => { let c = crate::dusk::pal(); Skin { text: WHITE, dim: WHITE.a(0.64), main: c.a, edge: WHITE.a(0.5), three: [c.a, crate::notch::mix(c.b, WHITE, 0.25), crate::notch::mix(c.a, WHITE, 0.45)] } }
         PANE => Skin { text: hex(0xF3F6FF), dim: hex(0xA9B8F0), main: hex(0xFFE9A8), edge: hex(0x5D74CF), three: [hex(0x5FE08A), hex(0x5FB0FF), hex(0xFFC857)] },
         SHARD => Skin { text: PAPER, dim: hex(0xB9B4AB), main: RED, edge: PAPER, three: [RED, PAPER, PAPER] },
         _ => Skin { text: hex(0xF4F5FF), dim: hex(0x9FA9CF), main: hex(0xFFD9B8), edge: hex(0x8F9CCC), three: [hex(0xFFB98A), hex(0xA9B8FF), hex(0x7FD0FF)] },
     }
 }
-fn top(look: u8) -> i32 { match look { ORBIT => 58, SHARD => 80, _ => 68 } }
+fn top(look: u8) -> i32 { match look { ORBIT | DUSK => 58, SHARD => 80, _ => 68 } }
 /// A pane with a small gable in its middle, i from the edge
 fn gable(x: f64, y: f64, w: f64, h: f64, i: f64) -> Path {
     let (r, m) = (13.0 - i, x + w / 2.0);
@@ -68,7 +69,7 @@ pub unsafe fn high(g: &Gfx, s: &Store, v: &Shown, m: &More, look: u8) -> (i32, V
     g.face.set("");
     let end = if look == SHARD { 30 } else { 16 };
     let h = match v.kind {
-        Kind::Time => match look { PANE => 162, SHARD => 196, _ => 158 },
+        Kind::Time => match look { PANE => 162, SHARD => 196, DUSK => 168, _ => 158 },
         Kind::Pc => { let (a, b) = first(look); a + 3 * b + if look == PANE { if s.on("w_temps") { 66 } else { 46 } } else { 0 } + if s.on("px_net") { 28 } else { 0 } + if s.on("px_more") { m.now.disks.len() as i32 * 34 } else { 0 } + end - 8 }
         Kind::Sky => match v.air { Some(Got::Here(k)) if v.typing.is_none() => 136 + top(look) + if s.on("px_sun") && k.sun.is_some() { 42 } else { 0 } + end, _ => 48 + top(look) + end },
         Kind::Games => top(look) + v.games.len().max(1) as i32 * ROW + end,
@@ -88,11 +89,13 @@ pub unsafe fn draw(p: &Pen, s: &Store, v: &Shown, more: &More, rows: &[Vec<Strin
     match look {
         PANE => { let y = if v.kind == Kind::Pc { 254.0 } else { 18.0 }; pane(p, 2.0, y, w as f64 - 4.0, hf as f64 - y - 2.0, solid) }
         SHARD => shard(p, w as f64, hf as f64, v.kind as usize, solid),
+        DUSK => crate::dusk::glass(p, rect(0.0, 0.0, w, hf), 30.0, 11.0, 1.4, solid),
         _ => if v.kind != Kind::Time { glass(p, rect(1.0, 1.0, w - 2.0, hf - 2.0), 14.0, solid) },
     }
     let title = |a: &str, b: &str, c: &str| match look {
         PANE => p.text(a, rect(0.0, 32.0, w, 28.0), 18.0, true, k.main, Al::C),
         SHARD => { letters(p, b, M as f64 - 2.0, 61.0, 32.0, 21 + v.kind as u64 * 6, Al::L); }
+        DUSK => p.text(match v.kind { Kind::Games => "TOP GAMES", Kind::Todo => "TO DO", Kind::Again => "REPEAT", Kind::Sky => "SKY", _ => "SYSTEM" }, rect(M - 6.0, 18.0, 250.0, 24.0), 13.0, true, k.dim, Al::L),
         _ => p.text(&c.to_uppercase(), rect(M - 6.0, 18.0, 250.0, 24.0), 13.0, true, k.main, Al::L),
     };
     let words = |t: &str, x: f32, y: f32, w: f32, c: Color| p.text(&tall(look, t), rect(x, y, w, 28.0), SIZE, false, c, if arabic(t) { Al::R } else { Al::L });
@@ -106,6 +109,7 @@ pub unsafe fn draw(p: &Pen, s: &Store, v: &Shown, more: &More, rows: &[Vec<Strin
     };
     let bar = |i: usize, y: f32, x: f32, w: f32, part: f32, c: Color| match look {
         SHARD => { let (x, y, w, v) = (x as f64, y as f64, w as f64, part as f64); poly(p, &[x + 6.0, y - 10.0, x + w + 6.0, y - 13.0, x + w, y + 9.0, x, y + 10.0], hex(0x3A3A3D), None); if v > 0.02 { poly(p, &[x + 6.0, y - 10.0, x + 6.0 + w * v, y - 10.0 - 3.0 * v, x + w * v, y + 10.0 - v, x, y + 10.0], if v > 0.8 { hex(0xFFD21F) } else if i == 0 { RED } else { PAPER }, None) } }
+        DUSK => { let e = (w * part).max(5.6); p.fill(rect(x, y - 2.8, w, 5.6), 2.8, WHITE.a(0.16)); p.gradient(rect(x, y - 2.8, e, 5.6), 2.8, (x, 0.0), (x + e, 0.0), &[(0.0, crate::dusk::pal().b), (1.0, c)]) }
         PANE => { p.fill(rect(x, y - 4.0, w, 8.0), 4.0, WHITE.a(0.14)); p.fill(rect(x, y - 4.0, (w * part).max(8.0), 8.0), 4.0, c) }
         _ => { let e = x + w * part; p.fill(rect(x, y - 1.0, w, 2.0), 1.0, rgb(170, 185, 240, 0.18)); p.gradient(rect(x, y - 1.5, w * part, 3.0), 1.5, (x, 0.0), (e.max(x + 1.0), 0.0), &[(0.0, WHITE.a(0.05)), (1.0, c)]); glow(p, e as f64, y as f64, 16.0, rgb(255, 236, 214, 1.0), 0.9); round(p, e as f64, y as f64, 3.0, WHITE) }
     };
@@ -132,6 +136,13 @@ pub unsafe fn draw(p: &Pen, s: &Store, v: &Shown, more: &More, rows: &[Vec<Strin
                     let n = letters(p, &time, 30.0, 108.0, 74.0, 3 + t.wMinute as u64 % 3, Al::L);
                     extra(36.0 + n as f32, 52.0, RED);
                     p.turned(32.0, 150.0, -0.035, || { poly(p, &[-6.0, -22.0, 256.0, -22.0, 266.0, 8.0, 2.0, 10.0], RED, None); p.text(&under.to_uppercase(), rect(8.0, -21.0, 244.0, 29.0), 20.0, false, PAPER, Al::L) });
+                }
+                DUSK => { // with something beside it the numbers are smaller
+                    let side = s.on("w_seconds") || !full;
+                    let (size, x) = if side { (86.0, MIDDLE - 18.0) } else { (104.0, MIDDLE) };
+                    crate::dusk::digits(p, &time, x, 106.0, size, Al::C);
+                    if side { extra(x + p.g().width_in("Bahnschrift", &time, size, true) / 2.0 + 9.0, if s.on("w_seconds") && !full { 50.0 } else if full { 76.0 } else { 52.0 }, k.main) }
+                    p.text(under, rect(18.0, 122.0, w - 36.0, 28.0), 18.0, false, k.dim, Al::C);
                 }
                 _ => {
                     let thin = "Segoe UI Variable Display|200";
@@ -235,6 +246,7 @@ pub unsafe fn draw(p: &Pen, s: &Store, v: &Shown, more: &More, rows: &[Vec<Strin
                 match look {
                     PANE => star(p, M as f64 + 4.0, m, 9.0, 5, 0.45, 0.0, [hex(0xFFC857), hex(0xE8ECFF), hex(0xE89A62)][i % 3]),
                     SHARD => big(&format!("#{}", i + 1), 23.0, M - 6.0, 40.0, RED, Al::L),
+                    DUSK => crate::afterglow::sun(p, M as f64 + 2.0, m, [9.0, 8.0, 7.0][i % 3], k.main, crate::dusk::pal().b),
                     _ => { p.ring(M + 2.0, m as f32, [9.0, 7.0, 5.0][i % 3], 1.6, 1.0, k.three[i % 3]); round(p, M as f64 + 2.0, m, 2.0, WHITE) }
                 }
                 let t = hours(*min);
@@ -267,12 +279,13 @@ pub unsafe fn draw(p: &Pen, s: &Store, v: &Shown, more: &More, rows: &[Vec<Strin
                         poly(p, &[x - 14.0, a + d, e, a - d, e - 6.0, b + d, x - 9.0, b - d], if done { hex(0x4A4A4E) } else { PAPER }, None);
                         poly(p, &[x - 5.0, m - 8.0, x + 12.0, m - 10.0, x + 11.0, m + 8.0, x - 6.0, m + 7.0], if done { RED } else { PAPER }, Some((if done { RED } else { BLACK }, 3.0)));
                     }
+                    DUSK => { let b = rect(x as f32 - 11.0, m as f32 - 11.0, 22.0, 22.0); if done { p.fill(b, 8.0, k.main.a(0.48)) } else { p.stroke(rect(b.l + 1.0, b.t + 1.0, 20.0, 20.0), 7.0, k.edge, 2.0) } }
                     _ => {
                         if done { glow(p, x, m, 20.0, rgb(255, 205, 160, 1.0), 0.8); round(p, x, m, 3.6, WHITE) }
                         p.ring(x as f32, m as f32, 8.0, 1.5, 1.0, if done { k.main } else { k.edge });
                     }
                 }
-                let c = if look == SHARD { if done { hex(0xA5A5AA) } else { BLACK } } else if done { k.dim } else { k.text };
+                let c = if look == SHARD { if done { hex(0xA5A5AA) } else { BLACK } } else if done { if look == DUSK { WHITE.a(0.48) } else { k.dim } } else { k.text };
                 for (j, q) in l.iter().enumerate() {
                     let t = yf + 4.0 + j as f32 * 21.0;
                     words(q, TEXT, t, ROOM, c);

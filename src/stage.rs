@@ -5,7 +5,7 @@ use crate::{gfx::*, pxwall::{behind, open, screen}};
 use std::{ptr::{null, null_mut}, mem::zeroed, sync::{atomic::{AtomicBool, AtomicU32, Ordering::Relaxed}, Mutex}, time::{Duration, Instant}};
 use windows_sys::Win32::{Foundation::*, Graphics::Gdi::*, System::{LibraryLoader::GetModuleHandleW, Threading::*}, UI::{HiDpi::*, WindowsAndMessaging::*}};
 
-/// What the settings say. kind: 1 = EMBER, 2 = INK, 3 = STAINED, 4 = UPROAR, 5 = GALAXY. ring: 0 as it is, 1 a clock, 2 your picture, 3 your games, 4 signs. on: the extras of the theme, each scene says which
+/// What the settings say. kind: 1 = EMBER, 2 = INK, 3 = STAINED, 4 = UPROAR, 5 = GALAXY, 6 = AFTERGLOW. ring: 0 as it is, 1 a clock, 2 your picture, 3 your games, 4 signs. on: the extras of the theme, each scene says which
 #[derive(Clone, Default, PartialEq, Debug)]
 pub struct Look { pub kind: u8, pub all: bool, pub ring: u8, pub on: [bool; 6], pub pick: u8, pub more: u8, pub moves: bool, pub pic: String, pub ink: u32 }
 pub trait Scene {
@@ -27,11 +27,13 @@ static SMALL: Mutex<Vec<(RECT, Vec<u8>)>> = Mutex::new(vec![]);
 /// For whoever wants the colours of the background: 96 x 54 dots, blue, green, red, nothing
 pub fn small(r: &RECT) -> Option<Vec<u8>> { SMALL.lock().unwrap().iter().find(|x| (x.0.left, x.0.top) == (r.left, r.top)).map(|x| x.1.clone()) }
 
+/// Another one when another background is there
+pub fn seen() -> String { format!("{} {}", ROUND.load(Relaxed), SMALL.lock().unwrap().len()) }
 pub fn set(l: Option<Look>, test: bool) {
     let on = l.is_some();
     let was = std::mem::replace(&mut *LOOK.lock().unwrap(), l.clone());
     if was != l {
-        let main = |w: &Look| (w.kind, w.all, w.pic.clone(), w.kind == 2 && w.more == 1);
+        let main = |w: &Look| (w.kind, w.all, w.pic.clone(), w.kind == 2 && w.more == 1, if w.kind == 6 { w.pick } else { 0 });
         let ink = |w: &Option<Look>| w.as_ref().map(|w| w.ink);
         if was.as_ref().map(main) != l.as_ref().map(main) { *CALM.lock().unwrap() = None; ROUND.fetch_add(1, Relaxed); }
         else if ink(&was) != ink(&l) { *CALM.lock().unwrap() = Some(Instant::now() + Duration::from_millis(350)); ROUND.fetch_add(1, Relaxed); }
@@ -76,6 +78,7 @@ unsafe fn window(g: &Gfx, class: &[u16], at: RECT, home: Option<(HWND, HWND)>, l
         2 => Box::new(crate::ink::Ink::new(g, &root, fw, fh, look, tasks)),
         3 => Box::new(crate::glass::Glass::new(g, &root, fw, fh, look, tasks)),
         4 => Box::new(crate::uproar::Uproar::new(g, &root, fw, fh, look, tasks)),
+        6 => Box::new(crate::afterglow::Afterglow::new(g, &root, fw, fh, look, tasks)),
         5 => Box::new(crate::galaxy::Galaxy::new(g, &root, fw, fh, look, tasks)),
         _ => Box::new(crate::ember::Ember::new(g, &root, fw, fh, look, tasks)),
     };
@@ -129,7 +132,7 @@ unsafe fn live(test: bool) {
                 if !look.all { l.truncate(1) }
                 for r in l {
                     let w = window(&g, &class, r, home, &look, &tasks);
-                    let few = match look.kind { 2 => crate::ink::tiny(look.more == 1), 3 => crate::glass::tiny(), 4 => crate::uproar::tiny(), 5 => crate::galaxy::tiny(), _ => crate::ember::tiny() };
+                    let few = match look.kind { 2 => crate::ink::tiny(look.more == 1), 3 => crate::glass::tiny(), 4 => crate::uproar::tiny(), 5 => crate::galaxy::tiny(), 6 => crate::afterglow::tiny(look.pick as usize), _ => crate::ember::tiny() };
                     SMALL.lock().unwrap().push((r, match g.tint.get() { Some(t) => t.dots(&few), None => few }));
                     wins.push(w);
                 }

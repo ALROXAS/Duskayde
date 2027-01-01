@@ -1,21 +1,21 @@
 //! MIX: every part of the desktop out of the theme you like, whichever theme is on. What you chose is kept for each theme by itself, so a theme always comes back as you left it.
-use crate::{pixel::{Kind, Pixel, DOTS, EMBER, INK, ORBIT, PANE, ROUND, SHARD}, store::Store, themes};
+use crate::{pixel::{Kind, Pixel, DOTS, EMBER, INK, DUSK, ORBIT, PANE, ROUND, SHARD}, store::Store, themes};
 
 /// A part: its short name in the settings, what it is called, its switch ("" = it has none here), the themes that have one
 pub struct Piece { pub id: &'static str, pub name: &'static str, pub key: &'static str, pub from: &'static [usize] }
-const ALL: &[usize] = &[0, 1, 2, 3, 4, 5, 6];
+const ALL: &[usize] = &[0, 1, 2, 3, 4, 5, 6, 7];
 pub const PIECES: [Piece; 12] = [
     Piece { id: "time", name: "CLOCK", key: "", from: ALL }, Piece { id: "pc", name: "READINGS", key: "px_pc", from: ALL },
     Piece { id: "todo", name: "TO DO", key: "px_todo", from: ALL }, Piece { id: "again", name: "REPEAT", key: "px_again", from: ALL },
-    Piece { id: "games", name: "TOP GAMES", key: "px_games", from: ALL }, Piece { id: "sky", name: "WEATHER", key: "px_wx", from: &[0, 2, 3, 4, 5, 6] },
-    Piece { id: "disc", name: "TURNTABLE", key: "px_disc", from: ALL }, Piece { id: "dial", name: "BIG CIRCLE", key: "px_dial", from: &[2, 3, 4, 5, 6] },
+    Piece { id: "games", name: "TOP GAMES", key: "px_games", from: ALL }, Piece { id: "sky", name: "WEATHER", key: "px_wx", from: &[0, 2, 3, 4, 5, 6, 7] },
+    Piece { id: "disc", name: "TURNTABLE", key: "px_disc", from: ALL }, Piece { id: "dial", name: "BIG CIRCLE", key: "px_dial", from: &[2, 3, 4, 5, 6, 7] },
     Piece { id: "fire", name: "BONFIRE", key: "px_fire", from: &[2] },
     Piece { id: "bar", name: "TASKBAR", key: "", from: ALL }, Piece { id: "wall", name: "BACKGROUND", key: "", from: ALL },
     Piece { id: "panel", name: "GAMES PANEL", key: "", from: ALL },
 ];
 pub fn piece(k: Kind) -> usize { match k { Kind::Time => 0, Kind::Pc => 1, Kind::Todo => 2, Kind::Again => 3, Kind::Games => 4, Kind::Sky => 5, Kind::Disc => 6, Kind::Dial => 7, Kind::Fire => 8 } }
 /// The look of the boxes of a theme, and the theme of a look: only the first two stand the other way round
-pub fn look(suit: usize) -> u8 { match suit { 0 => ROUND, 1 => DOTS, 2 => EMBER, 3 => INK, 4 => PANE, 5 => SHARD, _ => ORBIT } }
+pub fn look(suit: usize) -> u8 { match suit { 0 => ROUND, 1 => DOTS, 2 => EMBER, 3 => INK, 4 => PANE, 5 => SHARD, 6 => ORBIT, _ => DUSK } }
 pub fn suit_of(look: u8) -> usize { match look { ROUND => 0, DOTS => 1, n => n as usize } }
 
 fn key(s: &Store) -> String { format!("mix{}", themes::suit(s)) }

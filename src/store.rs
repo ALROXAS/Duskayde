@@ -179,6 +179,13 @@ pub const OPTS: &[(&str, &str, &str, bool)] = &[
     ("gx_met", "METEORS", "Now and then, and for each task you finish", true),
     ("gx_ro", "THE GALAXY TURNS", "Faster when the PC works hard", true),
     ("gx_cl", "CLOUDS", "At the lower edge", true),
+    ("ag", "BOXES", "In place of the clock. Drag them anywhere", false),
+    ("ag_wall", "AFTERGLOW BACKGROUND", "The last light over calm dunes", false),
+    ("ag_bar", "AFTERGLOW TASKBAR", "Soft glass with a glow at its lower edge", false),
+    ("ag_st", "STARS", "They twinkle a little", true),
+    ("ag_ro", "DUNES GLIDE", "Very slowly", true),
+    ("ag_eq", "LIGHT WITH THE SOUND", "The sun glows with what you hear. Nothing is recorded", true),
+    ("ag_seen", "AFTERGLOW IN THE COLOURS OF YOUR BACKGROUND", "Looked at once when it changes. Off = its own evening colours", true),
     ("in", "BOXES", "In place of the clock. Drag them anywhere", false),
     ("in_wall", "INK BACKGROUND", "A river and mountains on old paper, over yours", false),
     ("in_bar", "INK TASKBAR", "Dark boxes out of a brush", false),
@@ -359,7 +366,7 @@ pub const THEMES: &[(&str, [u32; 5])] = &[
     ("Ocean Blue", [0x2E9BFF, 0x4DE3D8, 0xE6F2FF, 0x8AA2BD, 0x08101C]), ("Purple Haze", [0xA855F7, 0xF472B6, 0xF3E8FF, 0xA394BD, 0x0F0A1A]),
     ("Sakura", [0xFF6FAE, 0xFFC1DA, 0xFFF0F6, 0xB898A8, 0x170C12]), ("Sunset", [0xFF6B35, 0xFFB347, 0xFFF1E6, 0xB89C8C, 0x160C08]),
     ("Arctic", [0x7FDBFF, 0xFFFFFF, 0xF5FBFF, 0x93A7B5, 0x0B1218]), ("Blood Moon", [0xB3001B, 0xFF4D4D, 0xF2E6E6, 0x9E8585, 0x0D0505]),
-    ("Emerald Gold", [0x10B981, 0xFBBF24, 0xECFDF5, 0x8CA89B, 0x06110D]), ("Mono", [0xFFFFFF, 0x9CA3AF, 0xF5F5F5, 0x8E8E8E, 0x0A0A0A]), ("Ember", [0xC98A3C, 0xE0603A, 0xEADFC8, 0xA08C6C, 0x100B0D]), ("Ink", [0xC93A30, 0xC9B48C, 0xF3EAD4, 0xA99C88, 0x171415]), ("Stained", [0x7C98FF, 0xFFC857, 0xF3F6FF, 0xA9B8F0, 0x0B0F33]), ("Uproar", [0xE01222, 0xF6F2EA, 0xF6F2EA, 0xB9B4AB, 0x0B0B0C]), ("Galaxy", [0xFFB98A, 0x8FA6FF, 0xF4F5FF, 0x9FA9CF, 0x0A0B1C]),
+    ("Emerald Gold", [0x10B981, 0xFBBF24, 0xECFDF5, 0x8CA89B, 0x06110D]), ("Mono", [0xFFFFFF, 0x9CA3AF, 0xF5F5F5, 0x8E8E8E, 0x0A0A0A]), ("Ember", [0xC98A3C, 0xE0603A, 0xEADFC8, 0xA08C6C, 0x100B0D]), ("Ink", [0xC93A30, 0xC9B48C, 0xF3EAD4, 0xA99C88, 0x171415]), ("Stained", [0x7C98FF, 0xFFC857, 0xF3F6FF, 0xA9B8F0, 0x0B0F33]), ("Uproar", [0xE01222, 0xF6F2EA, 0xF6F2EA, 0xB9B4AB, 0x0B0B0C]), ("Galaxy", [0xFFB98A, 0x8FA6FF, 0xF4F5FF, 0x9FA9CF, 0x0A0B1C]), ("Afterglow", [0xFF8F86, 0xF07A8C, 0xFFF4F2, 0xC9A9B4, 0x1A0D1A]),
 ];
 
 pub fn hex(c: u32) -> Color { Color((c >> 16 & 255) as f32 / 255.0, (c >> 8 & 255) as f32 / 255.0, (c & 255) as f32 / 255.0, 1.0) }

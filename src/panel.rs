@@ -33,7 +33,7 @@ impl Glide {
 }
 
 #[derive(Clone, Copy, PartialEq, Debug)]
-pub enum Hit { None, Regain(usize), RegainNote, Clearer, Colours(usize), PaintPart(usize), Paint(usize), PaintBack, Pin, News(usize), NewsHead(usize), ThanksTop, Thanks(usize), Update, Tab(usize), Sect(usize), Close, Gear, Support, Ask, Guide(usize), GuideGo(usize), Add, Search, Back, Hero, Tile(usize), Row(usize), Part(usize), Opt(usize), Smaller, Bigger, OvTest, Tab2(usize), Go(usize), Note(usize), Choice(usize, usize), Less(usize), More(usize), Slide(usize), Colour(usize), Auto(usize), ColourReset, Ring(usize), RingMid(usize), RingUnder(usize), RingUp(usize), RingDown(usize), RingReset, Key(usize), BdLess, BdMore, Extra, Block(usize), Pick, WinBack, TrSee, TrPut, TrTongue, TrReset, Style(usize), Mix(usize, usize), MixBack, StyleName, KeyRow(usize), KeyOn(usize), KeyBack(usize), Recap, Backup(usize), BackupNote, Deck, DeckNote, Look(usize), LookStyle(usize), LookPlace(usize), LookSize(usize), LookOff(usize), LookAdd, CutPick, CutHear, CutNote, CutAll, CutOne, CutHow, Head(&'static str), Say(&'static str), Fold, Spot(usize), Card(usize), Pull(usize) }
+pub enum Hit { None, Regain(usize), RegainNote, Clearer, Colours(usize), PaintPart(usize), Paint(usize), PaintBack, Pin, News(usize), NewsHead(usize), NewsLine, ThanksTop, Thanks(usize), Update, Tab(usize), Sect(usize), Close, Gear, Support, Ask, Guide(usize), GuideGo(usize), Add, Search, Back, Hero, Tile(usize), Row(usize), Part(usize), Opt(usize), Smaller, Bigger, OvTest, Tab2(usize), Go(usize), Note(usize), Choice(usize, usize), Less(usize), More(usize), Slide(usize), Colour(usize), Auto(usize), ColourReset, Ring(usize), RingMid(usize), RingUnder(usize), RingUp(usize), RingDown(usize), RingReset, Key(usize), BdLess, BdMore, Extra, Block(usize), Pick, WinBack, TrSee, TrPut, TrTongue, TrReset, Style(usize), Mix(usize, usize), MixBack, StyleName, KeyRow(usize), KeyOn(usize), KeyBack(usize), Recap, Backup(usize), BackupNote, Deck, DeckNote, Look(usize), LookStyle(usize), LookPlace(usize), LookSize(usize), LookOff(usize), LookAdd, CutPick, CutHear, CutNote, CutAll, CutOne, CutHow, Head(&'static str), Say(&'static str), Fold, Spot(usize), Card(usize), Pull(usize) }
 /// The parts with a theme of their own, in Panel::tt; the panel and its settings have Panel::t
 pub const CLOCK: usize = 0;
 pub const NOTCH: usize = 1;
@@ -693,16 +693,19 @@ impl Panel {
                 crate::stage::give_icons(l)
             });
         }
+        let mood = crate::afterglow::mood(s.text("ag_sky"));
+        crate::tint::MOOD.store(mood, std::sync::atomic::Ordering::Relaxed);
+        crate::dusk::set(s, self.h as isize);
         crate::pxwall::LAMPS.store(s.on("px_st"), std::sync::atomic::Ordering::Relaxed);
         crate::pxwall::set(crate::mix::has(s, "px_wall"), s.on("px_wall_all"), self.testing);
         crate::stage::tasks(crate::pixel::tasks(s));
-        let (kind, at) = [("em", "em_wall"), ("in", "in_wall"), ("sg", "sg_wall"), ("rt", "rt_wall"), ("gx", "gx_wall")].iter().position(|x| crate::mix::has(s, x.1)).map_or((0, ""), |i| (i as u8 + 1, ["em", "in", "sg", "rt", "gx"][i]));
+        let (kind, at) = [("em", "em_wall"), ("in", "in_wall"), ("sg", "sg_wall"), ("rt", "rt_wall"), ("gx", "gx_wall"), ("ag", "ag_wall")].iter().position(|x| crate::mix::has(s, x.1)).map_or((0, ""), |i| (i as u8 + 1, ["em", "in", "sg", "rt", "gx", "ag"][i]));
         let on = |l: [&str; 6]| l.map(|k| !k.is_empty() && s.on(k));
         crate::stage::set((kind > 0).then(|| crate::stage::Look {
             ink: crate::tint::mark(kind as usize + 1, crate::tint::WALL), kind, all: s.on("px_wall_all"), moves: s.on("em_move"),
-            ring: match s.text(&format!("{at}_ring")) { "" => (kind != 5) as u8, "clock" => 1, "pic" => 2, "games" => 3, "signs" => 4, _ => 0 }, pic: s.text(&format!("{at}_pic")).into(),
-            on: on(match kind { 2 => ["in_bird", "in_lan", "in_boat", "in_fog", "in_pet", ""], 3 => ["sg_gem", "sg_bits", "sg_beam", "", "", "sg_st"], 4 => ["rt_eq", "rt_ro", "rt_job", "", "", "rt_st"], 5 => ["gx_st", "gx_met", "gx_ro", "gx_cl", "", ""], _ => ["em_fire", "em_torch", "em_sparks", "em_fog", "", "em_st"] }),
-            pick: match kind { 2 => match s.text("in_sky") { "rain" => 1, "snow" => 2, _ => 0 }, 3 => match s.text("sg_art") { "bird" => 1, "koi" => 2, "pic" => 3, _ => 0 }, _ => 0 },
+            ring: match s.text(&format!("{at}_ring")) { "" => (kind < 5) as u8, "clock" => 1, "pic" => 2, "games" => 3, "signs" => 4, _ => 0 }, pic: s.text(&format!("{at}_pic")).into(),
+            on: on(match kind { 2 => ["in_bird", "in_lan", "in_boat", "in_fog", "in_pet", ""], 3 => ["sg_gem", "sg_bits", "sg_beam", "", "", "sg_st"], 4 => ["rt_eq", "rt_ro", "rt_job", "", "", "rt_st"], 5 => ["gx_st", "gx_met", "gx_ro", "gx_cl", "", ""], 6 => ["ag_st", "ag_ro", "ag_eq", "", "", ""], _ => ["em_fire", "em_torch", "em_sparks", "em_fog", "", "em_st"] }),
+            pick: match kind { 2 => match s.text("in_sky") { "rain" => 1, "snow" => 2, _ => 0 }, 3 => match s.text("sg_art") { "bird" => 1, "koi" => 2, "pic" => 3, _ => 0 }, 6 => mood as u8, _ => 0 },
             more: if kind == 3 { s.on("sg_light") as u8 + match s.text("sg_fine") { "big" => 2, "small" => 4, _ => 0 } } else { (kind == 2 && s.text("in_mode") == "night") as u8 },
         }), self.testing)
     }
@@ -752,7 +755,7 @@ impl Panel {
         l.or_else(|| { let v: Vec<Color> = self.s.text("au_last").split(' ').filter_map(|x| u32::from_str_radix(x, 16).ok()).map(hex).collect(); Some([*v.first()?, *v.get(1)?]) }).map(crate::wall::theme)
     }
     fn themes(&self) -> (Theme, [Theme; 6]) {
-        let (own, l) = (self.s.theme(), self.lights());
+        let (own, l) = (crate::dusk::theme(&self.s).unwrap_or_else(|| self.s.theme()), self.lights());
         let of = |(k, mine): (&str, &str)| l.filter(|_| self.s.on(k)).or_else(|| crate::paint::own(&self.s, mine).filter(|_| !self.s.on(k))).unwrap_or(own); // paint.rs
         (of(("au_panel", "pc_panel")), [("au_clock", "pc_clock"), ("au_notch", "pc_notch"), ("au_st", "pc_st"), ("au_ov", "pc_ov"), ("au_tr", "pc_tr"), ("bar_auto", "pc_bar")].map(of))
     }
@@ -766,6 +769,7 @@ impl Panel {
             let c = c.map(|c| format!("{:02x}{:02x}{:02x}", (c.0 * 255.0).round() as u8, (c.1 * 255.0).round() as u8, (c.2 * 255.0).round() as u8)).join(" ");
             if self.s.text("au_last") != c { self.s.put("au_last", c) }
         }
+        crate::dusk::set(&self.s, self.h as isize);
         let at = Instant::now();
         let (t, tt) = self.themes();
         let inked = crate::tint::set(&self.s, t, tt[CLOCK], tt[TASKBAR]);
@@ -1188,13 +1192,14 @@ impl Panel {
         self.scroll.v = self.scroll.v.min(self.max_scroll());
         let (k, w, h) = (self.k, self.w, self.ht);
         let look = crate::skin::look(&self.s);
-        self.g.round_clip(&self.root, w * k, h * k, if matches!(look, None | Some(crate::pixel::ORBIT)) { 14.0 * k } else { 0.0 });
+        self.g.round_clip(&self.root, w * k, h * k, match look { None | Some(crate::pixel::ORBIT) => 14.0 * k, Some(crate::pixel::DUSK) => 9.0 * k, _ => 0.0 });
         let solid = 1.0 - self.s.clear("scene");
         if let Some(l) = look { // the frame of the theme in place of our background
             let pictured = crate::skin::pictured(&self.s);
+            let dusk = if l == crate::pixel::DUSK { let mut r: RECT = zeroed(); GetWindowRect(self.h, &mut r); crate::dusk::aim((IsWindowVisible(self.h) != 0).then_some(r), crate::tint::PANEL, (w, h)); crate::dusk::mark() } else { String::new() };
             self.bg.scale(1.0, 1.0);
-            let key = format!("{l} {w} {h} {k} {solid} {} {:?} {}", crate::tint::mark(crate::skin::suit(&self.s), crate::tint::PANEL), [self.t.bg, self.t.red, self.t.steel], format!("{} {pictured}", self.s.text("in_mode")));
-            if self.framed != key { self.hero_size = (0.0, 0.0); self.g.paint(&self.bg, w, h, k, |p| { crate::skin::frame(p, &self.s, l, self.t, w, h, RAIL, false); if pictured { p.fill(crate::skin::hole(l, w, h), if l == crate::pixel::ORBIT { 13.0 } else { 0.0 }, self.t.bg.a(solid)) } }); self.framed = key }
+            let key = format!("{dusk}{l} {w} {h} {k} {solid} {} {:?} {}", crate::tint::mark(crate::skin::suit(&self.s), crate::tint::PANEL), [self.t.bg, self.t.red, self.t.steel], format!("{} {pictured}", self.s.text("in_mode")));
+            if self.framed != key { self.hero_size = (0.0, 0.0); self.g.paint(&self.bg, w, h, k, |p| { crate::skin::frame(p, &self.s, l, self.t, w, h, RAIL, false); if pictured { p.fill(crate::skin::hole(l, w, h), if crate::pixel::round_frame(l) { 13.0 } else { 0.0 }, self.t.bg.a(solid)) } }); self.framed = key }
         } else {
             if !self.framed.is_empty() { self.hero_size = (0.0, 0.0) }
             self.framed.clear();
@@ -1233,7 +1238,7 @@ impl Panel {
         let t = self.t;
         let ww = w + 48.0;
         // over a background of yours nothing hides its corners: it is cut itself
-        let form = crate::skin::look(&self.s).filter(|l| *l != crate::pixel::ORBIT && crate::skin::pictured(&self.s)).map(|l| vec![crate::skin::cut(l, rect(24.0, 0.0, w, HERO), 0.0)]);
+        let form = crate::skin::look(&self.s).filter(|l| !crate::pixel::round_frame(*l) && crate::skin::pictured(&self.s)).map(|l| vec![crate::skin::cut(l, rect(24.0, 0.0, w, HERO), 0.0)]);
         let draw = |p: &Pen| match &art {
             // a sharp picture fills it all, as it is: never pulled out of shape (Steam's banner is 3.1 : 1)
             Some((b, bw, bh)) if *bw >= ww * k * 0.8 => { // the upper part of a tall picture: faces are there
@@ -1348,7 +1353,7 @@ impl Panel {
                 let form = self.g.form.get();
                 self.g.form.set(Form { dark: false, ..Form::NONE }); // a picture is behind it: light on dark, whatever the panel is made of
                 let shade = || p.gradient(r, 12.0, (r.l, 0.0), (r.r, 0.0), &[(0.0, b.a(0.86)), (0.5, b.a(0.45)), (1.0, b.a(0.05))]);
-                match look.filter(|l| *l != crate::pixel::ORBIT && crate::skin::pictured(&self.s)) { Some(l) => p.inside(&[crate::skin::cut(l, r, 0.0)], shade), None => shade() }
+                match look.filter(|l| !crate::pixel::round_frame(*l) && crate::skin::pictured(&self.s)) { Some(l) => p.inside(&[crate::skin::cut(l, r, 0.0)], shade), None => shade() }
                 let on = hot(Hit::Hero);
                 if let Some(l) = look { crate::skin::banner(p, &self.s, l, &t, r, on) } else { p.stroke(r, 12.0, if on { t.red.a(0.9) } else { WHITE.a(0.1) }, 1.0) }
                 self.g.form.set(Form { dark: false, ..form });

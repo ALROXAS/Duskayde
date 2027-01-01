@@ -2638,3 +2638,24 @@ OPTIMIZE + MY PC	التسريع وجهازي
 CLOCK AND BOXES	الساعة والمربعات
 THEMES AND MIX	الثيمات والخلطة
 SOMETHING IS WRONG?	فيه شي ما يشتغل؟
+AFTERGLOW	شفق
+Last light over dunes, in your wallpaper's colours	آخر ضوء فوق الكثبان، بألوان خلفيتك
+AFTERGLOW BACKGROUND	خلفية الشفق
+The last light over calm dunes	آخر ضوء فوق كثبان هادئة
+AFTERGLOW TASKBAR	شريط مهام الشفق
+Soft glass with a glow at its lower edge	زجاج ناعم بوهج عند حافته السفلى
+STARS	نجوم
+They twinkle a little	تلمع قليلاً
+DUNES GLIDE	الكثبان تنساب
+Very slowly	ببطء شديد
+LIGHT WITH THE SOUND	الضوء مع الصوت
+The sun glows with what you hear. Nothing is recorded	تتوهج الشمس مع ما تسمعه. لا شيء يُسجَّل
+AFTERGLOW IN THE COLOURS OF YOUR BACKGROUND	الشفق بألوان خلفيتك
+Looked at once when it changes. Off = its own evening colours	يقرأها مرة عندما تتغير. إيقافه = ألوان الغروب الخاصة به
+THE SKY	السماء
+EVENING	غروب
+SEA	بحر
+FOREST	غابة
+DARK NIGHT	ليل
+Afterglow	شفق
+THE BETA  ·  BEFORE 1.0	البيتا  ·  قبل 1.0
