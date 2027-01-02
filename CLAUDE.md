@@ -9,4 +9,4 @@
   5. Have a separate subagent review the pull request.
   6. Fix what the review finds, and have the fixes reviewed too.
   7. When the review finds nothing left to fix, merge the pull request.
-- I don't review, approve or merge by hand, so don't wait for me to do it.
+- By default I don't review, approve or merge by hand, so don't wait for me unless I say so.
