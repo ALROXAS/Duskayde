@@ -2,7 +2,7 @@
 //! its Arabic comes out of ar.txt. Digits stay as they are. A new text needs a line there: English, a tab, Arabic, {} for what changes.
 use std::{borrow::Cow, cell::RefCell, collections::HashMap, rc::Rc, sync::{atomic::{AtomicBool, Ordering::Relaxed}, OnceLock}};
 
-const TEXTS: &str = include_str!("ar.txt");
+pub const TEXTS: &str = include_str!("ar.txt");
 #[link(name = "kernel32")] extern "system" { fn GetUserDefaultUILanguage() -> u16; }
 static ON: AtomicBool = AtomicBool::new(false);
 pub fn on() -> bool { ON.load(Relaxed) }

@@ -64,6 +64,8 @@ pub const OPTS: &[(&str, &str, &str, bool)] = &[
     #[cfg(all(private, not(plus)))] ("notch_callfirst", "OPENS ON THE CALL", "While you are in one", true),
     #[cfg(all(private, not(plus)))] ("notch_callvol", "CALL BESIDE THE VOLUME", "Left of the volume list: who is in your call", true),
     #[cfg(all(private, not(plus)))] ("notch_callnote", "WHO COMES AND GOES", "Says it for a moment, like the other notices", true),
+    #[cfg(all(private, not(plus)))] ("notch_callgame", "CALL OVER GAMES", "Stays at the top while you play: who talks, who is silent", true),
+    #[cfg(all(private, not(plus)))] ("k_ncallg", "CALL OVER GAMES KEY", "Takes it away and brings it back", true),
     #[cfg(all(private, not(plus)))] ("k_ncall", "CALL KEY", "Opens the notch with your call", true),
     ("notch_board", "BOARD PAGE", "Calendar, timer, batteries ... you choose", true),
     ("notch_under", "BOXES UNDER THE AUDIO", "MIDNIGHT, COVER: they stay while it plays", false),
@@ -82,7 +84,9 @@ pub const OPTS: &[(&str, &str, &str, bool)] = &[
     ("notch_ring", "TIMER OVER GAMES", "Shows itself when the time is up, also in a game", true),
     ("notch_beep", "TIMER SOUND", "When the time is up", true),
     ("notch_wheel", "WHEEL = LOUDNESS", "Turn the mouse wheel over it", true),
-    ("notch_full", "GONE IN GAMES", "And while a video fills the screen", true),
+    ("notch_stay", "STAYS IN GAMES", "The notch itself is always there, also while you play", false),
+    ("notch_bare", "NO BACKGROUND IN GAMES", "Only what is written and the faces, nothing dark behind", false),
+    ("k_nstay", "STAYS IN GAMES KEY", "The notch itself over your game, there or not", true),
     ("notch_big", "OVER BIG WINDOWS", "Off = it waits at the top edge, rest the mouse there", false),
     ("notch_follow", "FOLLOWS THE MOUSE", "Always on the screen your mouse is on", false),
     ("k_notch", "NOTCH KEY", "Opens and closes it, also in a game", true),
@@ -99,8 +103,9 @@ pub const OPTS: &[(&str, &str, &str, bool)] = &[
     ("k_nbat", "BATTERIES KEY", "Opens the notch with all your batteries", true),
     ("k_nmix", "VOLUME KEY", "Every program, over your game", true),
     ("notch_mixkeys", "ARROW KEYS", "Up, down = program, sides = sound", true),
-    ("notch_joy", "CONTROLLER BUTTON", "HOME opens it big. Arrows, X = silent", true),
+    ("notch_joy", "CONTROLLER BUTTON", "HOME opens it big. Stick = sides, arrows = loudness, X = silent", true),
     ("notch_joyonly", "HOME ONLY FOR THIS", "Steam and Xbox Game Bar leave it alone", true),
+    ("notch_joyshut", "CLOSE WHAT HOME OPENS", "Big Picture, Xbox and Game Bar go away again", true),
     ("notch_joysteam", "RESTART STEAM FOR IT", "Once, when no game runs", true),
     ("notch_joygame", "GAME WAITS MEANWHILE", "Your presses do not reach the game", true),
     ("notch_mixmouse", "FREE THE MOUSE", "When the game hides or holds it", true),
@@ -344,7 +349,7 @@ pub const OPTS: &[(&str, &str, &str, bool)] = &[
     ("ov_clock", "CLOCK", "The time, without leaving the game", false),
 ];
 /// Keys you can pick: their switch, where they are kept, name, at first (Alt 1 + Ctrl 2 + Shift 4, the key)
-pub const KEYS: [(&str, &str, &str, (u32, u32)); 40] = [("ov_key", "ov_hot", "BLOCK A GAME", (3, 79)), ("k_panel", "hk_panel", "PANEL + CLOCK", (3, 65)), ("k_apps", "hk_apps", "PANEL", (3, 80)),
+pub const KEYS: [(&str, &str, &str, (u32, u32)); 42] = [("ov_key", "ov_hot", "BLOCK A GAME", (3, 79)), ("k_panel", "hk_panel", "PANEL + CLOCK", (3, 65)), ("k_apps", "hk_apps", "PANEL", (3, 80)),
     ("k_clock", "hk_widget", "CLOCK", (3, 87)), ("k_desk", "hk_desk", "DESKTOP", (3, 68)), ("ov_flip", "ov_hotflip", "LAYOUT KEY", (3, 76)),
     ("k_tr", "hk_tr", "ON / OFF", (3, 84)), ("k_trall", "hk_trall", "WHOLE SCREEN", (3, 82)), ("k_trput", "hk_trput", "PLACES", (3, 90)),
     ("k_recap", "hk_recap", "LAST SUMMARY", (3, 83)), ("k_look", "hk_look", "NEXT STYLE", (3, 78)), ("k_spot", "hk_spot", "NEXT CORNER", (3, 67)), ("k_save", "hk_save", "SAVE A BACKUP", (3, 66)),
@@ -356,12 +361,13 @@ pub const KEYS: [(&str, &str, &str, (u32, u32)); 40] = [("ov_key", "ov_hot", "BL
     ("k_nbat", "hk_nbat", "BATTERIES", (3, 57)), ("k_nup", "hk_nup", "AUDIO LOUDER", (3, 33)), ("k_ndown", "hk_ndown", "AUDIO QUIETER", (3, 34)), ("k_nboard", "hk_nboard", "BOARD", (3, 56)), ("k_micv", "hk_micv", "NEXT VOICE", (3, 55)), ("k_nmix", "hk_nmix", "VOLUME", (3, 54)),
     ("k_todo", "hk_todo", "NEW TASK", (3, 53)),
     ("k_rep", "hk_rep", "NEW REPEAT", (3, 52)), ("k_clear", "hk_clear", "SEE-THROUGH", (3, 51)), ("k_mix", "hk_mix", "MIX THEMES", (3, 50)),
-    if crate::call::HERE { ("k_ncall", "hk_ncall", "CALL", (3, 49)) } else { ("", "", "", (0, 0)) }];
+    if crate::call::HERE { ("k_ncall", "hk_ncall", "CALL", (3, 49)) } else { ("", "", "", (0, 0)) },
+    if crate::call::HERE { ("k_ncallg", "hk_ncallg", "OVER GAMES", (3, 119)) } else { ("", "", "", (0, 0)) }, ("k_nstay", "hk_nstay", "STAYS IN GAMES", (3, 118))];
 /// The same keys by their full names, for the page with all of them: a new one needs its name here too
 pub const KEY_NAMES: [&str; KEYS.len()] = ["OVERLAY: BLOCK THIS GAME", "PANEL AND CLOCK", "PANEL", "CLOCK", "DESKTOP SWITCH", "OVERLAY: RINGS LAYOUT", "TRANSLATE: ON / OFF", "TRANSLATE: WHOLE SCREEN", "TRANSLATE: PLACES",
-    "SUMMARY OF YOUR LAST GAME", "OVERLAY: NEXT STYLE", "OVERLAY: NEXT CORNER", "SAVE A BACKUP", "BLOCK THIS GAME, 2ND KEYS", "TRANSLATE, 2ND KEYS", "NEON NOTCH", "NOTCH: FILE SHELF", "NOTCH: COPIED TEXTS", "NOTCH: SOUND", "NOTCH: TIMER", "NOTCH: MICROPHONE ON / OFF", "NOTCH: SOUND OUTPUT", crate::extra::KEY_NAME, "AUDIO: REPEAT", "AUDIO: SHUFFLE", "MIC FILTER: ON / OFF", "MIC FILTER: NEXT PRESET", "MIC FILTER: CANCEL LISTENING", "HEADPHONES: FILTER ON / OFF", "NOTCH: BATTERIES", "AUDIO: LOUDER", "AUDIO: QUIETER", "NOTCH: BOARD", "MIC FILTER: NEXT VOICE", "NOTCH: VOLUME OVER THE GAME", "TO DO: NEW TASK", "REPEAT: A NEW ONE", "TASKBAR: SEE-THROUGH", "MIX THEMES: ON / OFF", if crate::call::HERE { "NOTCH: CALL" } else { "" }];
+    "SUMMARY OF YOUR LAST GAME", "OVERLAY: NEXT STYLE", "OVERLAY: NEXT CORNER", "SAVE A BACKUP", "BLOCK THIS GAME, 2ND KEYS", "TRANSLATE, 2ND KEYS", "NEON NOTCH", "NOTCH: FILE SHELF", "NOTCH: COPIED TEXTS", "NOTCH: SOUND", "NOTCH: TIMER", "NOTCH: MICROPHONE ON / OFF", "NOTCH: SOUND OUTPUT", crate::extra::KEY_NAME, "AUDIO: REPEAT", "AUDIO: SHUFFLE", "MIC FILTER: ON / OFF", "MIC FILTER: NEXT PRESET", "MIC FILTER: CANCEL LISTENING", "HEADPHONES: FILTER ON / OFF", "NOTCH: BATTERIES", "AUDIO: LOUDER", "AUDIO: QUIETER", "NOTCH: BOARD", "MIC FILTER: NEXT VOICE", "NOTCH: VOLUME OVER THE GAME", "TO DO: NEW TASK", "REPEAT: A NEW ONE", "TASKBAR: SEE-THROUGH", "MIX THEMES: ON / OFF", if crate::call::HERE { "NOTCH: CALL" } else { "" }, if crate::call::HERE { "NOTCH: CALL OVER GAMES" } else { "" }, "NOTCH: STAYS IN GAMES"];
 /// The same again for a button that starts a program, like on a Stream Deck: Duskayde.exe --key block. Some games let no keys of such buttons through
-pub const KEY_WORDS: [&str; KEYS.len()] = ["block", "all", "panel", "clock", "desktop", "rings", "translate", "screen", "places", "summary", "style", "corner", "backup", "block2", "translate2", "notch", "shelf", "copied", "sound", "timer", "mic", "output", crate::extra::KEY_WORD, "repeat", "shuffle", "voice", "voice2", "voicex", "headphones", "batteries", "louder", "quieter", "board", "voicenext", "volume", "task", "newrepeat", "seethrough", "mix", if crate::call::HERE { "call" } else { "" }];
+pub const KEY_WORDS: [&str; KEYS.len()] = ["block", "all", "panel", "clock", "desktop", "rings", "translate", "screen", "places", "summary", "style", "corner", "backup", "block2", "translate2", "notch", "shelf", "copied", "sound", "timer", "mic", "output", crate::extra::KEY_WORD, "repeat", "shuffle", "voice", "voice2", "voicex", "headphones", "batteries", "louder", "quieter", "board", "voicenext", "volume", "task", "newrepeat", "seethrough", "mix", if crate::call::HERE { "call" } else { "" }, if crate::call::HERE { "callgame" } else { "" }, "stay"];
 /// Never get the overlay, until you say so
 pub const BLOCK: &str = "brave.exe|chrome.exe|msedge.exe|firefox.exe|opera.exe|discord.exe|claude.exe|steamwebhelper.exe|explorer.exe";
 
@@ -431,6 +437,17 @@ fn mend(dir: &Path) {
 }
 
 impl Store {
+    /// The clock was off and a theme's boxes on: nothing of it was there, so nothing comes now either
+    fn clock_alone(&mut self) {
+        if self.on("widget") || !(1..crate::themes::COUNT).any(|i| self.on(crate::themes::boxes(i))) { return; }
+        // what was mixed in for this theme, and for the usual look that may be on without its boxes
+        for m in [format!("mix{}", crate::themes::suit(self)), "mix0".into()] {
+            let Some(t) = self.set.get(&m) else { continue };
+            let l = t.split(' ').filter(|x| matches!(x.split(':').next(), Some("bar" | "wall" | "panel"))).collect::<Vec<_>>().join(" ");
+            self.set.insert(m, l);
+        }
+        for k in (1..crate::themes::COUNT).map(crate::themes::boxes).chain(["dk", "px_dial"]) { if self.on(k) { self.set.insert(k.into(), "0".into()); } }
+    }
     #[cfg(test)]
     pub fn empty() -> Store { Store { dir: PathBuf::new(), old: PathBuf::new(), set: HashMap::new(), playing: String::new() } }
     pub fn open(dir: PathBuf, docs: &Path) -> Store {
@@ -446,6 +463,11 @@ impl Store {
         // each style has a dark box of its own now: it starts as dark as the shared one was
         for (new, old) in [("ov_lbg", "ov_bg"), ("ov_mbg", "ov_bg"), ("ov_nlfade", "ov_lnfade")] {
             if let (false, Some(v)) = (s.set.contains_key(new), s.set.get(old).cloned()) { s.set.insert(new.into(), v); }
+        }
+        if s.set.remove("notch_full").is_some_and(|v| v == "0") { s.set.insert("notch_stay".into(), "1".into()); }
+        if !s.set.contains_key("clock_alone") { // until 1.1 the clock took the boxes of a theme with it: who had it off goes on without them
+            s.clock_alone();
+            s.set.insert("clock_alone".into(), "1".into());
         }
         crate::paint::from_before(&mut s);
         s.import_play();
@@ -927,4 +949,19 @@ mod ring_tests {
         assert_eq!(s.rings()[0].mid, "cpu_clock");
         let _ = fs::remove_dir_all(&s.dir);
     }
+}
+
+#[test]
+fn nothing_comes_up_by_itself() {
+    use crate::pixel::Pixel;
+    let mut s = Store::empty();
+    for (k, v) in [("widget", "0"), ("dk", "1"), ("px_dial", "1"), ("mix", "1"), (crate::themes::boxes(2), "1"), ("mix2", "todo:3 bar:4"), ("mix0", "todo:3")] { s.set.insert(k.into(), v.into()); }
+    assert!(Pixel::on(&s));
+    s.clock_alone();
+    assert!(!Pixel::on(&s) && s.text("mix2") == "bar:4");
+    // the usual look with its boxes: they were there without the clock, and stay
+    let mut s = Store::empty();
+    for (k, v) in [("widget", "0"), ("dk", "1")] { s.set.insert(k.into(), v.into()); }
+    s.clock_alone();
+    assert!(s.on("dk"));
 }

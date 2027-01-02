@@ -13,7 +13,8 @@ pub use isle::{at_first, colour_key, DESIGNS, NAVS, RIMS};
 pub use board::{usual, BIG, SMALL, TINY};
 #[path = "talk.rs"] mod talk;
 #[path = "mixer.rs"] mod mixer;
-use mixer::{Mixer, VOL};
+use mixer::{Mixer, MATE, VOL};
+pub use talk::OVER as CALLS;
 use talk::FACES;
 
 const HIGH: f32 = 34.0; // closed
@@ -32,7 +33,7 @@ const TOOLS: [(Tool, char, &str); 9] = [(Tool::Translate, '\u{E8C1}', "TRANSLATE
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub enum Hot { None, Page(usize), Pin, Back, Toggle, Next, Seek, Mute, Loud, Game(usize), Tool(Tool),
     File(usize), FileX(usize), All, Convert, Empty, Clip(usize), ClipX(usize), Forget, Prog(usize), ProgLoud(usize), Min(u32), Start, Reset, More, Less, Mic, Out, OutList, Dev(usize), Last, Again, Mixed, Side,
-    SongMute, SongLoud, Ago, Ahead, Cover, Focus, Break, Bat, Small(u8), Cal, CalBack, CalOn, CalNow, Gear, Vol(usize), VolName(usize), VolBar(usize), VolMore, CallGo, CallMic, CallEar, CallEnd }
+    SongMute, SongLoud, Ago, Ahead, Cover, Focus, Break, Bat, Small(u8), Cal, CalBack, CalOn, CalNow, Gear, Vol(usize), VolName(usize), VolBar(usize), VolMore, CallGo, CallMic, CallEar, CallEnd, CallSide(bool) }
 /// 4 to 6 open from TOOLS, 7 and 8 from HOME
 const CALL: usize = 11; // the call you are in
 const PAGES: [(&str, &str); 12] = [("", "HOME"), ("notch_games", "GAMES"), ("notch_tools", "TOOLS"), ("notch_shelf", "SHELF"), ("notch_sound", "SOUND"), ("notch_copy", "COPIED"), ("notch_timer", "TIMER"), ("notch_out", "OUTPUT"), extra::PAGE, ("notch_power", "DEVICES"), ("notch_board", "BOARD"), ("notch_call", "CALL")];
@@ -64,11 +65,13 @@ pub struct Notch {
     pub h: HWND, view: HWND, _target: Com, _root: Visual, shape: Visual, shell: Visual, shut: Visual, old: Visual, inner: Visual, mark: Visual, head: Visual, body: Visual, back: Visual, // old, back: what was there before, on its way out
     k: f32, screen: RECT, closed: f32, size: (f32, f32), speed: (f32, f32), moving: bool, leaving: bool, last: Instant, // screen scale, width when closed, the shape right now
     turn: f32, dir: f32, drew: usize, swap: f32, was_wide: f32, who: String, tab: Glide, marked: String, level: Glide, heat: Vec<(Hot, f32)>, pace: (u32, Option<Instant>, f32, f32), gaps: Vec<f32>, slow: (u32, usize, f32), // pages and news change softly; the light under the mouse; how evenly it moved
+    seat: Glide, calm: bool, bare: bool, // who stands first on the page of the call; it stays over a game and the mouse goes through it; nothing behind it there
     pub open: bool, pin: bool, inside: Option<Instant>, away: Option<Instant>, hot: Hot, page: usize,
     under: Under, shown: bool, forced: bool, edge: Option<Instant>, polls: u32, moves: bool,
     key: String, keyo: String, art: Option<(PathBuf, u32, Option<Com>)>, games: Vec<(App, Option<Com>)>, vol: Option<(f32, bool)>, down: Option<Hot>,
     next: Option<usize>, off: usize, files: Vec<PathBuf>, clips: Vec<String>, mix: Vec<Prog>, asked: Instant, pics: std::collections::HashMap<PathBuf, Com>, grab: Option<(f32, f32)>, said: Option<Instant>, dragged: bool, wave: Visual, bars: [f32; 5], waves: bool, high: f32, note: Option<Note>, ears: Option<Ears>, keyed: Option<Instant>, born: Instant, ends: Vec<String>, played: (f64, f64), counted: Option<Instant>, side: extra::Side,
-    kind: u8, dusk: bool, lev: f32, names: Vec<f32>, voices: Vec<(String, f32, f32)>, hush: Option<Instant>, faces: std::collections::HashMap<PathBuf, Option<Com>>, tint: Option<Color>, wash: Option<Com>, ear: (Visual, Visual), eared: String, went: (f32, f32), vol_page: Mixer, bats: Vec<crate::power::Dev>, told: Vec<String>, song: Option<Prog>, turns: f32, lasts: String, own: isle::Own, extra: bool, pitch: f32, first: f32, signs: bool, months: i32, // off: scrolled by this many
+    kind: u8, dusk: bool, lev: f32, names: Vec<f32>, voices: Vec<(String, f32, f32)>, hush: Option<Instant>, faces: std::collections::HashMap<PathBuf, Option<Com>>, tint: Option<Color>, wash: Option<Com>, ear: (Visual, Visual), eared: String, went: (f32, f32), vol_page: Mixer, bats: Vec<crate::power::Dev>, told: Vec<String>, song: Option<Prog>, turns: f32, lasts: String, own: isle::Own, extra: bool, pitch: f32, first: f32, signs: bool, months: i32, strip: bool, game: HWND, known: game::Known, heard: Vec<(String, Instant)>, // strip: your call over this game, heard: who talked last
+    // off: scrolled by this many
 }
 
 unsafe extern "system" fn proc(h: HWND, m: u32, wp: WPARAM, lp: LPARAM) -> LRESULT {
@@ -97,7 +100,7 @@ unsafe extern "system" fn proc(h: HWND, m: u32, wp: WPARAM, lp: LPARAM) -> LRESU
         crate::call::TOLD => p.notch_call(),
         CLIPBOARD => if p.s.on("notch_copy") { pocket::copied() },
         PAPER => if let Some(d) = crate::tune::test() { pocket::clip_add(std::fs::read_to_string(d.join("clip.txt")).unwrap_or_default()) },
-        WM_HOTKEY => p.notch_arrow(wp),
+        WM_HOTKEY => p.arrow_key(wp),
         WM_KEYDOWN => p.notch_typed(wp as u32),
         WM_MOUSEWHEEL => p.notch_wheel((wp >> 16) as i16 as f32 / 120.0),
         WM_CAPTURECHANGED => {}
@@ -169,7 +172,8 @@ impl Notch {
         let view = CreateWindowExW(WS_EX_NOREDIRECTIONBITMAP | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE | WS_EX_TRANSPARENT | WS_EX_LAYERED | WS_EX_TOPMOST, seen.as_ptr(), wide("Duskayde Notch View").as_ptr(), WS_POPUP, 0, 0, 10, 10, null_mut(), null_mut(), inst, null());
         SetLayeredWindowAttributes(view, 0, 255, LWA_ALPHA);
         let v = || g.visual();
-        let (root, shape, shell, mark, head, wave) = (v(), v(), v(), v(), v(), v());
+        let (mut root, shape, shell, mark, head, wave) = (v(), v(), v(), v(), v(), v());
+        g.fade(&mut root);
         let (mut shut, mut old, mut inner, mut body, mut back) = (v(), v(), v(), v(), v());
         for x in [&mut shut, &mut old, &mut inner, &mut body, &mut back] { g.fade(x) }
         shut.add(&wave);
@@ -190,11 +194,11 @@ impl Notch {
         media::TELL.store(h as isize, Relaxed);
         let now = Instant::now();
         Notch { h, view, _target, _root: root, shape, shell, shut, old, inner, mark, head, body, back, k: 1.0, screen: zeroed(), closed: 230.0, size: (230.0, 0.0), speed: (0.0, 0.0), moving: false, leaving: false, last: now,
-            turn: 1.0, dir: 1.0, drew: usize::MAX, swap: 1.0, was_wide: 230.0, who: String::new(), tab: Glide::new(0.0), marked: String::new(), level: Glide::new(0.0), heat: vec![], pace: (0, None, 0.0, 0.0), gaps: vec![], slow: (0, 0, 0.0), open: false, pin: false, inside: None, away: None, hot: Hot::None, page: 0,
+            turn: 1.0, dir: 1.0, seat: Glide::new(0.0), calm: false, bare: false, drew: usize::MAX, swap: 1.0, was_wide: 230.0, who: String::new(), tab: Glide::new(0.0), marked: String::new(), level: Glide::new(0.0), heat: vec![], pace: (0, None, 0.0, 0.0), gaps: vec![], slow: (0, 0, 0.0), open: false, pin: false, inside: None, away: None, hot: Hot::None, page: 0,
             under: Under::Free, shown: false, forced: false, edge: None, polls: 0, moves: false, key: String::new(), keyo: String::new(), art: None, games: vec![], vol: None, down: None,
             next: None, off: 0, files: vec![], clips: vec![], mix: vec![], asked: now, pics: Default::default(), grab: None, said: None, dragged: false,
             wave, bars: [0.0; 5], waves: false, high: HIGH, note: None, ears: None, keyed: None, born: now, ends: vec![], played: (0.0, 0.0), counted: None, side: extra::Side::new(),
-            kind: isle::built(s).0, dusk: isle::built(s).1, lev: 0.3, names: vec![], voices: vec![], hush: None, faces: Default::default(), tint: None, wash: None, ear, eared: String::new(), went: (0.0, 0.0), vol_page: Mixer::new(), bats: vec![], told: vec![], song: None, turns: 0.0, lasts: String::new(), own: isle::Own::of(s), extra: false, pitch: 80.0, first: 16.0, signs: false, months: 0 }
+            kind: isle::built(s).0, dusk: isle::built(s).1, lev: 0.3, names: vec![], voices: vec![], hush: None, faces: Default::default(), tint: None, wash: None, ear, eared: String::new(), went: (0.0, 0.0), vol_page: Mixer::new(), bats: vec![], told: vec![], song: None, turns: 0.0, lasts: String::new(), own: isle::Own::of(s), extra: false, pitch: 80.0, first: 16.0, signs: false, months: 0, strip: false, game: null_mut(), known: game::Known::new(), heard: vec![] }
     }
     pub unsafe fn close(&mut self) {
         self.vol_end();
@@ -213,7 +217,7 @@ impl Notch {
     fn form(&self, g: &Gfx) { g.form.set(if self.dusk { Form { look: crate::pixel::DUSK, dark: false } } else { Form::NONE }) }
     fn goal(&self) -> (f32, f32) { if self.leaving { (self.closed, 0.0) } else if self.open { (self.wide(), self.tall()) } else { (self.closed, self.high) } }
     /// Something in it moves: the main loop gives it one step per refresh of the screen
-    pub fn busy(&self) -> bool { (self.shown || self.leaving) && (self.moving || self.leaving || self.turn < 1.0 || self.swap < 1.0 || self.open && !(self.tab.still() && self.warm() && (self.page != 8 || self.side.still())) || self.note.is_some() && !self.level.still()) }
+    pub fn busy(&self) -> bool { (self.shown || self.leaving) && (self.moving || self.leaving || self.turn < 1.0 || self.swap < 1.0 || self.open && !(self.tab.still() && self.warm() && (self.page != 8 || self.side.still()) && (self.page != CALL || self.seat.still())) || self.note.is_some() && !self.level.still()) }
     /// The shape or what is written in it is on its way right now: nothing else may take long
     pub fn runs(&self) -> bool { (self.shown || self.leaving) && (self.moving || self.leaving || self.turn < 1.0 || self.swap < 1.0) }
     /// What the main loop did between two pictures
@@ -231,17 +235,20 @@ impl Notch {
         let (mid, flags) = (self.screen.left + self.screen.right, SWP_NOACTIVATE | SWP_NOREDRAW);
         let seen = |on: bool| if on { SWP_SHOWWINDOW } else { SWP_HIDEWINDOW };
         SetWindowPos(self.view, HWND_TOPMOST, (mid - vw) / 2, self.screen.top, vw, vh, flags | seen(self.shown || self.leaving));
-        SetWindowPos(self.h, HWND_TOPMOST, (mid - pw) / 2, self.screen.top + top, pw, ph, flags | seen(self.shown));
+        SetWindowPos(self.h, HWND_TOPMOST, (mid - pw) / 2, self.screen.top + top, pw, ph, flags | seen(self.shown && (self.open || !self.strip && !self.calm))); // over a game the mouse goes through it
     }
     /// Shape, light and the pictures in it, at this moment
     unsafe fn place(&self, g: &Gfx, s: &Store, t: Theme) {
         let (k, kind, w) = (self.k, shape_of(s), self.size.0);
         let (t, base) = (self.dye(t), self.base());
+        self._root.opacity(if self.strip && !self.open { s.num("notch_callseen", 90.0) / 100.0 } else { 1.0 });
         let h = self.size.1.max(base); // smaller than that: it goes up out of the screen
         let vw = self.sheet().0 as f32;
         let part = self.part();
         let rad = self.round(s, part);
         let up = if kind == 1 { 0.0 } else { rad }; // the upper corners of a notch lie above the screen
+        let bare = if self.bare && self.note.is_none() { soft(part * 3.0) } else { 1.0 }; // over a game without its background, open it has one
+        for v in [&self.shell, &self.ear.0, &self.ear.1] { v.opacity(bare) }
         let hang = if kind == 1 { ((PILL * k) as i32) as f32 } else { 0.0 };
         let gone = (base - self.size.1).max(0.0) / base * (base * k + hang);
         let left = if self.moving { (vw - w * k) / 2.0 } else { ((vw - w * k) / 2.0).round() };
@@ -307,8 +314,8 @@ impl Notch {
         let glides = self.grows() && !self.tab.still();
         self.tab.step(dt, if self.dusk { 13.0 } else { 20.0 });
         if glides && self.open && self.warm() { self.draw_open(g, s, t); }
-        let goes = self.open && self.page == 8 && !self.side.still();
-        if goes { self.side.step(dt) }
+        let goes = self.open && (self.page == 8 && !self.side.still() || self.page == CALL && !self.seat.still());
+        if goes { if self.page == 8 { self.side.step(dt) } else { self.seat.step(dt, 11.0) } }
         if self.open && self.warm() && goes { self.draw_open(g, s, t); }
         if self.open && !self.warm() {
             if self.hot != Hot::None && !self.heat.iter().any(|x| x.0 == self.hot) { self.heat.push((self.hot, 0.0)) }
@@ -414,7 +421,9 @@ impl Notch {
         let t = self.dye(t);
         g.face.set(self.font());
         self.form(g);
+        g.shade.set((self.bare && self.note.is_none()) as u8 as f32);
         let r = self.draw_shut_in(g, s, t);
+        g.shade.set(0.0);
         g.form.set(Form::NONE);
         g.face.set(""); r }
     unsafe fn draw_open(&mut self, g: &Gfx, s: &Store, t: Theme) -> bool {
@@ -429,8 +438,9 @@ impl Notch {
     }
     fn font(&self) -> &'static str { if self.kind == 0 { "" } else { isle::font() } }
     unsafe fn draw_shut_in(&mut self, g: &Gfx, s: &Store, t: Theme) -> bool {
-        if self.note.as_ref().is_some_and(|n| Instant::now() < n.till) && !self.open { return self.draw_note(g, s, t); }
+        if self.note.as_ref().is_some_and(|n| Instant::now() < n.till && (self.under != Under::Full || n.force || s.on("notch_notegame"))) && !self.open { return self.draw_note(g, s, t); }
         self.note = None;
+        if self.strip { return self.strip_draw(g, s, t); }
         if self.kind > 0 { return self.isle_shut(g, s, t); }
         let bat = crate::power::lowest(&self.bats).filter(|_| s.on("notch_batring")).cloned();
         let song = media::now().filter(|m| media::on(s) && m.plays);
@@ -582,6 +592,7 @@ impl Notch {
         if self.has(s, "files") { let l = pocket::files(); if l != self.files { pocket::make_pics(self.h, PICS, l.clone()); self.files = l } }
         if self.has(s, "copy") { self.clips = pocket::clips() }
         self.vol_page.call = self.page == VOL && s.on("notch_callvol") && talk::live(s);
+        if self.page == VOL || self.page == CALL { self.mates_from() }
         match self.page {
             3 => { let l = pocket::files(); if l != self.files { pocket::make_pics(self.h, PICS, l.clone()); self.files = l } }
             4 | VOL => {
@@ -627,7 +638,7 @@ impl Notch {
         let states: Vec<_> = TOOLS.iter().map(|x| on(x.0)).collect();
         let heard = song.as_ref().map(|m| (m.title.clone(), m.by.clone(), m.plays, mins(m.at), m.turn, m.long as i64, m.again, m.mixed));
         let small: Vec<_> = if self.page == 0 { self.quick(s, line.is_some()).into_iter().filter_map(|h| match h { Hot::Small(i) => Some(self.says(i)), _ => None }).collect() } else { vec![] };
-        let key = match self.page { VOL => self.vol_key(), CALL => self.call_key(), 10 => format!("{heard:?}{}{}", self.board_key(s), self.dragged), 8 => format!("{heard:?}{}", self.side.key()), 7 => format!("{:?}", self.ears), 0 => format!("{small:?}{}{heard:?}{cards:?}{line:?}{:?}{:?}{:?}{}{:?}", self.extra, self.song, self.ears, self.played, self.pics.len(), self.vol.map(|v| ((v.0 * 100.0).round() as i32, v.1))), 1 => format!("{:?}", self.games.iter().map(|x| &x.0.file).collect::<Vec<_>>()), 3 => format!("{:?}{}{}", self.files, self.pics.len(), self.dragged), 4 => format!("{:?}{}", self.mix, self.pics.len()), 5 => format!("{folded:?}{}{said}", self.clips.len()),
+        let key = match self.page { VOL => self.vol_key(), CALL => format!("{}{:.3}", self.call_key(), self.seat.v), 10 => format!("{heard:?}{}{}", self.board_key(s), self.dragged), 8 => format!("{heard:?}{}", self.side.key()), 7 => format!("{:?}", self.ears), 0 => format!("{small:?}{}{heard:?}{cards:?}{line:?}{:?}{:?}{:?}{}{:?}", self.extra, self.song, self.ears, self.played, self.pics.len(), self.vol.map(|v| ((v.0 * 100.0).round() as i32, v.1))), 1 => format!("{:?}", self.games.iter().map(|x| &x.0.file).collect::<Vec<_>>()), 3 => format!("{:?}{}{}", self.files, self.pics.len(), self.dragged), 4 => format!("{:?}{}", self.mix, self.pics.len()), 5 => format!("{folded:?}{}{said}", self.clips.len()),
             6 => format!("{}{}{}{:?}", face(tm.left()), tm.runs(), tm.total, pocket::round()), _ => format!("{states:?}") };
         if !s.on("motion") { self.heat = if self.hot == Hot::None { vec![] } else { vec![(self.hot, 1.0)] } }
         let warmth: Vec<_> = self.heat.iter().map(|x| (x.0, (x.1 * 50.0) as i32)).collect();
@@ -675,7 +686,8 @@ impl Notch {
             for (h, r) in &spots {
                 if matches!(h, Hot::Page(_) | Hot::Pin | Hot::Bat | Hot::Gear) != head { continue; }
                 if self.page == 10 && !head && self.board_hot(p, t, *h, r, q(*h)) { continue; }
-                if matches!(h, Hot::CallGo | Hot::CallMic | Hot::CallEar | Hot::CallEnd) { self.call_button(p, *h, r, q(*h), t); continue; }
+                if matches!(h, Hot::CallGo | Hot::CallMic | Hot::CallEar | Hot::CallEnd | Hot::CallSide(_)) { self.call_button(p, *h, r, q(*h), t); continue; }
+                if matches!(h, Hot::Vol(_) | Hot::VolBar(_)) { continue; } // drawn with the faces
                 if let Hot::Small(i) = h { self.draw_small(p, *i, r, q(*h), t); continue; }
                 if !head && (self.kind > 0 && self.page == 0 || matches!(h, Hot::Ago | Hot::Ahead | Hot::Cover)) && self.isle_hot(p, s, t, *h, r, q(*h), &song) { continue; }
                 match *h {
@@ -939,7 +951,7 @@ impl Panel {
     unsafe fn with(&mut self, f: impl FnOnce(&mut Panel, &mut Notch)) { if let Some(mut n) = self.notch.take() { f(self, &mut n); self.notch = Some(n) } }
 
     /// Twice a second: may it be there, on which screen, anything new in it
-    pub unsafe fn notch_step(&mut self, _: Option<&Front>) {
+    pub unsafe fn notch_step(&mut self, f: Option<&Front>) {
         self.notch_there();
         crate::joy::follow(&mut self.s);
         self.with(|p, n| {
@@ -963,7 +975,17 @@ impl Panel {
             if !power { n.bats.clear() } else if n.bats.is_empty() { n.bats = crate::power::now() }
             let fresh = k != n.k;
             n.k = k;
-            n.under = under(POINT { x: (q.left + q.right) / 2, y: q.top + 6 }, &q);
+            n.under = if let Some(f) = f.filter(|f| f.full && p.testing) { let _ = f; Under::Full } else { under(POINT { x: (q.left + q.right) / 2, y: q.top + 6 }, &q) };
+            // your call over the game you play; it stays while you look at the other screen
+            let (calls, stay) = (talk::live(s) && s.on("notch_callgame"), s.on("notch_stay"));
+            if n.under != Under::Full || !calls && !stay { n.game = null_mut() }
+            else if let Some(f) = f.filter(|f| f.full && f.screen.left == q.left && f.screen.top == q.top) { n.game = if n.known.game(s, f) { f.hwnd } else { null_mut() } }
+            let game = !n.game.is_null() && IsWindow(n.game) != 0;
+            let strip = game && calls && !(stay && n.strip_who(s).is_empty()); // the call goes before the notch itself
+            let (calm, bare) = (game && stay && !strip, game && s.on("notch_bare"));
+            if bare != n.bare { for v in [&mut n.shell, &mut n.ear.0, &mut n.ear.1] { if bare { p.g.fade(v) } else { v.solid() } } } // only then it costs the graphics card anything
+            if (strip, bare) != (n.strip, n.bare) { (n.strip, n.bare) = (strip, bare); n.key.clear() }
+            let fresh = std::mem::replace(&mut n.calm, calm) != calm || fresh;
             let rung = pocket::TIMER.lock().unwrap().check();
             if rung && s.on("notch_focus") { pocket::round_next(s.num("notch_fmin", 25.0) as f64, s.num("notch_bmin", 5.0) as f64) }
             if s.on("notch_songnote") && media::on(s) { // another song
@@ -974,18 +996,18 @@ impl Panel {
             let l = loads::now();
             n.ends.retain(|e| l.iter().any(|x| x.done && x.name == *e));
             for x in l.iter().filter(|x| x.done) { if !n.ends.contains(&x.name) { n.ends.push(x.name.clone()); if s.on("notch_down") { n.say(s, '\u{E896}', x.name.clone(), "DOWNLOADED".into(), None, false, false) } } }
-            let show = n.note.as_ref().is_some_and(|x| Instant::now() < x.till && (x.force || n.under != Under::Full || s.on("notch_notegame"))) || n.forced || n.open || rings && s.on("notch_ring") || match n.under { Under::Free => true, Under::Big => s.on("notch_big"), Under::Full => !s.on("notch_full") };
+            let show = n.note.as_ref().is_some_and(|x| Instant::now() < x.till && (x.force || n.under != Under::Full || s.on("notch_notegame"))) || n.forced || n.open || rings && s.on("notch_ring") || match n.under { Under::Free => true, Under::Big => s.on("notch_big"), Under::Full => n.calm || n.strip && !n.strip_who(s).is_empty() };
             let slim = !show && n.under == Under::Big;
             let was = std::mem::replace(&mut n.shown, show);
             if show && !was { if !n.leaving { (n.size, n.speed) = ((n.closed, 0.0), (0.0, 0.0)) } n.leaving = false } // comes down from the edge
             readings::NOTCH.store(show && (s.on("notch_use") || n.open || ["notch_cl", "notch_cr"].iter().any(|k| matches!(s.text(k), "cpu" | "gpu" | "ram" | "net"))), Relaxed);
             loads::NOTCH.store(show && s.on("notch_down"), Relaxed);
-            media::want(s, show);
+            media::want(s, show && (n.open || !n.strip));
             crate::ytm::ON.store(s.on("notch_modes"), Relaxed);
             if n.open && n.vol.is_some() && !matches!(n.down, Some(Hot::Loud | Hot::VolBar(0))) { n.vol = media::volume() }
             if show || n.key.is_empty() {
                 let mut new = n.draw_shut(&p.g, s, p.tt[NOTCH]);
-                let look = format!("{kind} {} {:?}{:?}{:?} {} {} {:?}{:?}", if dusk { n.dye(p.tt[NOTCH]); crate::dusk::mark() } else { String::new() }, n.own, n.tint, p.tt[NOTCH].bg, shape_of(s), s.num("notch_dark", 100.0), p.tt[NOTCH].red, p.tt[NOTCH].steel);
+                let look = format!("{bare}{} {kind} {} {:?}{:?}{:?} {} {} {:?}{:?}", n.note.is_some(), if dusk { n.dye(p.tt[NOTCH]); crate::dusk::mark() } else { String::new() }, n.own, n.tint, p.tt[NOTCH].bg, shape_of(s), s.num("notch_dark", 100.0), p.tt[NOTCH].red, p.tt[NOTCH].steel);
                 if n.open { new |= n.draw_open(&p.g, s, p.tt[NOTCH]) }
                 if show && !was { n.begin(&p.g, s, p.tt[NOTCH]) } else if fresh || p.notch_look != look { if !n.moving { n.size = n.goal() } if n.kind == 1 { n.isle_ears(&p.g, s.num("notch_dark", 100.0) / 100.0, p.tt[NOTCH]) } n.window(s); n.place(&p.g, s, p.tt[NOTCH]); new = true }
                 p.notch_look = look;
@@ -1011,7 +1033,7 @@ impl Panel {
                 (n.drew, n.turn, n.swap) = (usize::MAX, 1.0, 1.0);
                 n.heat.clear();
                 n.page = n.next.take().unwrap_or(if talk::live(&p.s) && p.s.on("notch_callfirst") { CALL } else { (p.s.num("notch_page", 0.0) as usize).min(CALL) });
-                n.months = 0;
+                (n.months, n.seat) = (0, Glide::new(0.0));
                 if n.page == 9 { crate::power::hurry() }
                 if n.page == 8 && !n.pin && media::now().is_none() { n.page = 0 }
                 if n.page != VOL && pocket::timer().rings() { n.page = 6; pocket::TIMER.lock().unwrap().hush() }
@@ -1108,6 +1130,7 @@ impl Panel {
         match hit {
             Hot::None | Hot::Loud | Hot::SongLoud | Hot::ProgLoud(_) | Hot::All => return,
             Hot::Vol(_) | Hot::VolName(_) | Hot::VolBar(_) | Hot::VolMore => { if hit == Hot::VolMore { self.play(Ev::Tab) } self.with(|_, n| { n.vol_click(hit); }) }
+            Hot::CallSide(on) => { self.play(Ev::Tab); self.with(|p, n| { n.seat_go(on, p.s.on("motion")); n.last = Instant::now() }) }
             Hot::CallGo | Hot::CallMic | Hot::CallEar | Hot::CallEnd => {
                 use crate::call::{ask, now, Do};
                 let n = now();
@@ -1177,6 +1200,7 @@ impl Panel {
         self.with(|p, n| {
             if n.open && matches!(n.hot, Hot::Cal | Hot::CalBack | Hot::CalOn | Hot::CalNow) { n.months += if by > 0.0 { -1 } else { 1 }; if n.draw_open(&p.g, &p.s, p.tt[NOTCH]) { p.g.commit() } return; }
             if n.open && n.page == VOL { n.vol_wheel(by); if n.draw_open(&p.g, &p.s, p.tt[NOTCH]) { p.g.commit() } return; }
+            if let (true, CALL, Hot::Vol(i) | Hot::VolBar(i)) = (n.open, n.page, n.hot) { n.more(i, by); if n.draw_open(&p.g, &p.s, p.tt[NOTCH]) { p.g.commit() } return; }
             if n.open && matches!(n.page, 3..=7 | 9) { // here the wheel belongs to the page
                 match (n.page, n.hot) {
                     (6, _) => pocket::TIMER.lock().unwrap().more(by.signum() as f64),

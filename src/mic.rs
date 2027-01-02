@@ -400,6 +400,13 @@ pub fn undo(k: &Kit) -> bool {
     let Some((t, u)) = read_any(&f) else { return false };
     write_any(&f, &without(&t), u)
 }
+/// The filter itself, when nothing leads to it any more
+pub fn file_gone(k: &Kit) { 
+    let (Some(c), false) = (&k.cfg, used(k)) else { return };
+    let _ = fs::remove_file(c.join(FILE));
+    for o in fs::read_dir(c.join(sys!())).into_iter().flatten().flatten() { let n = o.file_name().to_string_lossy().to_string(); if n.starts_with(concat!(sys_low!(), "_mic_")) && n.ends_with(".dll") { let _ = fs::remove_file(o.path()); } }
+    let _ = fs::remove_dir(c.join(sys!())); // only when empty
+}
 /// A Device line with the number this microphone had before: the new one. Everything else stays letter for letter
 fn renumber(t: &str, m: &Mic, all: &[String]) -> String {
     t.split_inclusive('\n').map(|l| {

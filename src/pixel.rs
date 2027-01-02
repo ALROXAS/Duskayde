@@ -623,28 +623,28 @@ fn below(l: &[RECT], gap: i32) -> Vec<i32> {
 
 impl Pixel {
     pub fn on(s: &Store) -> bool { ALL.iter().any(|a| Self::shown(s, a.0).is_some()) }
-    /// The look of the theme that is on; None = its boxes are on but the clock is not, so there are none
-    pub fn base(s: &Store) -> Option<u8> { match OWN.iter().position(|k| s.on(k)).map(|i| i as u8 + 2).or(s.on("px").then_some(DOTS)) { Some(l) => s.on("widget").then_some(l), None => Some(ROUND) } }
+    /// The look of the theme that is on
+    pub fn base(s: &Store) -> u8 { OWN.iter().position(|k| s.on(k)).map(|i| i as u8 + 2).or(s.on("px").then_some(DOTS)).unwrap_or(ROUND) }
     /// The clock: out of which look; ROUND = the usual one (widget.rs)
     fn clock(s: &Store, base: u8) -> u8 { crate::mix::chosen(s, "time").map_or(base, crate::mix::look) }
     /// Is this box there, and in which look: that of the theme, or the one you mixed in
     pub fn shown(s: &Store, kind: Kind) -> Option<u8> {
-        let base = Self::base(s)?;
+        let base = Self::base(s);
         let clock = Self::clock(s, base);
         if kind == Kind::Time { return (clock != ROUND && s.on("widget")).then_some(clock); }
         if !s.on(ALL[kind as usize].1) { return None; }
         let mine = crate::mix::chosen(s, crate::mix::PIECES[crate::mix::piece(kind)].id).map(crate::mix::look);
         let there = base != ROUND || s.on("dk");
         match kind {
-            Kind::Pc => match mine { Some(l) if l != ROUND => Some(l), _ if clock == ROUND || !s.on("widget") => None, _ => Some(if base == ROUND || mine.is_some() { clock } else { base }) }, // the usual clock has them already
-            Kind::Sky => mine.or(if clock == DOTS && s.on("widget") || !there { None } else if base == DOTS { Some(clock) } else { Some(base) }), // the clock of PIXEL has it already
+            Kind::Pc => match mine { Some(l) if l != ROUND => Some(l), _ if !s.on("widget") => (base != ROUND).then_some(base), _ if clock == ROUND => None, _ => Some(if base == ROUND || mine.is_some() { clock } else { base }) }, // the usual clock has them already
+            Kind::Sky => mine.or(if clock == DOTS && s.on("widget") || !there { None } else if base == DOTS { (clock != DOTS).then_some(clock) } else { Some(base) }), // the clock of PIXEL has it already
             Kind::Fire => mine.or((base == EMBER).then_some(EMBER)),
             Kind::Dial => mine.or(Some(if base >= EMBER { base } else { PANE })),
             _ => mine.or(there.then_some(base)),
         }
     }
     pub fn sky_in_clock(s: &Store) -> bool { s.on("px_wx") && Self::shown(s, Kind::Time) == Some(DOTS) && Self::shown(s, Kind::Sky).is_none() }
-    pub fn clock_has_readings(s: &Store) -> bool { s.on("widget") && Self::base(s).is_some() && Self::shown(s, Kind::Time).is_none() && Self::shown(s, Kind::Pc).is_none() }
+    pub fn clock_has_readings(s: &Store) -> bool { s.on("widget") && Self::shown(s, Kind::Time).is_none() && Self::shown(s, Kind::Pc).is_none() }
     pub fn of(&mut self, h: HWND) -> Option<&mut Bit> { self.l.iter_mut().find(|b| b.h == h) }
     pub unsafe fn new(base: u8) -> Pixel { Pixel { l: vec![], base, taken: vec![] } }
     /// Every box there or not, as the settings say

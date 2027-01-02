@@ -124,6 +124,8 @@ fn again(r: &Path, m: &mut Mind, dir: &Path) {
     if did { *NEW.lock().unwrap() = Some("Steam no longer opens on it") }
 }
 
+/// Big Picture goes, Steam stays: its own address for that
+pub fn small() { if let Some(r) = root() { steam(&r, "steam://close/bigpicture") } }
 /// As the settings say
 pub fn follow(s: &Store, on: bool) {
     WANT.store(on, Relaxed);

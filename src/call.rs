@@ -14,16 +14,18 @@ const BACK: &str = "http://127.0.0.1"; // stands in the app on Discord's page; n
 const SCOPES: &str = r#"["rpc","rpc.voice.read","rpc.voice.write"]"#;
 
 #[derive(Clone, PartialEq, Debug, Default)]
-pub struct Who { pub id: String, pub name: String, pub face: String, pub talks: bool, pub mute: bool, pub deaf: bool }
+pub struct Who { pub id: String, pub name: String, pub face: String, pub talks: bool, pub mute: bool, pub deaf: bool, pub vol: u16, pub quiet: bool, pub set: Option<Instant> } // vol, quiet: how loud they are for you, 0 - 200; set: you just changed it here
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub enum Link { Off, Ask, Asking, Bad(&'static str), Away, On }
 #[derive(Clone, PartialEq, Debug)]
-pub struct State { pub link: Link, pub room: Option<String>, pub name: String, pub l: Vec<Who>, pub mute: bool, pub deaf: bool }
+pub struct State { pub link: Link, pub room: Option<String>, pub name: String, pub l: Vec<Who>, pub mute: bool, pub deaf: bool, pub me: String }
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub enum Do { Connect, Mute, Deaf, Leave }
 
-static NOW: Mutex<State> = Mutex::new(State { link: Link::Off, room: None, name: String::new(), l: vec![], mute: false, deaf: false });
+static NOW: Mutex<State> = Mutex::new(State { link: Link::Off, room: None, name: String::new(), l: vec![], mute: false, deaf: false, me: String::new() });
 static DO: Mutex<Vec<Do>> = Mutex::new(vec![]);
+/// How loud somebody shall be: only the newest wish for each one goes out
+static LOUD: Mutex<Vec<(String, u16, bool)>> = Mutex::new(vec![]);
 /// Who came and who went, for a word in the notch
 static NEWS: Mutex<Vec<(String, bool)>> = Mutex::new(vec![]);
 static WANT: AtomicBool = AtomicBool::new(false);
@@ -37,6 +39,13 @@ pub fn now() -> State { NOW.lock().unwrap().clone() }
 pub fn inside() -> bool { let n = NOW.lock().unwrap(); n.link == Link::On && n.room.is_some() }
 pub fn news() -> Vec<(String, bool)> { std::mem::take(&mut *NEWS.lock().unwrap()) }
 pub fn ask(d: Do) { DO.lock().unwrap().push(d) }
+/// One of the others louder or quieter, for you alone, like the slider in Discord
+pub fn loud(id: &str, vol: u16, quiet: bool) {
+    let vol = vol.min(200);
+    if let Some(x) = NOW.lock().unwrap().l.iter_mut().find(|x| x.id == id) { (x.vol, x.quiet, x.set) = (vol, quiet, Some(Instant::now())) }
+    let mut l = LOUD.lock().unwrap();
+    match l.iter_mut().find(|x| x.0 == id) { Some(x) => (x.1, x.2) = (vol, quiet), None => l.push((id.into(), vol, quiet)) }
+}
 fn tell() { unsafe { PostMessageW(WIN.load(Relaxed) as *mut _, TOLD, 0, 0); } }
 fn change(f: impl FnOnce(&mut State)) { let other = { let mut n = NOW.lock().unwrap(); let old = n.clone(); f(&mut n); *n != old }; if other { tell() } }
 fn link(l: Link) { change(|n| { if l != Link::On { n.room = None; n.l.clear() } n.link = l }) }
@@ -216,7 +225,13 @@ fn who(j: &J) -> Who {
     let (u, v) = (j.get("user"), j.get("voice_state"));
     let on = |k: &str| v.get(k).num() > 0.0;
     let name = [j.get("nick").str(), u.get("global_name").str(), u.get("username").str()].into_iter().find(|x| !x.is_empty()).unwrap_or("?");
-    Who { id: u.get("id").str().into(), name: name.into(), face: u.get("avatar").str().into(), talks: false, mute: on("mute") || on("self_mute"), deaf: on("deaf") || on("self_deaf") }
+    Who { id: u.get("id").str().into(), name: name.into(), face: u.get("avatar").str().into(), talks: false, mute: on("mute") || on("self_mute"), deaf: on("deaf") || on("self_deaf"),
+        vol: if let J::N(n) = j.get("volume") { n.clamp(0.0, 200.0).round() as u16 } else { 100 }, quiet: j.get("mute").num() > 0.0, set: None }
+}
+/// The same one, told anew: they still talk if they did, and what you changed a moment ago is not undone by an older word
+fn anew(old: &Who, x: Who) -> Who {
+    let mine = old.set.is_some_and(|t| t.elapsed().as_millis() < 1500);
+    Who { talks: old.talks && !x.mute, vol: if mine { old.vol } else { x.vol }, quiet: if mine { old.quiet } else { x.quiet }, set: old.set.filter(|_| mine), ..x }
 }
 /// What Discord tells changes what we know
 fn hear(s: &mut State, j: &J, news: &mut Vec<(String, bool)>) {
@@ -229,7 +244,7 @@ fn hear(s: &mut State, j: &J, news: &mut Vec<(String, bool)>) {
             if room.is_empty() { (s.room, s.l) = (None, vec![]); return; }
             let was = std::mem::take(&mut s.l);
             (s.room, s.name) = (Some(room.into()), d.get("name").str().into());
-            s.l = d.get("voice_states").arr().iter().map(who).filter(|x| !x.id.is_empty()).map(|x| Who { talks: was.iter().any(|o| o.id == x.id && o.talks), ..x }).collect();
+            s.l = d.get("voice_states").arr().iter().map(who).filter(|x| !x.id.is_empty()).map(|x| match was.iter().find(|o| o.id == x.id) { Some(o) => anew(o, x), None => x }).collect();
         }
         ("GET_VOICE_SETTINGS" | "SET_VOICE_SETTINGS", _) | (_, "VOICE_SETTINGS_UPDATE") => {
             for (k, v) in d.obj() { if let J::N(n) = v { match k.as_str() { "mute" => s.mute = *n > 0.0, "deaf" => s.deaf = *n > 0.0, _ => {} } } }
@@ -237,7 +252,7 @@ fn hear(s: &mut State, j: &J, news: &mut Vec<(String, bool)>) {
         ("DISPATCH", "VOICE_STATE_CREATE" | "VOICE_STATE_UPDATE") => {
             let x = who(d);
             if x.id.is_empty() { return; }
-            match s.l.iter_mut().find(|o| o.id == x.id) { Some(o) => *o = Who { talks: o.talks && !x.mute, ..x }, None => { news.push((x.name.clone(), true)); s.l.push(x) } }
+            match s.l.iter_mut().find(|o| o.id == x.id) { Some(o) => *o = anew(o, x), None => { news.push((x.name.clone(), true)); s.l.push(x) } }
         }
         ("DISPATCH", "VOICE_STATE_DELETE") => { let x = who(d); if let Some(i) = s.l.iter().position(|o| o.id == x.id) { news.push((s.l.remove(i).name, false)) } }
         ("DISPATCH", "SPEAKING_START" | "SPEAKING_STOP") => { let u = d.get("user_id").str(); if let Some(o) = s.l.iter_mut().find(|o| o.id == u) { o.talks = evt == "SPEAKING_START" } }
@@ -255,10 +270,20 @@ fn serve(dir: &Path, p: &mut Pipe, mut key: Key) -> End {
         if me.get("evt").str() == "ERROR" { return End::Refused; }
     }
     let mine = me.get("data").get("user").get("id").str().to_string();
+    change(|s| s.me = mine.clone());
+    LOUD.lock().unwrap().clear();
     for (c, e) in [("SUBSCRIBE", "VOICE_CHANNEL_SELECT"), ("SUBSCRIBE", "VOICE_SETTINGS_UPDATE"), ("GET_VOICE_SETTINGS", ""), ("GET_SELECTED_VOICE_CHANNEL", "")] { if p.cmd(c, "{}", e).is_none() { return End::Gone; } }
     link(Link::On);
     let mut room: Option<String> = None;
+    let mut sent = Instant::now();
     while wanted() {
+        if sent.elapsed().as_millis() >= 50 { // a slider on its way: some 20 words a second are enough
+            for (id, v, q) in std::mem::take(&mut *LOUD.lock().unwrap()) {
+                if id.is_empty() || !id.bytes().all(|b| b.is_ascii_digit()) { continue; }
+                p.cmd("SET_USER_VOICE_SETTINGS", &format!(r#"{{"user_id":"{id}","volume":{v},"mute":{q}}}"#), "");
+                sent = Instant::now();
+            }
+        }
         for d in std::mem::take(&mut *DO.lock().unwrap()) {
             let n = now();
             match d {
@@ -270,6 +295,12 @@ fn serve(dir: &Path, p: &mut Pipe, mut key: Key) -> End {
         }
         let j = match p.recv(if room.is_some() { 25 } else { 250 }) { Ok(Some(j)) => j, Ok(None) => continue, Err(()) => return End::Gone };
         if j.get("evt").str() == "VOICE_CHANNEL_SELECT" && j.get("cmd").str() == "DISPATCH" { p.cmd("GET_SELECTED_VOICE_CHANNEL", "{}", ""); continue; }
+        if j.get("evt").str() == "ERROR" && j.get("cmd").str() == "SET_USER_VOICE_SETTINGS" { // not done: show again how it really is
+            wrote(dir, &format!("call: loudness of somebody, Discord says {} {}", j.get("data").get("code").num(), j.get("data").get("message").str()));
+            for x in &mut NOW.lock().unwrap().l { x.set = None }
+            p.cmd("GET_SELECTED_VOICE_CHANNEL", "{}", "");
+            continue;
+        }
         let mut news = vec![];
         change(|s| hear(s, &j, &mut news));
         let n = now();
@@ -311,7 +342,7 @@ fn face(dir: &Path, x: &Who) {
 #[cfg(test)]
 mod tests {
     use super::*;
-    fn empty() -> State { State { link: Link::On, room: None, name: String::new(), l: vec![], mute: false, deaf: false } }
+    fn empty() -> State { State { link: Link::On, room: None, name: String::new(), l: vec![], mute: false, deaf: false, me: String::new() } }
     #[test]
     fn a_call_as_discord_tells_it() {
         let (mut s, mut n) = (empty(), vec![]);
@@ -333,6 +364,20 @@ mod tests {
         h(&mut s, r#"{"cmd":"GET_SELECTED_VOICE_CHANNEL","data":null}"#.into());
         assert!(s.room.is_none() && s.l.is_empty());
         assert_eq!(n, [("Three".to_string(), true), ("u2".to_string(), false)]);
+    }
+    #[test]
+    fn how_loud_somebody_is() {
+        let (mut s, mut n) = (empty(), vec![]);
+        let one = |v: &str| format!(r#"{{"nick":"A",{v}"voice_state":{{}},"user":{{"id":"2","username":"a"}}}}"#);
+        let say = |s: &mut State, n: &mut Vec<_>, v: &str| hear(s, &json(&format!(r#"{{"cmd":"DISPATCH","evt":"VOICE_STATE_UPDATE","data":{}}}"#, one(v))), n);
+        say(&mut s, &mut n, r#""volume":140,"mute":true,"#);
+        assert_eq!((s.l[0].vol, s.l[0].quiet), (140, true));
+        s.l[0].vol = 60; s.l[0].set = Some(Instant::now());
+        say(&mut s, &mut n, r#""volume":140,"mute":true,"#);
+        assert_eq!(s.l[0].vol, 60, "what you just did is newer");
+        s.l[0].set = None;
+        say(&mut s, &mut n, "");
+        assert_eq!((s.l[0].vol, s.l[0].quiet), (100, false));
     }
     #[test]
     fn the_key_is_locked_and_opens_again() {

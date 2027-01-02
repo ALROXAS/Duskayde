@@ -113,7 +113,6 @@ TIMER SOUND	صوت المؤقت
 When the time is up	عند انتهاء الوقت
 WHEEL = LOUDNESS	العجلة = مستوى الصوت
 Turn the mouse wheel over it	حرّك عجلة الماوس فوقه
-GONE IN GAMES	يختفي في الألعاب
 And while a video fills the screen	وعندما يملأ فيديو الشاشة
 OVER BIG WINDOWS	فوق النوافذ الكبيرة
 Off = it waits at the top edge, rest the mouse there	إيقاف = ينتظر عند الحافة العليا، ضع الماوس هناك
@@ -145,7 +144,7 @@ Every program, over your game	كل برنامج، فوق لعبتك
 ARROW KEYS	أزرار الأسهم
 Up, down = program, sides = sound	أعلى وأسفل = البرنامج، الجانبان = الصوت
 CONTROLLER BUTTON	زر يد التحكم
-HOME opens it big. Arrows, X = silent	زر HOME يفتحه كبيراً. الأسهم، X = كتم
+HOME opens it big. Stick = sides, arrows = loudness, X = silent	زر HOME يفتحه. العصا = يمين ويسار، الأسهم = الصوت، X = كتم
 HOME ONLY FOR THIS	زر HOME لهذا فقط
 Steam and Xbox Game Bar leave it alone	لا يستخدمه Steam ولا Xbox Game Bar
 RESTART STEAM FOR IT	إعادة تشغيل Steam لأجله
@@ -2692,8 +2691,76 @@ Discord closed	Discord انغلق
 Discord did not answer	Discord لم يرد
 You or Discord said no	لم تتم الموافقة في Discord
 Discord did not let us in	Discord لم يسمح بالدخول
+CALL OVER GAMES	المكالمة فوق الألعاب
+Stays at the top while you play: who talks, who is silent	تثبت فوق وأنت تلعب: من يتكلم ومن ساكت
+CALL OVER GAMES KEY	زر المكالمة فوق الألعاب
+Takes it away and brings it back	يخفيها ويرجعها
+NOTCH: CALL OVER GAMES	النوتش: المكالمة فوق الألعاب
+OVER GAMES	فوق الألعاب
+FACES + NAMES	صور وأسماء
+FACES ONLY	صور فقط
+ONLY WHO TALKS	من يتكلم فقط
+HOW CLEAR	الوضوح
+Nobody else is in it yet	لا أحد غيرك فيها الآن
 NEW THEME: AFTERGLOW	ثيم جديد: شفق
 Soft glass with the last light of the day, in the colours of your own background	زجاج ناعم بآخر ضوء النهار، بألوان خلفيتك أنت
 SOFTER COLOURS	ألوان أنعم
 Another background: all colours go over to the new ones softly and together	عند تغيير الخلفية تنتقل كل الألوان إلى الجديدة بنعومة ومعًا
 What everything is and how to use it, and a ? on every page	شرح كل شيء وكيف تستخدمه، وعلامة ؟ في كل صفحة
+CLOSE WHAT HOME OPENS	اقفل اللي يفتحه HOME
+Big Picture, Xbox and Game Bar go away again	يقفل Big Picture و Xbox و Game Bar
+{} did not run on this PC. Press again to try it once more	ما اشتغل {} على جهازك. اضغط مرة ثانية عشان تجرّبه من جديد
+STAYS IN GAMES	يبقى في الألعاب
+The notch itself is always there, also while you play	النوتش نفسه يبقى ظاهر حتى وأنت تلعب
+NO BACKGROUND IN GAMES	بدون خلفية في الألعاب
+Only what is written and the faces, nothing dark behind	الكتابة والصور بس، بدون سواد وراها
+STAYS IN GAMES KEY	زر بقاء النوتش في الألعاب
+The notch itself over your game, there or not	يظهر النوتش فوق لعبتك أو يخفيه
+NOTCH: STAYS IN GAMES	النوتش: يبقى في الألعاب
+WELCOME TO DUSKAYDE	حيّاك في Duskayde
+A few short questions, then it is yours. Nothing here is final	كم سؤال سريع وبعدها يشتغل. وكل شي هنا تقدر تغيّره بعدين
+HOW SHOULD IT LOOK?	كيف تبي شكله؟
+One click and your desktop changes. Try as many as you like	ضغطة وحدة ويتغيّر سطح مكتبك. جرّب اللي تبي
+WHAT DO YOU WANT ON YOUR DESKTOP?	وش تبي على سطح المكتب؟
+What you leave off does not run	اللي تخليه مطفي ما يشتغل أبدًا
+AND WHILE YOU PLAY AND TALK?	ووقت اللعب والسوالف؟
+These stay out of the way until you need them	ما تضايقك، تطلع لك وقت ما تحتاجها
+ALMOST DONE	باقي شي بسيط
+The rest is in the settings, whenever you feel like it	والباقي كله في الإعدادات، متى ما حبيت
+Your desktop, the way you like it	سطح مكتبك على كيفك
+Which language do you want?	أي لغة تبي؟
+Your games and apps in one place	ألعابك وبرامجك في مكان واحد
+The time and how your PC is doing	الوقت وحالة جهازك
+In place of Windows' own	بدل شريط ويندوز اللي تحت
+At the top: audio, files and a timer	فوق الشاشة: صوت وملفات ومؤقت
+Tells you, and you press UPDATE	يعلّمك، وأنت تضغط تحديث
+A small sound when you click	صوت خفيف لما تضغط
+Your settings stay as they are. A quick look at all there is	إعداداتك ما تتغيّر. جولة سريعة على كل اللي موجود
+Opens with the Windows key	تفتح بزر ويندوز
+FPS and heat in the corner of your game	الفريمات والحرارة في زاوية لعبتك
+GAME TRANSLATOR	مترجم الألعاب
+Reads the game's text in your language	يقرأ كلام اللعبة ويطلعه لك بلغتك
+Your voice clear, without the noise around	صوتك واضح بدون الإزعاج اللي حولك
+An equalizer for all you hear	إيكولايزر لكل شي تسمعه
+GOOD TO KNOW	معلومة تفيدك
+The icon by the clock, behind the small arrow	من الأيقونة جنب الساعة، ورا السهم الصغير
+Point at the top of the screen and it opens	أشّر على أعلى الشاشة ويفتح
+Press the Windows key	اضغط زر ويندوز
+In the game press {}	داخل اللعبة اضغط {}
+In the settings: everything explained, step by step	في الإعدادات: كل شي مشروح خطوة بخطوة
+THE FIRST STEPS AGAIN	افتح البداية من جديد
+SKIP	تخطّي
+NEXT	التالي
+BACK	رجوع
+Your sound filter is still on\n\nTake it off the microphone and the headphones too?\n\nYES = the sound is as it was before Duskayde. Windows asks for permission once, and the sound is gone for a moment.\nNO = the filter goes on without Duskayde. To change it or take it off later, install Duskayde again.	فلتر الصوت للحين شغّال\n\nأشيله من المايك والسماعة معه؟\n\nنعم = الصوت يرجع مثل ما كان قبل Duskayde. ويندوز يطلب موافقتك مرة وحدة، والصوت ينقطع لحظة.\nلا = الفلتر يبقى شغّال بدون Duskayde. وإذا بغيت تغيّره أو تشيله بعدين ثبّت Duskayde من جديد.
+The filter is still on, Windows was not allowed to change it.\n\nTry once more?	الفلتر للحين شغّال، لأن ويندوز ما انسمح له يغيّره.\n\nنجرّب مرة ثانية؟
+FIRST STEPS	البداية
+A few pages with pictures to pick what you want. They come once, GENERAL opens them again	كم صفحة برسومات تختار منها اللي تبيه. تطلع مرة وحدة، وتفتحها من «عام» متى ما بغيت
+THE NOTCH IN YOUR GAMES	النوتش داخل ألعابك
+Let it stay there while you play, without its dark background if you like	خلّه يبقى وأنت تلعب، وبدون خلفيته السوداء إذا حبيت
+HOME CLOSES THE REST	زر HOME يقفل الباقي
+HOME on your controller: Big Picture, Xbox and Game Bar that came up with it go away	زر HOME في اليد: يقفل Big Picture وXbox وGame Bar اللي طلعوا معه
+THE CLOCK ALONE	الساعة لحالها
+In MIX the clock can be off while the boxes and the big circle stay	في «الميكس» تطفي الساعة وتبقى المربعات والدائرة الكبيرة
+THE FILTER ON THE WAY OUT	الفلتر وقت الحذف
+Removing Duskayde asks whether the sound filter goes with it or stays	لما تحذف Duskayde يسألك: ينشال فلتر الصوت معه أو يبقى
