@@ -16,12 +16,23 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       # three separate workspaces: the run in the root does not cover sound and mic
+      # skipped: what GitHub's machine cannot do. the_notes_are_shared needs a user who is not an administrator,
+      # sounds_are_clean a sound output
       - name: Duskayde
-        run: cargo test
+        env:
+          TMP: ${{ runner.temp }} # the usual one is a short name (RUNNER~1), Windows gives back the long one
+        run: >-
+          cargo test -- --exact
+          --skip own::t::the_notes_are_shared
+          --skip sound::tests::sounds_are_clean
+      # skipped: both need the audio filter of Windows itself (WMALFXGFXDSP.dll), which is not on GitHub's machine
       - name: sound
         if: ${{ !cancelled() }}
         working-directory: sound
-        run: cargo test
+        run: >-
+          cargo test -- --exact
+          --skip t::the_one_of_windows_has_the_same_shape
+          --skip t::what_was_there_before_still_works
       - name: mic
         if: ${{ !cancelled() }}
         working-directory: mic
