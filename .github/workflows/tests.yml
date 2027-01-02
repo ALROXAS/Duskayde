@@ -13,10 +13,6 @@ jobs:
     runs-on: windows-latest
     # a window test that hangs would hold the runner for six hours
     timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix:
-        copy: [1, 2, 3, 4, 5]
     steps:
       - uses: actions/checkout@v7
       # three separate workspaces: the run in the root does not cover sound and mic
@@ -41,23 +37,3 @@ jobs:
         if: ${{ !cancelled() }}
         working-directory: mic
         run: cargo test
-  look:
-    runs-on: windows-latest
-    timeout-minutes: 10
-    steps:
-      - run: |
-          $ErrorActionPreference = 'Continue'
-          $k = '{62dc1a93-ae24-464c-a43e-452f824c4250}'; $f = 'C:\Windows\System32\WMALFXGFXDSP.dll'
-          "administrator: $(([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator))"
-          "class registered: $(Test-Path "Registry::HKEY_CLASSES_ROOT\CLSID\$k")"
-          "file there: $(Test-Path $f)"
-          try { $null = [Activator]::CreateInstance([Type]::GetTypeFromCLSID($k)); 'class: made' } catch { "class: $($_.Exception.InnerException.Message) $($_.Exception.Message)" }
-          "parts of it anywhere: $((Get-ChildItem C:\Windows\WinSxS -Filter '*wmalfx*' -ErrorAction SilentlyContinue | Select-Object -First 5).Name -join ', ')"
-          Get-Service Audiosrv, AudioEndpointBuilder | Format-Table Name, Status, StartType | Out-String
-          Add-Type -Namespace W -Name M -MemberDefinition '[DllImport("winmm.dll")] public static extern uint waveOutGetNumDevs();'
-          "sound outputs: $([W.M]::waveOutGetNumDevs())"
-          Start-Service Audiosrv; Start-Sleep 5
-          "audio service now: $((Get-Service Audiosrv).Status), sound outputs: $([W.M]::waveOutGetNumDevs())"
-          Get-PnpDevice -Class AudioEndpoint, MEDIA -ErrorAction SilentlyContinue | Format-Table Status, Class, FriendlyName | Out-String
-          Get-WindowsFeature | Where-Object { $_.Name -match 'media|audio|sound|experience|wireless' } | Format-Table Name, InstallState | Out-String
-          exit 0
