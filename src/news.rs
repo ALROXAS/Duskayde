@@ -3,6 +3,11 @@
 pub type Item = (u32, char, &'static str, &'static str, Option<(usize, usize)>);
 #[cfg(all(private, not(plus)))] pub use crate::extra::news::{ITEMS, WHEN};
 #[cfg(any(not(private), plus))] pub const ITEMS: &[Item] = &[
+    (102, '\u{E734}', "FIRST STEPS", "A few pages with pictures to pick what you want. They come once, GENERAL opens them again", Some((6, 0))),
+    (102, '\u{E90D}', "THE NOTCH IN YOUR GAMES", "Let it stay there while you play, without its dark background if you like", Some((17, 0))),
+    (102, '\u{E7FC}', "HOME CLOSES THE REST", "HOME on your controller: Big Picture, Xbox and Game Bar that came up with it go away", Some((17, 0))),
+    (102, '\u{E823}', "THE CLOCK ALONE", "In MIX the clock can be off while the boxes and the big circle stay", Some((23, 0))),
+    (102, '\u{E720}', "THE FILTER ON THE WAY OUT", "Removing Duskayde asks whether the sound filter goes with it or stays", Some((18, 0))),
     (101, '\u{E706}', "NEW THEME: AFTERGLOW", "Soft glass with the last light of the day, in the colours of your own background", Some((21, 0))),
     (101, '\u{E790}', "SOFTER COLOURS", "Another background: all colours go over to the new ones softly and together", Some((24, 0))),
     (101, '\u{E897}', "GUIDE", "What everything is and how to use it, and a ? on every page", None),
@@ -15,7 +20,7 @@ pub type Item = (u32, char, &'static str, &'static str, Option<(usize, usize)>);
     (100, '\u{E720}', "MIC FILTER", "Measured from your own voice. Takes noise and shouting away", Some((18, 0))),
 ];
 /// The day each of them came: year, month, day. A new version needs its line here too
-#[cfg(any(not(private), plus))] pub const WHEN: &[(u32, u32)] = &[(101, 20270102), (100, 20270101)];
+#[cfg(any(not(private), plus))] pub const WHEN: &[(u32, u32)] = &[(102, 20270102), (101, 20270102), (100, 20270101)];
 /// "1 January 2027"
 pub fn day(v: u32) -> String {
     const M: [&str; 12] = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];

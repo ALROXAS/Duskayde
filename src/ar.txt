@@ -2754,3 +2754,13 @@ NEXT	التالي
 BACK	رجوع
 Your sound filter is still on\n\nTake it off the microphone and the headphones too?\n\nYES = the sound is as it was before Duskayde. Windows asks for permission once, and the sound is gone for a moment.\nNO = the filter goes on without Duskayde. To change it or take it off later, install Duskayde again.	فلتر الصوت للحين شغّال\n\nأشيله من المايك والسماعة معه؟\n\nنعم = الصوت يرجع مثل ما كان قبل Duskayde. ويندوز يطلب موافقتك مرة وحدة، والصوت ينقطع لحظة.\nلا = الفلتر يبقى شغّال بدون Duskayde. وإذا بغيت تغيّره أو تشيله بعدين ثبّت Duskayde من جديد.
 The filter is still on, Windows was not allowed to change it.\n\nTry once more?	الفلتر للحين شغّال، لأن ويندوز ما انسمح له يغيّره.\n\nنجرّب مرة ثانية؟
+FIRST STEPS	البداية
+A few pages with pictures to pick what you want. They come once, GENERAL opens them again	كم صفحة برسومات تختار منها اللي تبيه. تطلع مرة وحدة، وتفتحها من «عام» متى ما بغيت
+THE NOTCH IN YOUR GAMES	النوتش داخل ألعابك
+Let it stay there while you play, without its dark background if you like	خلّه يبقى وأنت تلعب، وبدون خلفيته السوداء إذا حبيت
+HOME CLOSES THE REST	زر HOME يقفل الباقي
+HOME on your controller: Big Picture, Xbox and Game Bar that came up with it go away	زر HOME في اليد: يقفل Big Picture وXbox وGame Bar اللي طلعوا معه
+THE CLOCK ALONE	الساعة لحالها
+In MIX the clock can be off while the boxes and the big circle stay	في «الميكس» تطفي الساعة وتبقى المربعات والدائرة الكبيرة
+THE FILTER ON THE WAY OUT	الفلتر وقت الحذف
+Removing Duskayde asks whether the sound filter goes with it or stays	لما تحذف Duskayde يسألك: ينشال فلتر الصوت معه أو يبقى
