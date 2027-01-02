@@ -99,7 +99,7 @@ unsafe extern "system" fn proc(h: HWND, m: u32, wp: WPARAM, lp: LPARAM) -> LRESU
         crate::call::TOLD => p.notch_call(),
         CLIPBOARD => if p.s.on("notch_copy") { pocket::copied() },
         PAPER => if let Some(d) = crate::tune::test() { pocket::clip_add(std::fs::read_to_string(d.join("clip.txt")).unwrap_or_default()) },
-        WM_HOTKEY => p.notch_arrow(wp),
+        WM_HOTKEY => p.arrow_key(wp),
         WM_KEYDOWN => p.notch_typed(wp as u32),
         WM_MOUSEWHEEL => p.notch_wheel((wp >> 16) as i16 as f32 / 120.0),
         WM_CAPTURECHANGED => {}

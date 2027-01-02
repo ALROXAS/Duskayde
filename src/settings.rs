@@ -97,7 +97,7 @@ const NT_TABS: &[(&str, &[&str])] = &[
     ("PAGES", &["notch_games", "notch_shelf", "notch_tools", "notch_sound", "notch_copy", "notch_timer", "notch_focus", "notch_ring", "notch_beep", "notch_power", "notch_pad"]),
     ("NOTICES", &["notch_note", "notch_notevol", "notch_notegame", "notch_songnote", "notch_lowbat", "notch_wheel", "notch_full", "notch_big", "notch_follow"]),
     ("KEYS", &["k_notch", "k_nshelf", "k_ncopy", "k_nsound", "k_ntimer", "k_nmic", "k_nout", #[cfg(private)] crate::extra::SIDE_KEY.0, "k_nagain", "k_nmixed", "k_nbat", "k_nup", "k_ndown", "k_nboard", #[cfg(all(private, not(plus)))] "k_ncallg", #[cfg(all(private, not(plus)))] "k_ncall"]),
-    ("VOLUME", &["k_nmix", "notch_mixkeys", "notch_mixmouse", "notch_joy", "notch_joyonly", "notch_joysteam", "notch_joygame"]),
+    ("VOLUME", &["k_nmix", "notch_mixkeys", "notch_mixmouse", "notch_joy", "notch_joyonly", "notch_joyshut", "notch_joysteam", "notch_joygame"]),
     #[cfg(all(private, not(plus)))] ("CALL", &["notch_call", "notch_callgame", "notch_callvol", "notch_callfirst", "notch_callnote"]), // 7
 ];
 fn tabs_of(sect: usize) -> &'static [(&'static str, &'static [&'static str])] { match sect { 1 => &OV_TABS, 17 => NT_TABS, _ => &[] } }
@@ -845,8 +845,8 @@ impl Panel {
                 for i in l.clone() { v.push((Hit::PaintPart(i), rect((i % m) as f32 * sw, y + (i / m) as f32 * 72.0, sw - 10.0, 62.0))) }
                 y += l.end.div_ceil(m) as f32 * 72.0 + 12.0;
                 if part == crate::paint::ALL && crate::dusk::there(&self.s) { grid(&mut v, &mut y, &["ag_seen"]); y += 10.0 }
-                if part == crate::paint::EDGES && self.s.on("borders") { grid(&mut v, &mut y, &["borders"]); y += 10.0 } // the way to switch them off again
-                let off = crate::paint::hides(&self.s, part);
+                if part == crate::paint::EDGES { grid(&mut v, &mut y, &["borders"]); y += 10.0 } // on and off, right here
+                let off = if part == crate::paint::EDGES { vec![] } else { crate::paint::hides(&self.s, part) };
                 if !off.is_empty() {
                     v.push((Hit::Say("You do not see its colour yet. Switch this first:"), rect(4.0, y, w, 20.0)));
                     y += 28.0;
@@ -1669,11 +1669,9 @@ impl Panel {
                 DragAcceptFiles(self.h, self.s.on("drop") as i32);
                 if OPTS[i].0 == "widget" || OPTS[i].0.starts_with("w_") || OPTS[i].0.starts_with("px") || OPTS[i].0 == "dk" || whose(OPTS[i].0).is_some() {
                     // what it needs comes with it
-                    if (OPTS[i].0 == "px" || OPTS[i].0.len() == 2 && whose(OPTS[i].0).is_some()) && self.s.on(OPTS[i].0) && !self.s.on("widget") { self.s.flip("widget") }
                     if matches!(OPTS[i].0, "px_wx" | "px_pc" | "px_games" | "px_todo" | "px_again" | "px_disc" | "px_fire") && self.s.on(OPTS[i].0) && crate::pixel::Pixel::shown(&self.s, crate::pixel::Kind::Todo).is_none() && !self.s.on(crate::themes::boxes(self.suit())) {
                         let k = crate::themes::boxes(self.suit());
                         if !self.s.on(k) { self.s.flip(k) }
-                        if k != "dk" && !self.s.on("widget") { self.s.flip("widget") }
                     }
                     if (OPTS[i].0 == "px_bar" || OPTS[i].0.ends_with("_bar") && whose(OPTS[i].0).is_some()) && self.s.on(OPTS[i].0) && !self.s.on("bar") { self.s.flip("bar") }
                     if OPTS[i].0 == "px_wall_all" && self.s.on("px_wall_all") { let k = crate::themes::wall(self.suit()); if !self.s.on(k) { self.s.flip(k) } }

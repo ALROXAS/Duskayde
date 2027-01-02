@@ -260,6 +260,8 @@ impl Notch {
         crate::start::grab(self.h);
         if GetForegroundWindow() == self.h { self.vol_page.game = f }
     }
+    /// Something had taken the keyboard from it
+    unsafe fn vol_again(&mut self) { if self.vol_page.game.is_null() { self.vol_front() } else if crate::tune::test().is_none() && GetForegroundWindow() != self.h { crate::start::grab(self.h) } }
     /// It goes away: keys, mouse and game as they were
     pub(super) unsafe fn vol_end(&mut self) {
         crate::joy::open(false);
@@ -296,15 +298,19 @@ impl Panel {
     /// A button of the controller
     pub(super) unsafe fn notch_joy(&mut self, e: usize) {
         match e {
-            crate::joy::PRESS if self.s.on("notch_joy") => { let was = self.notch.as_ref().is_some_and(|n| n.open && n.page == VOL); crate::start::wrote(&self.s.dir, &format!("HOME: {}", if was { "goes" } else { "comes" })); self.notch_mixer(true) }
+            crate::joy::PRESS if self.s.on("notch_joy") => { let was = self.notch.as_ref().is_some_and(|n| n.open && n.page == VOL); crate::start::wrote(&self.s.dir, &format!("HOME: {}", if was { "goes" } else { "comes" })); if self.s.on("notch_joyshut") && self.s.text("notch_joybtn").is_empty() { if let Some(n) = &self.notch { crate::shut::home(n.h as isize, super::JOY) } } self.notch_mixer(true) }
             crate::joy::MUTE => self.with(|p, n| if n.open && n.page == VOL { let i = n.picked(); n.vol_click(Hot::Vol(i)); if n.draw_open(&p.g, &p.s, p.tt[NOTCH]) { p.g.commit() } }),
-            1..=4 | 7..=10 => self.notch_arrow(e),
+            crate::joy::BACK => self.with(|p, n| if n.open && n.page == VOL && p.s.on("notch_joygame") { n.vol_again() }),
+            1..=4 => if crate::joy::counts(true, e) { self.notch_arrow(e) },
+            7..=10 => self.notch_arrow(e),
             _ => {}
         }
     }
+    /// An arrow key
+    pub(super) unsafe fn arrow_key(&mut self, a: usize) { if crate::joy::counts(false, a) { self.notch_arrow(a) } }
     /// Keys that arrive while the notch itself has the keyboard
     pub(super) unsafe fn notch_typed(&mut self, k: u32) {
-        match k as u16 { VK_UP => self.notch_arrow(1), VK_DOWN => self.notch_arrow(2), VK_LEFT => self.notch_arrow(3), VK_RIGHT => self.notch_arrow(4), VK_ESCAPE if self.notch.as_ref().is_some_and(|n| n.open && n.page == VOL) => self.notch_open(false), _ => {} }
+        match k as u16 { VK_UP => self.arrow_key(1), VK_DOWN => self.arrow_key(2), VK_LEFT => self.arrow_key(3), VK_RIGHT => self.arrow_key(4), VK_ESCAPE if self.notch.as_ref().is_some_and(|n| n.open && n.page == VOL) => self.notch_open(false), _ => {} }
     }
 }
 

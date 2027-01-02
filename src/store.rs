@@ -103,6 +103,7 @@ pub const OPTS: &[(&str, &str, &str, bool)] = &[
     ("notch_mixkeys", "ARROW KEYS", "Up, down = program, sides = sound", true),
     ("notch_joy", "CONTROLLER BUTTON", "HOME opens it big. Stick = sides, arrows = loudness, X = silent", true),
     ("notch_joyonly", "HOME ONLY FOR THIS", "Steam and Xbox Game Bar leave it alone", true),
+    ("notch_joyshut", "CLOSE WHAT HOME OPENS", "Big Picture, Xbox and Game Bar go away again", true),
     ("notch_joysteam", "RESTART STEAM FOR IT", "Once, when no game runs", true),
     ("notch_joygame", "GAME WAITS MEANWHILE", "Your presses do not reach the game", true),
     ("notch_mixmouse", "FREE THE MOUSE", "When the game hides or holds it", true),
@@ -449,6 +450,10 @@ impl Store {
         // each style has a dark box of its own now: it starts as dark as the shared one was
         for (new, old) in [("ov_lbg", "ov_bg"), ("ov_mbg", "ov_bg"), ("ov_nlfade", "ov_lnfade")] {
             if let (false, Some(v)) = (s.set.contains_key(new), s.set.get(old).cloned()) { s.set.insert(new.into(), v); }
+        }
+        if !s.set.contains_key("clock_alone") { // until 1.1 the clock took the boxes of a theme with it: who had it off goes on without them
+            if !s.on("widget") { for i in 1..crate::themes::COUNT { let k = crate::themes::boxes(i); if s.on(k) { s.set.insert(k.into(), "0".into()); } } }
+            s.set.insert("clock_alone".into(), "1".into());
         }
         crate::paint::from_before(&mut s);
         s.import_play();

@@ -2708,3 +2708,6 @@ Soft glass with the last light of the day, in the colours of your own background
 SOFTER COLOURS	ألوان أنعم
 Another background: all colours go over to the new ones softly and together	عند تغيير الخلفية تنتقل كل الألوان إلى الجديدة بنعومة ومعًا
 What everything is and how to use it, and a ? on every page	شرح كل شيء وكيف تستخدمه، وعلامة ؟ في كل صفحة
+CLOSE WHAT HOME OPENS	اقفل اللي يفتحه HOME
+Big Picture, Xbox and Game Bar go away again	يقفل Big Picture و Xbox و Game Bar
+{} did not run on this PC. Press again to try it once more	ما اشتغل {} على جهازك. اضغط مرة ثانية عشان تجرّبه من جديد

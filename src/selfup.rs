@@ -1,7 +1,7 @@
 //! Duskayde brings itself up to date. One file on the internet holds the newest version; its first 512 bytes say which one it is.
 //! Only a file signed with the key of the one who makes Duskayde is ever installed, wherever it came from.
-use crate::{extras::hidden, gfx::wide};
-use std::{fs, io::Read, os::windows::process::CommandExt, path::{Path, PathBuf}, process::{Child, Command, Stdio}, ptr::{null, null_mut}, sync::{atomic::{AtomicUsize, Ordering::Relaxed}, Mutex}, time::Duration};
+use crate::{extras::hidden, gfx::wide, start::wrote};
+use std::{fs, io::Read, os::windows::process::CommandExt, path::{Path, PathBuf}, process::{Child, Command, Stdio}, ptr::{null, null_mut}, sync::{atomic::{AtomicBool, AtomicUsize, Ordering::Relaxed}, Mutex}, time::Duration};
 use windows_sys::Win32::{Security::Cryptography::*, UI::WindowsAndMessaging::*};
 
 /// So that the one who publishes can't mix up program and number
@@ -17,6 +17,7 @@ const MOST: u32 = 80 << 20;
 pub enum State { Quiet, Looking, Newest, Ready(u32, String), Loading(u32, u8), Failed(String) }
 static NOW: Mutex<State> = Mutex::new(State::Quiet);
 static WIN: AtomicUsize = AtomicUsize::new(0);
+static WARNED: AtomicBool = AtomicBool::new(false);
 pub fn now() -> State { NOW.lock().unwrap().clone() }
 pub fn name(v: u32) -> String { format!("{}.{}", v / 100, v % 100) }
 fn set(s: State) {
@@ -129,8 +130,9 @@ pub fn look(win: usize, dir: &Path, asked: bool) {
     std::thread::spawn(move || {
         let Some((h, c)) = find() else { set(if asked { State::Failed("No connection, or the update can't be reached".into()) } else { was }); return };
         drop(c);
-        let bad = fs::read_to_string(dir.join("update-bad.txt")).ok().and_then(|t| t.trim().parse::<u32>().ok()); // did not run here: only when you ask
-        set(if h.ver > VERSION && (asked || bad != Some(h.ver)) { State::Ready(h.ver, h.notes) } else { State::Newest });
+        let bad = fs::read_to_string(dir.join("update-bad.txt")).ok().and_then(|t| t.trim().parse::<u32>().ok()) == Some(h.ver); // did not run here: only when you ask, and then you hear why first
+        if bad && asked && h.ver > VERSION && !WARNED.swap(true, Relaxed) { return set(State::Failed(format!("{} did not run on this PC. Press again to try it once more", name(h.ver)))); }
+        set(if h.ver > VERSION && (asked || !bad) { State::Ready(h.ver, h.notes) } else { State::Newest });
     });
 }
 /// Brings the new version, checks every byte, puts it in place of this one and starts it.
@@ -141,6 +143,7 @@ pub fn install(win: usize, dir: &Path) {
     set(State::Loading(ver, 0));
     std::thread::spawn(move || {
         let r = bring(ver).and_then(|b| place(&b));
+        wrote(&dir, &format!("UPDATE {} -> {}: {}", name(VERSION), name(ver), r.as_ref().map_or_else(|e| *e, |_| "in its place")));
         match r {
             Ok(old) => {
                 let me = std::process::id().to_string();
@@ -174,22 +177,24 @@ fn side(e: &Path, w: &str) -> PathBuf { e.with_extension(format!("{w}.exe")) }
 fn old(e: &Path) -> PathBuf { side(e, "old") }
 /// And back from it
 fn of_old(o: &Path) -> PathBuf { let n = o.file_name().unwrap_or_default().to_string_lossy().to_string(); o.with_file_name(format!("{}.exe", n.trim_end_matches(".exe").trim_end_matches(".old"))) }
+/// A virus scanner may hold a new file for a moment
+fn soon(f: impl Fn() -> bool) -> bool { (0..12).any(|i| { if i > 0 { std::thread::sleep(Duration::from_millis(300)) } f() }) }
 /// A running program can't be written over, but it can step aside under another name
 fn place(b: &[u8]) -> Result<PathBuf, &'static str> {
     let e = exe();
     let (new, old) = (side(&e, "new"), old(&e));
     const NO: &str = "The folder of Duskayde can't be written. Nothing was changed";
-    let _ = fs::remove_file(&old);
+    soon(|| !old.exists() || fs::remove_file(&old).is_ok());
     fs::write(&new, b).map_err(|_| NO)?;
-    if fs::rename(&e, &old).is_err() { let _ = fs::remove_file(&new); return Err(NO); }
-    if fs::rename(&new, &e).is_err() { let _ = fs::rename(&old, &e); let _ = fs::remove_file(&new); return Err(NO); }
+    if !soon(|| fs::rename(&e, &old).is_ok()) { let _ = fs::remove_file(&new); return Err(NO); }
+    if !soon(|| fs::rename(&new, &e).is_ok()) { let _ = fs::rename(&old, &e); let _ = fs::remove_file(&new); return Err(NO); }
     Ok(old)
 }
 /// The version before comes back
 fn back(e: &Path) -> bool {
     let bad = side(e, "bad");
     let _ = fs::remove_file(&bad);
-    if fs::rename(e, &bad).is_err() { return false; }
+    if !soon(|| fs::rename(e, &bad).is_ok()) { return false; }
     let ok = fs::copy(old(e), e).is_ok();
     if !ok { let _ = fs::rename(&bad, e); } else { let _ = fs::remove_file(&bad); }
     ok
@@ -197,15 +202,25 @@ fn back(e: &Path) -> bool {
 /// The old program stays a moment: it starts the new one and sees that it runs. If that falls over, it takes its place again.
 pub fn guard(a: &[String]) {
     use windows_sys::Win32::System::Threading::*;
-    let (pid, ver) = (a[0].parse().unwrap_or(0), a[1].clone());
-    unsafe { let h = OpenProcess(0x0010_0000, 0, pid); if !h.is_null() { WaitForSingleObject(h, 20_000); } }
+    let (pid, ver, dir) = (a[0].parse().unwrap_or(0), a[1].clone(), Path::new(&a[2]));
     let e = of_old(&exe());
+    unsafe {
+        let h = OpenProcess(PROCESS_SYNCHRONIZE | PROCESS_TERMINATE, 0, pid);
+        // it hangs on its way out: while it is there the new one would think it runs already, and go again
+        if !h.is_null() && WaitForSingleObject(h, 20_000) != 0 { let p = PathBuf::from(crate::game::path_of(pid)); if p == e || p == exe() { wrote(dir, "UPDATE: the one before did not close, ended"); TerminateProcess(h, 0); WaitForSingleObject(h, 5_000); } }
+    }
     let start = |arg: &str| Command::new(&e).arg(arg).arg(&ver).creation_flags(0x0800_0000).spawn();
-    let fell = match start("--updated") {
-        Err(_) => true,
-        Ok(mut c) => (0..60).any(|_| { std::thread::sleep(Duration::from_millis(250)); matches!(c.try_wait(), Ok(Some(s)) if !s.success()) }),
+    // None = it runs
+    let run = || match start("--updated") {
+        Err(e) => Some(format!("could not be started: {e}")),
+        Ok(mut c) => (0..60).find_map(|_| { std::thread::sleep(Duration::from_millis(250)); c.try_wait().ok().flatten().filter(|s| !s.success()).map(|s| format!("ended with {:#x}", s.code().unwrap_or(0))) }),
     };
-    if fell && back(&e) { let _ = fs::write(Path::new(&a[2]).join("update-bad.txt"), &ver); let _ = start("--went-back"); }
+    for last in [false, true] {
+        let Some(why) = run() else { wrote(dir, "UPDATE: the new one runs"); return };
+        wrote(dir, &format!("UPDATE: the new one {why}"));
+        if !last { std::thread::sleep(Duration::from_secs(2)) } // a scanner, or a graphics driver that was busy: once more
+    }
+    if back(&e) { let _ = fs::write(dir.join("update-bad.txt"), &ver); let _ = start("--went-back"); }
 }
 /// What the last update left
 pub fn tidy() { std::thread::spawn(|| for _ in 0..8 { std::thread::sleep(Duration::from_secs(5)); let o = old(&exe()); if !o.exists() || fs::remove_file(&o).is_ok() { let _ = fs::remove_file(side(&exe(), "bad")); return; } }); }

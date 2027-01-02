@@ -219,8 +219,8 @@ impl Panel {
     }
     pub unsafe fn clock(&mut self) {
         use crate::pixel::Pixel;
-        let base = Pixel::base(&self.s).filter(|_| Pixel::on(&self.s));
-        let px = Pixel::base(&self.s).is_none() || Pixel::shown(&self.s, crate::pixel::Kind::Time).is_some(); // it has a clock of its own
+        let base = Pixel::on(&self.s).then(|| Pixel::base(&self.s));
+        let px = Pixel::shown(&self.s, crate::pixel::Kind::Time).is_some(); // it has a clock of its own
         if self.pixel.as_ref().is_some_and(|x| Some(x.base) != base) { if let Some(x) = self.pixel.take() { x.close() } }
         if let (Some(l), None) = (base, &self.pixel) { self.pixel = Some(Pixel::new(l)) }
         if px || !self.s.on("widget") { if let Some(w) = self.widget.take() { crate::loads::WANT.store(false, std::sync::atomic::Ordering::Relaxed); DestroyWindow(w.h); crate::readings::WANT.store(false, std::sync::atomic::Ordering::Relaxed) } }

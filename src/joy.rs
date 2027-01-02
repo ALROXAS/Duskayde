@@ -5,9 +5,10 @@ use std::{mem::{transmute, zeroed}, sync::{atomic::{AtomicBool, AtomicIsize, Ato
 use windows_sys::Win32::{System::LibraryLoader::{GetProcAddress, LoadLibraryW}, UI::{Input::XboxController::*, WindowsAndMessaging::PostMessageW}};
 
 pub const BUTTONS: [(&str, &str); 3] = [("", "HOME"), ("sticks", "BOTH STICKS PRESSED"), ("view", "SHARE / VIEW")];
-/// What the notch hears: 1 up, 2 down, 3 left, 4 right, 5 the button itself, 6 silent, 7 and 8 the shoulder buttons: your friends, the sound; 9 and 10 a stick to the left and right
+/// What the notch hears: 1 up, 2 down, 3 left, 4 right, 5 the button itself, 6 silent, 7 and 8 the shoulder buttons: your friends, the sound; 9 and 10 a stick to the left and right, 11 what HOME had opened is closed again (shut.rs)
 pub const PRESS: usize = 5;
 pub const MUTE: usize = 6;
+pub const BACK: usize = 11;
 
 const HOME: u16 = 1;
 const UP: u16 = 2;
@@ -31,7 +32,8 @@ static OPEN: AtomicBool = AtomicBool::new(false); // VOLUME is open: only then t
 static TELL: AtomicIsize = AtomicIsize::new(0);
 static SAID: AtomicU8 = AtomicU8::new(0); // message number, from the window's side
 static SLOTS: AtomicU8 = AtomicU8::new(0); // the Xbox controllers that are there
-static LAST: Mutex<[Option<(usize, Instant)>; 11]> = Mutex::new([None; 11]);
+static LAST: Mutex<Option<(usize, Instant)>> = Mutex::new(None);
+static GATE: Mutex<Gate> = Mutex::new(Gate { pad: None, key: None });
 
 /// h hears message m
 pub fn start(h: isize, m: u32) {
@@ -101,18 +103,29 @@ fn lean(was: u16, l: [f32; 4]) -> u16 {
     let (b, v) = if x.abs() > y.abs() { (if x < 0.0 { SLEFT } else { SRIGHT }, x.abs()) } else { (if y < 0.0 { SDOWN } else { SUP }, y.abs()) };
     if v > if was & b != 0 { 0.4 } else { 0.65 } { b } else { 0 }
 }
-/// One controller can be there twice (a helper program makes an Xbox one out of it): the same press from another one right after does not count
-fn twice(last: &mut [Option<(usize, Instant)>; 11], what: usize, who: usize, t: Instant) -> bool {
-    let room = if what == PRESS { 250 } else { 60 };
-    if last[what].is_some_and(|(w, at)| w != who && t.duration_since(at).as_millis() < room) { return true; }
-    last[what] = Some((who, t));
+/// One controller can be there twice (a helper program makes an Xbox one out of it): while one of them speaks, the other one only says the same again, a little later
+fn twice(last: &mut Option<(usize, Instant)>, who: usize, t: Instant) -> bool {
+    if last.is_some_and(|(w, at)| w != who && t.duration_since(at).as_millis() < 400) { return true; }
+    *last = Some((who, t));
     false
 }
+/// Steam and other helpers make arrow keys out of the controller's arrows: then one press comes as a button and as a key
+struct Gate { pad: Option<Instant>, key: Option<(usize, Instant)> }
+impl Gate {
+    fn lets(&mut self, pad: bool, a: usize, t: Instant) -> bool {
+        let near = |x: Instant, ms| t.duration_since(x).as_millis() < ms;
+        if !pad { if self.pad.is_some_and(|x| near(x, 1500)) { return false; } self.key = Some((a, t)); return true; }
+        self.pad = Some(t);
+        !self.key.take().is_some_and(|(k, x)| k == a && near(x, 250)) // the key was faster
+    }
+}
+/// Does this arrow count? pad: from the controller, else a key
+pub fn counts(pad: bool, a: usize) -> bool { GATE.lock().unwrap().lets(pad, a, Instant::now()) }
 unsafe fn tell(held: &mut Held, now: u16, who: usize) {
     let t = Instant::now();
     for e in held.step(now, WANT.load(Relaxed), OPEN.load(Relaxed), t) {
         let h = TELL.load(Relaxed);
-        if h != 0 && !twice(&mut LAST.lock().unwrap(), e, who, t) { PostMessageW(h as _, windows_sys::Win32::UI::WindowsAndMessaging::WM_APP + SAID.load(Relaxed) as u32, e, 0); }
+        if h != 0 && !twice(&mut LAST.lock().unwrap(), who, t) { PostMessageW(h as _, windows_sys::Win32::UI::WindowsAndMessaging::WM_APP + SAID.load(Relaxed) as u32, e, 0); }
     }
 }
 
@@ -243,11 +256,23 @@ mod tests {
     }
     #[test]
     fn the_same_controller_twice() {
-        let (mut l, t) = ([None; 11], Instant::now());
-        assert!(!twice(&mut l, PRESS, 0, t));
-        assert!(twice(&mut l, PRESS, 77, t + Duration::from_millis(30)));
-        assert!(!twice(&mut l, PRESS, 0, t + Duration::from_millis(200))); // the same one, really pressed again
-        assert!(!twice(&mut l, PRESS, 77, t + Duration::from_millis(900)));
+        let (mut l, t) = (None, Instant::now());
+        let at = |ms| t + Duration::from_millis(ms);
+        assert!(!twice(&mut l, 0, t));
+        assert!(twice(&mut l, 77, at(30)) && twice(&mut l, 77, at(150))); // late, and still the same press
+        assert!(!twice(&mut l, 0, at(200))); // the same one, really pressed again
+        assert!(!twice(&mut l, 77, at(900)));
+    }
+    #[test]
+    fn a_button_that_is_also_a_key() {
+        let (t, new) = (Instant::now(), || Gate { pad: None, key: None });
+        let at = |ms| t + Duration::from_millis(ms);
+        let mut g = new();
+        assert_eq!([g.lets(true, 2, t), g.lets(false, 2, at(40)), g.lets(true, 2, at(300)), g.lets(false, 2, at(330))], [true, false, true, false]);
+        let mut g = new(); // the key first, pressed fast
+        assert_eq!([g.lets(false, 2, t), g.lets(true, 2, at(20)), g.lets(false, 2, at(180)), g.lets(true, 2, at(200))], [true, false, false, true]);
+        let mut g = new(); // only a keyboard
+        assert!((0..5).all(|i| g.lets(false, 1, at(i * 30))));
     }
     #[test]
     fn what_controllers_send() {

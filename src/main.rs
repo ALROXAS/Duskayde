@@ -64,7 +64,7 @@ mod loads;
 mod settings;
 mod call; mod card;
 mod deep;
-mod shell;
+mod shell; mod shut;
 mod sound;
 mod start;
 mod store;

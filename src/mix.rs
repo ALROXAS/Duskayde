@@ -5,7 +5,7 @@ use crate::{pixel::{Kind, Pixel, DOTS, EMBER, INK, DUSK, ORBIT, PANE, ROUND, SHA
 pub struct Piece { pub id: &'static str, pub name: &'static str, pub key: &'static str, pub from: &'static [usize] }
 const ALL: &[usize] = &[0, 1, 2, 3, 4, 5, 6, 7];
 pub const PIECES: [Piece; 12] = [
-    Piece { id: "time", name: "CLOCK", key: "", from: ALL }, Piece { id: "pc", name: "READINGS", key: "px_pc", from: ALL },
+    Piece { id: "time", name: "CLOCK", key: "widget", from: ALL }, Piece { id: "pc", name: "READINGS", key: "px_pc", from: ALL },
     Piece { id: "todo", name: "TO DO", key: "px_todo", from: ALL }, Piece { id: "again", name: "REPEAT", key: "px_again", from: ALL },
     Piece { id: "games", name: "TOP GAMES", key: "px_games", from: ALL }, Piece { id: "sky", name: "WEATHER", key: "px_wx", from: &[0, 2, 3, 4, 5, 6, 7] },
     Piece { id: "disc", name: "TURNTABLE", key: "px_disc", from: ALL }, Piece { id: "dial", name: "BIG CIRCLE", key: "px_dial", from: &[2, 3, 4, 5, 6, 7] },
@@ -43,7 +43,7 @@ pub fn bar(s: &Store) -> usize { (1..themes::COUNT).find(|i| has(s, themes::bar(
 /// Which theme a part comes from now; None = it is not there
 pub fn now(s: &Store, i: usize) -> Option<usize> {
     match PIECES[i].id {
-        "wall" => Some(wall(s)), "bar" => Some(bar(s)), "panel" => Some(crate::skin::suit(s)), "time" => Some(Pixel::shown(s, Kind::Time).map_or(0, suit_of)),
+        "wall" => Some(wall(s)), "bar" => Some(bar(s)), "panel" => Some(crate::skin::suit(s)), "time" => s.on("widget").then(|| Pixel::shown(s, Kind::Time).map_or(0, suit_of)),
         "pc" => if Pixel::clock_has_readings(s) { Some(0) } else { Pixel::shown(s, Kind::Pc).map(suit_of) },
         _ => { let k = [Kind::Todo, Kind::Again, Kind::Games, Kind::Sky, Kind::Disc, Kind::Dial, Kind::Fire].into_iter().find(|k| piece(*k) == i)?; if k == Kind::Sky && Pixel::sky_in_clock(s) { return Some(1); } Pixel::shown(s, k).map(suit_of) }
     }
@@ -60,7 +60,7 @@ pub fn take(s: &mut Store, i: usize, suit: usize) {
     if !s.on("mix") { s.flip("mix") }
     let p = &PIECES[i];
     choose(s, p.id, None);
-    let need = match p.id { "time" | "pc" => "widget", "bar" => "bar", "panel" => "skin", _ => "" };
+    let need = match p.id { "pc" if suit == 0 => "widget", "bar" => "bar", "panel" => "skin", _ => "" };
     for k in [p.key, need] { if !k.is_empty() && !s.on(k) { s.flip(k) } }
     if now(s, i) != Some(suit) { choose(s, p.id, Some(suit)) }
 }
@@ -89,6 +89,22 @@ mod tests {
             if p.key.is_empty() { assert_eq!(now(&s, i), Some(base), "{} is as before in {base}", p.id) }
             let _ = std::fs::remove_dir_all(&s.dir);
         } } }
+    }
+    #[test]
+    fn the_clock_off_and_the_rest_stays() {
+        for base in 0..themes::COUNT {
+            let mut s = store(&[("widget", "1"), ("px_dial", "1"), ("dk", "1")]);
+            if base > 0 { s.set.insert(themes::boxes(base).into(), "1".into()); }
+            let was: Vec<_> = (0..9).map(|i| now(&s, i)).collect();
+            s.flip("widget");
+            assert_eq!(now(&s, 0), None);
+            for i in 1..9 { if !(base == 0 && i == 1 || base == 1 && i == 5) { assert_eq!(now(&s, i), was[i], "{} in {base}", PIECES[i].id) } } // these two are drawn inside of that clock
+            take(&mut s, 0, 3);
+            assert!(s.on("widget") && now(&s, 0) == Some(3) && now(&s, 7) == was[7]);
+            s.flip("px_dial");
+            assert_eq!((now(&s, 0), now(&s, 7)), (Some(3), None)); // and the other way round
+            let _ = std::fs::remove_dir_all(&s.dir);
+        }
     }
     #[test]
     fn each_theme_keeps_its_own() {
