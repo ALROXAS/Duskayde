@@ -30,6 +30,14 @@ pub fn write(id: &str, t: &str) -> bool {
     // whole or not at all: it is read while you play
     fs::create_dir_all(&d).is_ok() && fs::write(d.join(format!("{id}.new")), t).is_ok() && fs::rename(d.join(format!("{id}.new")), d.join(format!("{id}.txt"))).is_ok()
 }
+/// Only our own texts, one for each device; the folder when nothing else is in it
+pub fn texts_gone() {
+    for f in fs::read_dir(folder()).into_iter().flatten().flatten() {
+        let n = f.file_name().to_string_lossy().to_string();
+        if n == "yes.txt" || n.split_once('.').is_some_and(|(id, end)| is_guid(id) && ["txt", "off", "new"].contains(&end)) { let _ = fs::remove_file(f.path()); }
+    }
+    let _ = fs::remove_dir(folder());
+}
 // ---------------------------------------------------------------- what the pages use
 fn file(id: &str, end: &str) -> PathBuf { folder().join(format!("{}.{end}", id.to_lowercase())) }
 /// The filter of a device, also when it is switched off for now

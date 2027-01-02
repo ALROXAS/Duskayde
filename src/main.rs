@@ -27,7 +27,7 @@ mod mini; mod shine;
 mod mods;
 mod news;
 mod support;
-mod guide; mod hello;
+mod guide; mod hello; mod bye;
 mod thanks;
 mod explain;
 mod find;
@@ -304,6 +304,8 @@ unsafe fn leave(gone: bool) {
     if extras::plain(&s) { extras::desk(&s) } // the copies it put on the desktop
     start::win_back(&mut s, 0..start::WIN.len(), test.is_some());
     joy::alone_with(&mut s, false);
+    ar::set(&s);
+    bye::filter();
     echo::away(&dir);
     steam::away(&dir);
     convert::menu(false);

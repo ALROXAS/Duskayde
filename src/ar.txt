@@ -2752,3 +2752,5 @@ THE FIRST STEPS AGAIN	افتح البداية من جديد
 SKIP	تخطّي
 NEXT	التالي
 BACK	رجوع
+Your sound filter is still on\n\nTake it off the microphone and the headphones too?\n\nYES = the sound is as it was before Duskayde. Windows asks for permission once, and the sound is gone for a moment.\nNO = the filter goes on without Duskayde. To change it or take it off later, install Duskayde again.	فلتر الصوت للحين شغّال\n\nأشيله من المايك والسماعة معه؟\n\nنعم = الصوت يرجع مثل ما كان قبل Duskayde. ويندوز يطلب موافقتك مرة وحدة، والصوت ينقطع لحظة.\nلا = الفلتر يبقى شغّال بدون Duskayde. وإذا بغيت تغيّره أو تشيله بعدين ثبّت Duskayde من جديد.
+The filter is still on, Windows was not allowed to change it.\n\nTry once more?	الفلتر للحين شغّال، لأن ويندوز ما انسمح له يغيّره.\n\nنجرّب مرة ثانية؟
