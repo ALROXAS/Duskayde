@@ -118,6 +118,8 @@ mod tests {
     use super::*;
     /// Every background draws something, moves, and is not too bright to read on. FX_OUT = folder for the pictures, FX_TIME = also how long one takes.
     #[test]
+    fn broken_on_purpose() { assert_eq!(1, 2) }
+    #[test]
     fn all_of_them_draw() {
         unsafe {
             let g = Gfx::new();
