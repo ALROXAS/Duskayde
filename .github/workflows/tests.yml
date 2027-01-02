@@ -1,0 +1,55 @@
+name: Tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    paths-ignore: ['**.md']
+
+permissions:
+  contents: read
+
+# a new push to a pull request stops the run of the one before
+concurrency:
+  group: tests-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    env:
+      CARGO_PROFILE_TEST_DEBUG: 0 # builds a quarter faster, and a failed test still says its file and line
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+      # only .md files changed: no test reads them. Not with paths-ignore as above: a required check that never runs blocks the merge.
+      # Only against main: green against another branch would stay when the pull request is moved to main
+      - name: only text?
+        id: text
+        if: github.base_ref == 'main'
+        shell: bash
+        run: if git diff --quiet HEAD^1 -- . ':!*.md'; then echo "only=yes" >> "$GITHUB_OUTPUT"; fi
+      # skipped: GitHub's machine runs as administrator (the_notes_are_shared) and has no sound output (sounds_are_clean)
+      - name: Duskayde
+        if: steps.text.outputs.only != 'yes'
+        env:
+          TMP: ${{ runner.temp }} # the usual one is a short name (RUNNER~1), Windows gives back the long one
+        run: >-
+          cargo test -- --exact
+          --skip own::t::the_notes_are_shared
+          --skip sound::tests::sounds_are_clean
+      # two tests in sound load the audio filter of Windows itself: Windows Server has the file, but not registered
+      - name: audio filter of Windows
+        if: ${{ !cancelled() && steps.text.outputs.only != 'yes' }}
+        shell: cmd
+        run: regsvr32 /s %SystemRoot%\System32\WMALFXGFXDSP.dll
+      - name: sound
+        if: ${{ !cancelled() && steps.text.outputs.only != 'yes' }}
+        working-directory: sound
+        run: cargo test
+      - name: mic
+        if: ${{ !cancelled() && steps.text.outputs.only != 'yes' }}
+        working-directory: mic
+        run: cargo test
