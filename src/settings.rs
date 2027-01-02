@@ -841,6 +841,7 @@ impl Panel {
                 for i in l.clone() { v.push((Hit::PaintPart(i), rect((i % m) as f32 * sw, y + (i / m) as f32 * 72.0, sw - 10.0, 62.0))) }
                 y += l.end.div_ceil(m) as f32 * 72.0 + 12.0;
                 if part == crate::paint::ALL && crate::dusk::there(&self.s) { grid(&mut v, &mut y, &["ag_seen"]); y += 10.0 }
+                if part == crate::paint::EDGES && self.s.on("borders") { grid(&mut v, &mut y, &["borders"]); y += 10.0 } // the way to switch them off again
                 let off = crate::paint::hides(&self.s, part);
                 if !off.is_empty() {
                     v.push((Hit::Say("You do not see its colour yet. Switch this first:"), rect(4.0, y, w, 20.0)));

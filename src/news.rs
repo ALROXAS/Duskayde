@@ -3,6 +3,9 @@
 pub type Item = (u32, char, &'static str, &'static str, Option<(usize, usize)>);
 #[cfg(all(private, not(plus)))] pub use crate::extra::news::{ITEMS, WHEN};
 #[cfg(any(not(private), plus))] pub const ITEMS: &[Item] = &[
+    (101, '\u{E706}', "NEW THEME: AFTERGLOW", "Soft glass with the last light of the day, in the colours of your own background", Some((21, 0))),
+    (101, '\u{E790}', "SOFTER COLOURS", "Another background: all colours go over to the new ones softly and together", Some((24, 0))),
+    (101, '\u{E897}', "GUIDE", "What everything is and how to use it, and a ? on every page", None),
     (100, '\u{E734}', "THE FIRST ONE", "Duskayde 1.0. Everything in it can be switched on and off in HOME", Some((0, 0))),
     (100, '\u{E7FC}', "GAMES PANEL", "Your games and apps in one place on the desktop, with the hours you played", Some((2, 0))),
     (100, '\u{E771}', "THEMES", "Seven looks for the whole desktop, and MIX to put your own together", Some((21, 0))),
@@ -12,7 +15,7 @@ pub type Item = (u32, char, &'static str, &'static str, Option<(usize, usize)>);
     (100, '\u{E720}', "MIC FILTER", "Measured from your own voice. Takes noise and shouting away", Some((18, 0))),
 ];
 /// The day each of them came: year, month, day. A new version needs its line here too
-#[cfg(any(not(private), plus))] pub const WHEN: &[(u32, u32)] = &[(100, 20270101)];
+#[cfg(any(not(private), plus))] pub const WHEN: &[(u32, u32)] = &[(101, 20270102), (100, 20270101)];
 /// "1 January 2027"
 pub fn day(v: u32) -> String {
     const M: [&str; 12] = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];

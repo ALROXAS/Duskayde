@@ -2692,3 +2692,8 @@ Discord closed	Discord انغلق
 Discord did not answer	Discord لم يرد
 You or Discord said no	لم تتم الموافقة في Discord
 Discord did not let us in	Discord لم يسمح بالدخول
+NEW THEME: AFTERGLOW	ثيم جديد: شفق
+Soft glass with the last light of the day, in the colours of your own background	زجاج ناعم بآخر ضوء النهار، بألوان خلفيتك أنت
+SOFTER COLOURS	ألوان أنعم
+Another background: all colours go over to the new ones softly and together	عند تغيير الخلفية تنتقل كل الألوان إلى الجديدة بنعومة ومعًا
+What everything is and how to use it, and a ? on every page	شرح كل شيء وكيف تستخدمه، وعلامة ؟ في كل صفحة

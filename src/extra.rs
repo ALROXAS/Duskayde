@@ -21,8 +21,8 @@ pub const CLASS: &str = "6E645A10-3C1F-4D52-9B7E-4475736B61";
 pub const MAGIC: &[u8; 8] = b"DUSKAYDE";
 /// Where the newest version lies; more lines = tried one after the other. Empty = this Duskayde never looks.
 /// 102 = 1.2. One more for every update that goes out, here and in the mark below it
-pub const VERSION: u32 = 100;
-pub const MARK: &[u8; 14] = b"DKVERSION=100;";
+pub const VERSION: u32 = 101;
+pub const MARK: &[u8; 14] = b"DKVERSION=101;";
 pub const LINK: &str = "https://github.com/ALROXGR/Duskayde/releases/latest/download/Duskayde.update";
 pub const TEXTS: &str = "";
 pub const PLAYING: &[&str] = &["playtime", "report", "boost", "savebackup", "+", "endstuck", "k_recap"];
