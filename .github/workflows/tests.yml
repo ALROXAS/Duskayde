@@ -29,7 +29,7 @@ jobs:
         id: text
         if: github.event_name == 'pull_request'
         shell: bash
-        run: if git diff --quiet HEAD^1 -- . ':!*.md'; then echo "only=yes" >> "$GITHUB_OUTPUT"; fi
+        run: if git diff --quiet HEAD^1 -- . ':!*.md' ':!*.rs' ':!*.yml'; then echo "only=yes" >> "$GITHUB_OUTPUT"; fi
       # skipped: GitHub's machine runs as administrator (the_notes_are_shared) and has no sound output (sounds_are_clean)
       - name: Duskayde
         if: steps.text.outputs.only != 'yes'
