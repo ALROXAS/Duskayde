@@ -145,7 +145,7 @@ Every program, over your game	كل برنامج، فوق لعبتك
 ARROW KEYS	أزرار الأسهم
 Up, down = program, sides = sound	أعلى وأسفل = البرنامج، الجانبان = الصوت
 CONTROLLER BUTTON	زر يد التحكم
-HOME opens it big. Arrows, X = silent	زر HOME يفتحه كبيراً. الأسهم، X = كتم
+HOME opens it big. Stick = sides, arrows = loudness, X = silent	زر HOME يفتحه. العصا = يمين ويسار، الأسهم = الصوت، X = كتم
 HOME ONLY FOR THIS	زر HOME لهذا فقط
 Steam and Xbox Game Bar leave it alone	لا يستخدمه Steam ولا Xbox Game Bar
 RESTART STEAM FOR IT	إعادة تشغيل Steam لأجله

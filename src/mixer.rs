@@ -99,6 +99,8 @@ impl Notch {
         match a { 1 => { let to = self.beyond(i, -1); self.pick(to) } 2 => { let to = self.beyond(i, 1); self.pick(to) }
             7 if self.vol_page.call && i < MATE && !self.vol_page.mates.is_empty() => { let j = self.vol_page.mates.iter().position(|x| x.talks).unwrap_or(0); self.pick(MATE + j) } // the one who talks is most likely the one
             8 if i >= MATE => self.pick(0),
+            9 if self.vol_page.call && i < MATE && !self.vol_page.mates.is_empty() => { let j = self.vol_page.moff + i.saturating_sub(self.off); self.pick(MATE + j.min(self.vol_page.mates.len() - 1)) } // straight over, to what stands beside it
+            10 if i >= MATE => { let r = (i - MATE).saturating_sub(self.vol_page.moff); self.pick(if r == 0 { 0 } else { (self.off + r).min(self.mix.len()) }) }
             3 => self.more(i, -1.0), 4 => self.more(i, 1.0), _ => {} }
     }
     /// A click; true = it was one of these
@@ -296,7 +298,7 @@ impl Panel {
         match e {
             crate::joy::PRESS if self.s.on("notch_joy") => { let was = self.notch.as_ref().is_some_and(|n| n.open && n.page == VOL); crate::start::wrote(&self.s.dir, &format!("HOME: {}", if was { "goes" } else { "comes" })); self.notch_mixer(true) }
             crate::joy::MUTE => self.with(|p, n| if n.open && n.page == VOL { let i = n.picked(); n.vol_click(Hot::Vol(i)); if n.draw_open(&p.g, &p.s, p.tt[NOTCH]) { p.g.commit() } }),
-            1..=4 | 7 | 8 => self.notch_arrow(e),
+            1..=4 | 7..=10 => self.notch_arrow(e),
             _ => {}
         }
     }

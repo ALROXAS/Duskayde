@@ -101,7 +101,7 @@ pub const OPTS: &[(&str, &str, &str, bool)] = &[
     ("k_nbat", "BATTERIES KEY", "Opens the notch with all your batteries", true),
     ("k_nmix", "VOLUME KEY", "Every program, over your game", true),
     ("notch_mixkeys", "ARROW KEYS", "Up, down = program, sides = sound", true),
-    ("notch_joy", "CONTROLLER BUTTON", "HOME opens it big. Arrows, X = silent", true),
+    ("notch_joy", "CONTROLLER BUTTON", "HOME opens it big. Stick = sides, arrows = loudness, X = silent", true),
     ("notch_joyonly", "HOME ONLY FOR THIS", "Steam and Xbox Game Bar leave it alone", true),
     ("notch_joysteam", "RESTART STEAM FOR IT", "Once, when no game runs", true),
     ("notch_joygame", "GAME WAITS MEANWHILE", "Your presses do not reach the game", true),
