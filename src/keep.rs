@@ -149,16 +149,18 @@ pub fn helper(a: &[String]) {
 pub fn finish(data: &Path) {
     let mark = data.with_extension("swap"); // without it you took the folder away yourself
     if !mark.exists() { return; }
+    if !data.exists() {
+        if let Some(d) = ["new", "before"].map(|x| data.with_extension(x)).into_iter().find(|d| d.join("settings.txt").is_file()) { mv(&d, data); }
+    }
     let _ = fs::remove_file(mark);
-    if data.exists() { return; }
-    for d in ["new", "before"].map(|x| data.with_extension(x)) { if d.join("settings.txt").is_file() && fs::rename(&d, data).is_ok() { return; } }
 }
+/// A virus scanner may hold it for a moment
+fn mv(a: &Path, b: &Path) -> bool { (0..20).any(|i| { if i > 0 { std::thread::sleep(Duration::from_millis(250)) } fs::rename(a, b).is_ok() }) }
 /// Your settings of before stay in data.before until the next time.
 fn swap(data: &Path, cfg: &Path) -> bool {
     let (new, old) = (data.with_extension("new"), data.with_extension("before"));
     if !new.join("settings.txt").is_file() { return false; }
     let _ = fs::remove_dir_all(&old);
-    let mv = |a: &Path, b: &Path| (0..20).any(|i| { if i > 0 { std::thread::sleep(Duration::from_millis(250)) } fs::rename(a, b).is_ok() });
     let mark = data.with_extension("swap");
     let _ = fs::write(&mark, "");
     let ok = mv(data, &old) && (mv(&new, data) || { mv(&old, data); false });
