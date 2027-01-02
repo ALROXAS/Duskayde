@@ -210,10 +210,10 @@ pub fn guard(a: &[String]) {
         if !h.is_null() && WaitForSingleObject(h, 20_000) != 0 { let p = PathBuf::from(crate::game::path_of(pid)); if p == e || p == exe() { wrote(dir, "UPDATE: the one before did not close, ended"); TerminateProcess(h, 0); WaitForSingleObject(h, 5_000); } }
     }
     let start = |arg: &str| Command::new(&e).arg(arg).arg(&ver).creation_flags(0x0800_0000).spawn();
-    // None = it runs
+    // None = it runs. 25 s: longer than fell.rs leaves a fall to us
     let run = || match start("--updated") {
         Err(e) => Some(format!("could not be started: {e}")),
-        Ok(mut c) => (0..60).find_map(|_| { std::thread::sleep(Duration::from_millis(250)); c.try_wait().ok().flatten().filter(|s| !s.success()).map(|s| format!("ended with {:#x}", s.code().unwrap_or(0))) }),
+        Ok(mut c) => (0..100).find_map(|_| { std::thread::sleep(Duration::from_millis(250)); c.try_wait().ok().flatten().filter(|s| !s.success()).map(|s| format!("ended with {:#x}", s.code().unwrap_or(0))) }),
     };
     for last in [false, true] {
         let Some(why) = run() else { wrote(dir, "UPDATE: the new one runs"); return };

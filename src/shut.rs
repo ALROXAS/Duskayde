@@ -16,17 +16,20 @@ fn what(exe: &str, title: &str, full: bool) -> Option<What> {
         _ => None,
     }
 }
-unsafe fn there() -> Vec<(usize, What)> {
+/// down = also what you put down to the taskbar: before the press that was there too, and may come up again
+unsafe fn there(down: bool) -> Vec<(usize, What)> {
     unsafe extern "system" fn each(h: HWND, l: LPARAM) -> i32 { if IsWindowVisible(h) != 0 && IsIconic(h) == 0 && !game::hides(h) { (*(l as *mut Vec<HWND>)).push(h) } 1 }
+    unsafe extern "system" fn low(h: HWND, l: LPARAM) -> i32 { if IsIconic(h) != 0 { (*(l as *mut Vec<HWND>)).push(h) } 1 }
     let mut all: Vec<HWND> = vec![];
     EnumWindows(Some(each), &mut all as *mut _ as LPARAM);
+    if down { EnumWindows(Some(low), &mut all as *mut _ as LPARAM); }
     all.into_iter().filter_map(|h| {
         let f = game::about(h)?;
         let mut b = [0u16; 128];
         let n = GetWindowTextW(h, b.as_mut_ptr(), 128).max(0) as usize;
         let t = String::from_utf16_lossy(&b[..n]);
         let (exe, t) = if tune::test().is_some() { t.split_once('|').map(|(a, b)| (a.to_string(), b.to_string()))? } else { (f.exe, t) }; // a test has no Steam: its windows say who they play
-        Some((h as usize, what(&exe, &t, f.full)?))
+        Some((h as usize, what(&exe, &t, f.full || IsIconic(h) != 0)?))
     }).collect()
 }
 unsafe fn close(h: HWND, w: What) {
@@ -42,11 +45,11 @@ pub fn home(tell: isize, m: u32) {
     let end = Instant::now() + Duration::from_secs(6);
     if UNTIL.lock().unwrap().replace(end).is_some() { return; } // it watches already
     std::thread::spawn(move || unsafe {
-        let mut old: Vec<usize> = there().iter().map(|x| x.0).collect();
+        let mut old: Vec<usize> = there(true).iter().map(|x| x.0).collect();
         loop {
             std::thread::sleep(Duration::from_millis(150));
             let mut did = false;
-            for (h, w) in there() { if !old.contains(&h) { old.push(h); did = true; close(h as HWND, w) } }
+            for (h, w) in there(false) { if !old.contains(&h) { old.push(h); did = true; close(h as HWND, w) } }
             if did { std::thread::sleep(Duration::from_millis(700)); PostMessageW(tell as HWND, m, joy::BACK, 0); }
             let mut u = UNTIL.lock().unwrap();
             if u.is_none_or(|u| Instant::now() > u) { *u = None; return; }

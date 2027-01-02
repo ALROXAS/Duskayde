@@ -104,7 +104,7 @@ impl Panel {
                 let (n, m) = (crate::themes::COUNT, if w > 800.0 { 4 } else if wide { 3 } else { 2 });
                 let high = ((w + 12.0) / m as f32 - 28.0) * 9.0 / 16.0 + 52.0; // the pictures as a screen is
                 let spare = (room - n.div_ceil(m) as f32 * (high + 12.0) + 12.0).max(0.0);
-                grid(n, m, 132.0, high, (spare / 2.0).min(40.0)).into_iter().enumerate().map(|(i, r)| (Hit::Card(i), r)).collect()
+                grid(n, m, 132.0, high.max(132.0), (spare / 2.0).min(40.0)).into_iter().enumerate().map(|(i, r)| (Hit::Card(i), r)).collect()
             }
             2 | 3 => {
                 let l = parts(step);

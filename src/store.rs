@@ -437,6 +437,17 @@ fn mend(dir: &Path) {
 }
 
 impl Store {
+    /// The clock was off and a theme's boxes on: nothing of it was there, so nothing comes now either
+    fn clock_alone(&mut self) {
+        if self.on("widget") || !(1..crate::themes::COUNT).any(|i| self.on(crate::themes::boxes(i))) { return; }
+        // what was mixed in for this theme, and for the usual look that may be on without its boxes
+        for m in [format!("mix{}", crate::themes::suit(self)), "mix0".into()] {
+            let Some(t) = self.set.get(&m) else { continue };
+            let l = t.split(' ').filter(|x| matches!(x.split(':').next(), Some("bar" | "wall" | "panel"))).collect::<Vec<_>>().join(" ");
+            self.set.insert(m, l);
+        }
+        for k in (1..crate::themes::COUNT).map(crate::themes::boxes).chain(["dk", "px_dial"]) { if self.on(k) { self.set.insert(k.into(), "0".into()); } }
+    }
     #[cfg(test)]
     pub fn empty() -> Store { Store { dir: PathBuf::new(), old: PathBuf::new(), set: HashMap::new(), playing: String::new() } }
     pub fn open(dir: PathBuf, docs: &Path) -> Store {
@@ -455,7 +466,7 @@ impl Store {
         }
         if s.set.remove("notch_full").is_some_and(|v| v == "0") { s.set.insert("notch_stay".into(), "1".into()); }
         if !s.set.contains_key("clock_alone") { // until 1.1 the clock took the boxes of a theme with it: who had it off goes on without them
-            if !s.on("widget") { for i in 1..crate::themes::COUNT { let k = crate::themes::boxes(i); if s.on(k) { s.set.insert(k.into(), "0".into()); } } }
+            s.clock_alone();
             s.set.insert("clock_alone".into(), "1".into());
         }
         crate::paint::from_before(&mut s);
@@ -938,4 +949,19 @@ mod ring_tests {
         assert_eq!(s.rings()[0].mid, "cpu_clock");
         let _ = fs::remove_dir_all(&s.dir);
     }
+}
+
+#[test]
+fn nothing_comes_up_by_itself() {
+    use crate::pixel::Pixel;
+    let mut s = Store::empty();
+    for (k, v) in [("widget", "0"), ("dk", "1"), ("px_dial", "1"), ("mix", "1"), (crate::themes::boxes(2), "1"), ("mix2", "todo:3 bar:4"), ("mix0", "todo:3")] { s.set.insert(k.into(), v.into()); }
+    assert!(Pixel::on(&s));
+    s.clock_alone();
+    assert!(!Pixel::on(&s) && s.text("mix2") == "bar:4");
+    // the usual look with its boxes: they were there without the clock, and stay
+    let mut s = Store::empty();
+    for (k, v) in [("widget", "0"), ("dk", "1")] { s.set.insert(k.into(), v.into()); }
+    s.clock_alone();
+    assert!(s.on("dk"));
 }

@@ -416,6 +416,7 @@ fn main() {
         }
         selfup::tidy();
         if test.is_none() { shell::new_name() }
+        if a.len() == 3 && a[1] == "--brought" && (*P).s.text("hello").is_empty() { (*P).hello_due = None; (*P).s.put("hello", "done".into()); } // a backup from before the first steps
         if a.len() == 3 && a[1] == "--brought" { if let Some(t) = &mut (*P).tray {
             if a[2] == "1" { t.say("Your backup is back", "The settings you had before are saved in Duskayde Backups") } else { t.say("The backup could not be brought back", "Everything stayed as it was") }
         } }
