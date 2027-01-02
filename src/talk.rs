@@ -4,6 +4,7 @@ use crate::call::{self, Link, Who};
 
 pub(super) const FACES: char = '\u{1}'; // stands for them at the end of the closed notch
 const MOST: usize = 7; // so many faces side by side, more = a number
+const SEATS: usize = 6; // with an arrow at each side when there are more than MOST
 const FEW: usize = 4; // in the closed one
 /// Where a row of faces stands: its middle, how big, how far apart, at most how many, where the names begin
 pub(super) struct Row { pub mid: f32, pub y: f32, pub r: f32, pub step: f32, pub most: usize, pub name: f32, pub size: f32 }
@@ -27,6 +28,7 @@ impl Notch {
         let l = if live(s) { n.l } else { vec![] };
         self.heard.retain(|x| x.1.elapsed().as_millis() < HOLD && l.iter().any(|y| y.id == x.0));
         for x in l.iter().filter(|x| x.talks) { match self.heard.iter_mut().find(|y| y.0 == x.id) { Some(y) => y.1 = Instant::now(), None => self.heard.push((x.id.clone(), Instant::now())) } }
+        if self.seat.to > seat_end(l.len()) { self.seat = Glide::new(seat_end(l.len())) } // somebody left
         self.voices = l.iter().map(|x| { let to = x.talks as u8 as f32; (x.id.clone(), if s.on("motion") { self.voice(&x.id) } else { to }, to) }).collect();
         if l.is_empty() && !self.waves && self.lev != 0.3 { self.lev = 0.3 }
         if self.hush.is_none() && !self.voices_still() { self.hush = Some(Instant::now()); unsafe { SetTimer(self.h, 6, 30, None); } }
@@ -106,7 +108,7 @@ impl Notch {
         self.change(s, format!("strip{style}"));
         self.key = key;
         let names = style != "faces";
-        let (step, r, high, most) = if names { (64.0, 15.0, 58.0, 8) } else { (39.0, 14.5, 42.0, 10) };
+        let (step, r, high, most) = if names { (64.0, 15.0, 58.0, 12) } else { (39.0, 14.5, 42.0, 16) };
         let c = l.len().min(most).max(1);
         let w = (c as f32 * step + if names { 20.0 } else { 18.0 }).max(72.0);
         g.paint(&self.shut, w, high, self.k, |p| self.row_of(p, s, t, &l, n.l.len().min(l.len()), Row { mid: w / 2.0, y: if names { 21.0 } else { high / 2.0 }, r, step, most, name: if names { 39.0 } else { -1.0 }, size: 11.0 }));
@@ -126,13 +128,13 @@ impl Notch {
             (Link::Ask | Link::Bad(_), _) => vec![(Hot::CallGo, rect(OW / 2.0 - 100.0, 146.0, 200.0, 38.0))],
             (Link::On, Some(_)) => {
                 let mut v: Vec<_> = [Hot::CallMic, Hot::CallEar, Hot::CallEnd].into_iter().enumerate().map(|(i, h)| (h, rect(OW / 2.0 - (w * 3.0 + 20.0) / 2.0 + i as f32 * (w + 10.0), 166.0, w, 38.0))).collect();
-                let (o, l) = (self.page_row(), self.seats(&n.l, MOST));
-                let x0 = o.mid - (l.len() + (n.l.len() > MOST) as usize - 1) as f32 * o.step / 2.0;
-                for (i, x) in l.iter().enumerate() {
-                    let Some(j) = self.vol_page.mates.iter().position(|m| m.id == x.id) else { continue };
-                    let m = x0 + i as f32 * o.step;
+                let o = self.page_row();
+                for (i, x) in n.l.iter().enumerate() {
+                    let Some(j) = self.vol_page.mates.iter().position(|m| m.id == x.id).filter(|_| self.seated(i, n.l.len())) else { continue };
+                    let m = self.seat_at(i, n.l.len(), &o);
                     v.extend([(Hot::Vol(MATE + j), rect(m - o.r - 3.0, o.y - o.r - 3.0, o.r * 2.0 + 6.0, o.r * 2.0 + 6.0)), (Hot::VolBar(MATE + j), rect(m - o.step / 2.0 + 9.0, 137.0, o.step - 18.0, 20.0))]);
                 }
+                for on in [false, true] { if self.unseen(on, n.l.len()) > 0 { v.push((Hot::CallSide(on), rect(if on { OW - 50.0 } else { 14.0 }, 73.0, 36.0, 36.0))) } }
                 v
             }
             _ => vec![],
@@ -140,6 +142,15 @@ impl Notch {
     }
     pub(super) unsafe fn call_button(&self, p: &Pen, h: Hot, r: &Rect, q: f32, t: Theme) {
         let n = call::now();
+        if let Hot::CallSide(on) = h { // the others are there; it lights up when one of them talks
+            let many = self.unseen(on, n.l.len());
+            let first = self.seat.to as usize;
+            let v = n.l.iter().enumerate().filter(|(i, _)| if on { *i >= first + SEATS } else { *i < first }).map(|(_, x)| self.voice(&x.id)).fold(0.0, f32::max);
+            p.disc(*r, WHITE.a(0.09 + 0.10 * q));
+            if v > 0.0 { p.disc(*r, t.red.a(0.75 * v)) }
+            p.icon(if on { '\u{E76C}' } else { '\u{E76B}' }, *r, 13.0, WHITE.a(0.8 + 0.2 * q));
+            return p.text(&format!("+{many}"), rect(r.l - 6.0, 120.0, r.r - r.l + 12.0, 18.0), 12.5, true, WHITE.a(0.72), Al::C);
+        }
         let (sign, name, off) = match h { Hot::CallMic => ('\u{E720}', if n.mute { "MIC IS OFF" } else { "MIC" }, n.mute), Hot::CallEar => ('\u{E7F6}', if n.deaf { "SOUND IS OFF" } else { "SOUND" }, n.deaf), Hot::CallEnd => ('\u{E778}', "LEAVE", false), _ => ('\u{E71B}', "CONNECT DISCORD", false) };
         p.fill(*r, 12.0, if off { t.red.a(0.55) } else if h == Hot::CallGo { t.red.a(0.55 + 0.25 * q) } else { WHITE.a(0.09 + 0.07 * q) });
         let w = p.g().width(name, 12.5, true);
@@ -164,13 +175,26 @@ impl Notch {
             _ => {}
         }
         if !n.name.is_empty() { p.text(&crate::ar::raw(&n.name), rect(60.0, 43.0, OW - 120.0, 18.0), 12.0, true, t.dim, Al::C) }
-        self.call_row(p, s, t, self.page_row());
-        for (h, r) in self.call_spots() {
-            let Hot::VolBar(i) = h else { continue };
-            let Some(x) = self.vol_page.mates.get(i - MATE) else { continue };
-            let q = self.warmth(h).max(self.warmth(Hot::Vol(i))).max((self.down == Some(h)) as u8 as f32);
-            self.slide(p, r, x.vol as f32 / 200.0, x.quiet, 0.45 + 0.55 * q, q, t);
-        }
+        let (o, many) = (self.page_row(), n.l.len());
+        let inner = if many > MOST { rect(54.0, 40.0, OW - 108.0, 124.0) } else { rect(0.0, 40.0, OW, 124.0) };
+        p.clip(inner, || {
+            for (i, x) in n.l.iter().enumerate() { let m = self.seat_at(i, many, &o); if m > inner.l - o.step && m < inner.r + o.step { self.one_of(p, s, t, x, m, &o) } }
+            for (h, r) in self.call_spots() {
+                let Hot::VolBar(i) = h else { continue };
+                let Some(x) = self.vol_page.mates.get(i - MATE) else { continue };
+                let q = self.warmth(h).max(self.warmth(Hot::Vol(i))).max((self.down == Some(h)) as u8 as f32);
+                self.slide(p, r, x.vol as f32 / 200.0, x.quiet, 0.45 + 0.55 * q, q, t);
+            }
+        });
+    }
+    /// Where the middle of the i-th one is, on the way too
+    fn seat_at(&self, i: usize, many: usize, o: &Row) -> f32 { let c = if many > MOST { SEATS } else { many }; o.mid + (i as f32 - if many > MOST { self.seat.v } else { 0.0 } - (c.max(1) - 1) as f32 / 2.0) * o.step }
+    fn seated(&self, i: usize, many: usize) -> bool { many <= MOST || (self.seat.to as usize..self.seat.to as usize + SEATS).contains(&i) }
+    /// How many more there are on that side
+    fn unseen(&self, on: bool, many: usize) -> usize { if many <= MOST { 0 } else if on { many.saturating_sub(self.seat.to as usize + SEATS) } else { self.seat.to as usize } }
+    pub(super) fn seat_go(&mut self, on: bool, soft: bool) {
+        self.seat.to = (self.seat.to + if on { SEATS as f32 } else { -(SEATS as f32) }).clamp(0.0, seat_end(call::now().l.len()));
+        if !soft { self.seat.v = self.seat.to }
     }
     fn page_row(&self) -> Row { let (step, r) = if call::now().l.len() > 6 { (74.0, 23.0) } else { (88.0, 25.0) }; Row { mid: OW / 2.0, y: 91.0, r, step, most: MOST, name: 120.0, size: 12.5 } }
     pub(super) fn warmth(&self, h: Hot) -> f32 { self.heat.iter().find(|x| x.0 == h).map_or(0.0, |x| x.1) }
@@ -192,23 +216,23 @@ impl Notch {
         if more && !at(self.hot) && !self.down.is_some_and(at) { let k = v.len(); if let Some(x) = l.iter().skip(k).find(|x| x.talks) { v[k - 1] = x } }
         v
     }
-    /// Everybody side by side, names below; the last place says how many more there are
+    /// One of them: the face, the name below
+    unsafe fn one_of(&self, p: &Pen, s: &Store, t: Theme, x: &Who, m: f32, w: &Row) {
+        self.draw_face(p, s, x, (m, w.y), w.r, self.loudest(), t);
+        if w.name < 0.0 { return; }
+        // at somebody's loudness: the number stands where the name is
+        let at = self.vol_page.mates.iter().position(|m| m.id == x.id).filter(|j| self.page == CALL && self.open && [Hot::Vol(MATE + j), Hot::VolBar(MATE + j)].iter().any(|h| self.hot == *h || self.down == Some(*h)));
+        let r = rect(m - w.step / 2.0 + 2.0, w.name, w.step - 4.0, 18.0);
+        if at.is_some() { return p.text(&if x.quiet { "OFF".into() } else { format!("{}%", x.vol) }, r, w.size, true, if x.quiet { t.red } else { WHITE }, Al::C); }
+        p.text(&crate::ar::raw(&x.name), r, w.size, true, WHITE.a(0.72 + 0.28 * self.voice(&x.id)), Al::C);
+    }
+    /// Everybody side by side; the last place says how many more there are
     pub(super) unsafe fn call_row(&self, p: &Pen, s: &Store, t: Theme, w: Row) { let n = call::now(); self.row_of(p, s, t, &n.l, n.l.len(), w) }
     unsafe fn row_of(&self, p: &Pen, s: &Store, t: Theme, all: &[Who], many: usize, w: Row) {
         let (l, more) = (self.seats(all, w.most), all.len() > w.most);
         let c = l.len() + more as usize;
-        let (x0, talks) = (w.mid - (c.max(1) - 1) as f32 * w.step / 2.0, self.loudest());
-        for (i, x) in l.iter().enumerate() {
-            let m = x0 + i as f32 * w.step;
-            self.draw_face(p, s, x, (m, w.y), w.r, talks, t);
-            let v = self.voice(&x.id);
-            if w.name < 0.0 { continue; }
-            // at somebody's loudness: the number stands where the name is
-            let at = self.vol_page.mates.iter().position(|m| m.id == x.id).filter(|j| self.page == CALL && self.open && [Hot::Vol(MATE + j), Hot::VolBar(MATE + j)].iter().any(|h| self.hot == *h || self.down == Some(*h)));
-            let r = rect(m - w.step / 2.0 + 2.0, w.name, w.step - 4.0, 18.0);
-            if at.is_some() { p.text(&if x.quiet { "OFF".into() } else { format!("{}%", x.vol) }, r, w.size, true, if x.quiet { t.red } else { WHITE }, Al::C); continue; }
-            p.text(&crate::ar::raw(&x.name), r, w.size, true, WHITE.a(0.72 + 0.28 * v), Al::C);
-        }
+        let x0 = w.mid - (c.max(1) - 1) as f32 * w.step / 2.0;
+        for (i, x) in l.iter().enumerate() { self.one_of(p, s, t, x, x0 + i as f32 * w.step, &w) }
         if more {
             let o = rect(x0 + l.len() as f32 * w.step - w.r, w.y - w.r, w.r * 2.0, w.r * 2.0);
             p.disc(Rect { ..o }, WHITE.a(0.10));
@@ -216,7 +240,18 @@ impl Notch {
         }
     }
 }
+/// The furthest the page goes
+fn seat_end(many: usize) -> f32 { if many > MOST { (many - SEATS) as f32 } else { 0.0 } }
 impl Panel {
+    /// The key: the notch itself over games, there or not
+    pub unsafe fn notch_stays(&mut self) {
+        self.s.flip("notch_stay");
+        self.play(Ev::Tab);
+        let on = self.s.on("notch_stay");
+        self.with(|p, n| n.say(&p.s, '\u{E718}', "STAYS IN GAMES".into(), if on { "ON" } else { "OFF" }.into(), None, !on, true));
+        self.notch_step(None);
+        self.set_redraw();
+    }
     /// The key: your call over games, there or not
     pub unsafe fn notch_strip(&mut self) {
         self.s.flip("notch_callgame");

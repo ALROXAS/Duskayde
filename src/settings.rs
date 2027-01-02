@@ -91,12 +91,12 @@ const OV_TABS: [(&str, &[&str]); 6] = [
 ];
 /// The pages of the notch
 const NT_TABS: &[(&str, &[&str])] = &[
-    ("LOOK", &["notch", "notch_waves", "notch_eyes", "notch_songcol", "+"]),
+    ("LOOK", &["notch", "notch_stay", "notch_bare", "notch_waves", "notch_eyes", "notch_songcol", "+"]),
     ("PLACES", &["notch_board", "notch_under", "notch_batring"]),
     ("HOME", &["#AUDIO AND VIDEOS", "notch_music", "notch_video", #[cfg(private)] crate::extra::SIDE.0, "notch_songvol", "#THE REST", "notch_mic", "notch_out", "notch_last", "notch_use", "+", "notch_skip", "notch_player", "notch_rest", "notch_modes", "notch_played", "notch_down"]),
     ("PAGES", &["notch_games", "notch_shelf", "notch_tools", "notch_sound", "notch_copy", "notch_timer", "notch_focus", "notch_ring", "notch_beep", "notch_power", "notch_pad"]),
-    ("NOTICES", &["notch_note", "notch_notevol", "notch_notegame", "notch_songnote", "notch_lowbat", "notch_wheel", "notch_full", "notch_big", "notch_follow"]),
-    ("KEYS", &["k_notch", "k_nshelf", "k_ncopy", "k_nsound", "k_ntimer", "k_nmic", "k_nout", #[cfg(private)] crate::extra::SIDE_KEY.0, "k_nagain", "k_nmixed", "k_nbat", "k_nup", "k_ndown", "k_nboard", #[cfg(all(private, not(plus)))] "k_ncallg", #[cfg(all(private, not(plus)))] "k_ncall"]),
+    ("NOTICES", &["notch_note", "notch_notevol", "notch_notegame", "notch_songnote", "notch_lowbat", "notch_wheel", "notch_big", "notch_follow"]),
+    ("KEYS", &["k_notch", "k_nshelf", "k_ncopy", "k_nsound", "k_ntimer", "k_nmic", "k_nout", #[cfg(private)] crate::extra::SIDE_KEY.0, "k_nagain", "k_nmixed", "k_nbat", "k_nup", "k_ndown", "k_nboard", "k_nstay", #[cfg(all(private, not(plus)))] "k_ncallg", #[cfg(all(private, not(plus)))] "k_ncall"]),
     ("VOLUME", &["k_nmix", "notch_mixkeys", "notch_mixmouse", "notch_joy", "notch_joyonly", "notch_joyshut", "notch_joysteam", "notch_joygame"]),
     #[cfg(all(private, not(plus)))] ("CALL", &["notch_call", "notch_callgame", "notch_callvol", "notch_callfirst", "notch_callnote"]), // 7
 ];
@@ -756,7 +756,7 @@ impl Panel {
                 }
                 3 => for i in [57, 58] { nums(&mut v, &mut y, i) },
                 4 => nums(&mut v, &mut y, 56),
-                5 => for i in (15..25).chain(29..33) { rows(&mut v, &mut y, i) },
+                5 => for i in (15..25).chain(29..33).chain([41]) { rows(&mut v, &mut y, i) },
                 7 => { picks(&mut v, &mut y, 67); nums(&mut v, &mut y, 61); for i in [40, 39] { rows(&mut v, &mut y, i) } }
                 6 => {
                     for i in [39, 40] { picks(&mut v, &mut y, i) }

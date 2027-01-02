@@ -113,7 +113,6 @@ TIMER SOUND	صوت المؤقت
 When the time is up	عند انتهاء الوقت
 WHEEL = LOUDNESS	العجلة = مستوى الصوت
 Turn the mouse wheel over it	حرّك عجلة الماوس فوقه
-GONE IN GAMES	يختفي في الألعاب
 And while a video fills the screen	وعندما يملأ فيديو الشاشة
 OVER BIG WINDOWS	فوق النوافذ الكبيرة
 Off = it waits at the top edge, rest the mouse there	إيقاف = ينتظر عند الحافة العليا، ضع الماوس هناك
@@ -2711,3 +2710,10 @@ What everything is and how to use it, and a ? on every page	شرح كل شيء �
 CLOSE WHAT HOME OPENS	اقفل اللي يفتحه HOME
 Big Picture, Xbox and Game Bar go away again	يقفل Big Picture و Xbox و Game Bar
 {} did not run on this PC. Press again to try it once more	ما اشتغل {} على جهازك. اضغط مرة ثانية عشان تجرّبه من جديد
+STAYS IN GAMES	يبقى في الألعاب
+The notch itself is always there, also while you play	النوتش نفسه يبقى ظاهر حتى وأنت تلعب
+NO BACKGROUND IN GAMES	بدون خلفية في الألعاب
+Only what is written and the faces, nothing dark behind	الكتابة والصور بس، بدون سواد وراها
+STAYS IN GAMES KEY	زر بقاء النوتش في الألعاب
+The notch itself over your game, there or not	يظهر النوتش فوق لعبتك أو يخفيه
+NOTCH: STAYS IN GAMES	النوتش: يبقى في الألعاب
