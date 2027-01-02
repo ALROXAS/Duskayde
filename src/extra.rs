@@ -33,6 +33,8 @@ pub const PAGE: (&str, &str) = ("-", "");
 pub const KEY: (&str, &str, &str, (u32, u32)) = ("", "", "", (0, 0));
 /// The number of our app at Discord. Empty = calls are not offered
 pub const CALL: &str = "";
+/// The key of a locked update. This edition needs none
+pub const LOCK: Option<&[u8; 32]> = None;
 pub const KEY_NAME: &str = "";
 pub const KEY_WORD: &str = "";
 pub struct Side;

@@ -62,6 +62,7 @@ pub const OPTS: &[(&str, &str, &str, bool)] = &[
     ("notch_songcol", "COLOURS OF THE COVER", "NEON takes them from its picture too", false),
     #[cfg(all(private, not(plus)))] ("notch_call", "DISCORD CALL", "Who is in it and who talks, with mic and sound off", true),
     #[cfg(all(private, not(plus)))] ("notch_callfirst", "OPENS ON THE CALL", "While you are in one", true),
+    #[cfg(all(private, not(plus)))] ("notch_callvol", "CALL BESIDE THE VOLUME", "Left of the volume list: who is in your call", true),
     #[cfg(all(private, not(plus)))] ("notch_callnote", "WHO COMES AND GOES", "Says it for a moment, like the other notices", true),
     #[cfg(all(private, not(plus)))] ("k_ncall", "CALL KEY", "Opens the notch with your call", true),
     ("notch_board", "BOARD PAGE", "Calendar, timer, batteries ... you choose", true),

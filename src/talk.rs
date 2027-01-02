@@ -5,6 +5,8 @@ use crate::call::{self, Link, Who};
 pub(super) const FACES: char = '\u{1}'; // stands for them at the end of the closed notch
 const MOST: usize = 7; // so many faces side by side, more = a number
 const FEW: usize = 4; // in the closed one
+/// Where a row of faces stands: its middle, how big, how far apart, at most how many, where the names begin
+pub(super) struct Row { pub mid: f32, pub y: f32, pub r: f32, pub step: f32, pub most: usize, pub name: f32, pub size: f32 }
 pub(super) fn shown(s: &Store) -> bool { s.on("notch_call") && call::there() }
 /// In a call right now, and it may be seen
 pub(super) fn live(s: &Store) -> bool { shown(s) && call::inside() }
@@ -122,22 +124,28 @@ impl Notch {
             _ => {}
         }
         if !n.name.is_empty() { p.text(&crate::ar::raw(&n.name), rect(60.0, 43.0, OW - 120.0, 18.0), 12.0, true, t.dim, Al::C) }
-        let more = n.l.len() > MOST;
-        let mut l: Vec<&Who> = n.l.iter().take(if more { MOST - 1 } else { MOST }).collect();
+        let c = n.l.len().min(MOST);
+        let (step, r) = if c > 6 { (74.0, 23.0) } else { (88.0, 26.0) };
+        self.call_row(p, s, t, Row { mid: OW / 2.0, y: 94.0, r, step, most: MOST, name: 127.0, size: 12.5 });
+    }
+    /// Everybody side by side, names below; the last place says how many more there are
+    pub(super) unsafe fn call_row(&self, p: &Pen, s: &Store, t: Theme, w: Row) {
+        let n = call::now();
+        let more = n.l.len() > w.most;
+        let mut l: Vec<&Who> = n.l.iter().take(if more { w.most - 1 } else { w.most }).collect();
         if more { let k = l.len(); if let Some(x) = n.l.iter().skip(k).find(|x| x.talks) { l[k - 1] = x } }
         let c = l.len() + more as usize;
-        let (step, r) = if c > 6 { (74.0, 23.0) } else { (88.0, 26.0) };
-        let (x0, talks) = (OW / 2.0 - (c.max(1) - 1) as f32 * step / 2.0, self.loudest());
+        let (x0, talks) = (w.mid - (c.max(1) - 1) as f32 * w.step / 2.0, self.loudest());
         for (i, x) in l.iter().enumerate() {
-            let m = x0 + i as f32 * step;
-            self.draw_face(p, s, x, (m, 94.0), r, talks, t);
+            let m = x0 + i as f32 * w.step;
+            self.draw_face(p, s, x, (m, w.y), w.r, talks, t);
             let v = self.voice(&x.id);
-            p.text(&crate::ar::raw(&x.name), rect(m - step / 2.0 + 3.0, 127.0, step - 6.0, 18.0), 12.5, true, WHITE.a(0.72 + 0.28 * v), Al::C);
+            p.text(&crate::ar::raw(&x.name), rect(m - w.step / 2.0 + 2.0, w.name, w.step - 4.0, 18.0), w.size, true, WHITE.a(0.72 + 0.28 * v), Al::C);
         }
         if more {
-            let m = x0 + l.len() as f32 * step;
-            p.disc(rect(m - r, 94.0 - r, r * 2.0, r * 2.0), WHITE.a(0.10));
-            p.text(&format!("+{}", n.l.len() - l.len()), rect(m - r, 94.0 - r, r * 2.0, r * 2.0), 15.0, true, WHITE, Al::C);
+            let o = rect(x0 + l.len() as f32 * w.step - w.r, w.y - w.r, w.r * 2.0, w.r * 2.0);
+            p.disc(Rect { ..o }, WHITE.a(0.10));
+            p.text(&format!("+{}", n.l.len() - l.len()), o, w.r * 0.65, true, WHITE, Al::C);
         }
     }
 }
@@ -148,7 +156,7 @@ impl Panel {
             n.call_faces(&p.g, &p.s);
             n.voices_from(&p.s);
             for (name, came) in call::news() { if p.s.on("notch_callnote") && !n.open { n.say(&p.s, '\u{E716}', crate::ar::raw(&name), if came { "JOINED THE CALL" } else { "LEFT THE CALL" }.into(), None, false, false) } }
-            if n.open { if n.page == CALL && n.draw_open(&p.g, &p.s, p.tt[NOTCH]) { p.g.commit() } } else if n.shown && n.draw_shut(&p.g, &p.s, p.tt[NOTCH]) { p.g.commit() }
+            if n.open { if (n.page == CALL || n.page == VOL) && n.draw_open(&p.g, &p.s, p.tt[NOTCH]) { p.g.commit() } } else if n.shown && n.draw_shut(&p.g, &p.s, p.tt[NOTCH]) { p.g.commit() }
         });
     }
     /// The soft light around who talks: some 30 pictures a second are enough for it, however fast the screen is
@@ -158,7 +166,7 @@ impl Panel {
             if n.shown { n.voices_step(dt) } else { for x in &mut n.voices { x.1 = x.2 } }
             if n.voices_still() { KillTimer(n.h, 6); n.hush = None }
             if !n.shown { return; }
-            let new = if n.open { n.page == CALL && n.draw_open(&p.g, &p.s, p.tt[NOTCH]) } else { n.note.is_none() && n.draw_shut(&p.g, &p.s, p.tt[NOTCH]) };
+            let new = if n.open { (n.page == CALL || n.page == VOL) && n.draw_open(&p.g, &p.s, p.tt[NOTCH]) } else { n.note.is_none() && n.draw_shut(&p.g, &p.s, p.tt[NOTCH]) };
             if n.busy() { return; } // the next picture takes it along
             if n.dusk && !n.waves { n.place(&p.g, &p.s, p.tt[NOTCH]) } // the light in its edge goes with the voice
             if new || n.dusk { p.g.commit() }

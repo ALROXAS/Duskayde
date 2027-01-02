@@ -581,6 +581,7 @@ impl Notch {
         self.extra = self.kind > 0 && s.on("notch_under") && media::on(s) && media::now().is_some();
         if self.has(s, "files") { let l = pocket::files(); if l != self.files { pocket::make_pics(self.h, PICS, l.clone()); self.files = l } }
         if self.has(s, "copy") { self.clips = pocket::clips() }
+        self.vol_page.call = self.page == VOL && s.on("notch_callvol") && talk::live(s);
         match self.page {
             3 => { let l = pocket::files(); if l != self.files { pocket::make_pics(self.h, PICS, l.clone()); self.files = l } }
             4 | VOL => {
@@ -660,7 +661,7 @@ impl Notch {
         let paint = |p: &Pen, head: bool| {
             let q = |h: Hot| self.heat.iter().find(|x| x.0 == h).map_or(0.0, |x| x.1); // how warm: 0 - 1
             let button = |r: &Rect, on: f32, t1: &str| { p.fill(*r, 10.0, mix(WHITE.a(0.06), t.red.a(0.30), on)); if on > 0.0 { p.stroke(*r, 10.0, t.red.a(0.85 * on), 1.0) } p.text(t1, rect(r.l, (r.t + r.b) / 2.0 - 10.0, r.r - r.l, 20.0), 12.5, true, WHITE, Al::C) };
-            if self.page == VOL { if !head { self.vol_draw(p, t) } return; }
+            if self.page == VOL { if !head { self.vol_draw(p, s, t) } return; }
             if head && self.grows() { // the light glides under the page you are on
                 let l = self.grown(tabs.len());
                 let v = self.tab.v.clamp(0.0, (tabs.len() - 1) as f32);

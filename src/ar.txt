@@ -2664,6 +2664,8 @@ DISCORD CALL	مكالمة Discord
 Who is in it and who talks, with mic and sound off	من فيها ومن يتكلم، مع كتم المايك والصوت
 OPENS ON THE CALL	يفتح على المكالمة
 While you are in one	عندما تكون في مكالمة
+CALL BESIDE THE VOLUME	المكالمة بجانب الصوت
+Left of the volume list: who is in your call	على يسار قائمة الصوت: من معك في المكالمة
 WHO COMES AND GOES	من يدخل ومن يخرج
 Says it for a moment, like the other notices	يخبرك للحظة، مثل التنبيهات الأخرى
 CALL KEY	زر المكالمة

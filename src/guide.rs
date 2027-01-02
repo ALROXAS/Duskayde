@@ -79,7 +79,7 @@ pub const TOPICS: &[Topic] = &[
         ("REPEAT: write \"Gym 3\" and it comes back every 3 days.", "«المتكررات»: اكتب «نادي 3» وترجع لك كل 3 أيام."),
         ("{k_clock} hides and shows the clock.", "{k_clock} يخفي الساعة ويظهرها."),
     ]),
-    t("", '\u{E771}', "THEMES AND MIX", ("Seven looks, or one of your own", "سبع أشكال، أو شكل تركّبه أنت"), Some((21, 0)), &[
+    t("", '\u{E771}', "THEMES AND MIX", ("Eight looks, or one of your own", "ثمانية أشكال، أو شكل تركّبه أنت"), Some((21, 0)), &[
         ("USE IT puts a theme on: boxes, clock, panel. Nothing is lost, each theme keeps how you left it.", "«استخدمه» يلبّس سطح المكتب الثيم: المربعات والساعة واللوحة. ما يضيع شي، كل ثيم يتذكر كيف خلّيته."),
         ("Its background and its taskbar have switches under the two pictures.", "خلفيته وشريط مهامه لهم أزرار تحت الصورتين."),
         ("MIX takes each part from another theme: the clock of one, the taskbar of another.", "«الخلطة» تاخذ كل جزء من ثيم: ساعة من هذا وشريط مهام من ذاك."),

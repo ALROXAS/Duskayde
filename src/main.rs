@@ -169,10 +169,10 @@ unsafe extern "system" fn wndproc(h: HWND, m: u32, wp: WPARAM, lp: LPARAM) -> LR
         WM_TIMER => { match wp { 2 if p.start.as_ref().is_some_and(|s| s.on && !s.rise.still()) || p.notch.as_ref().is_some_and(|n| n.runs()) => {} // the menu or the notch first, half a second later again
             6 | 7 => p.follow(wp == 7),
             logo::TURN => if let Some(l) = &mut p.logo { l.turn(&p.g) },
-            bar::WAVE => p.bar_wave(), bar::SOON => p.strip_soon(true), 4 => p.bar_fade(), samples::STEP => p.samples_step(), dusk::FADE => p.dusk_step(), 2 => p.watch(), 3 => p.card_due(), _ => p.tick() } return 0; }
+            bar::WAVE => p.bar_wave(), bar::SOON => p.strip_soon(true), 4 => p.bar_fade(), samples::STEP => p.samples_step(), dusk::FADE => p.dusk_done(), 2 => p.watch(), 3 => p.card_due(), _ => p.tick() } return 0; }
         bar::HEARD => { p.strip_soon(false); return 0; }
         bar::CHANGED if wp >= 10 => { p.strip_press(wp == 11, (lp & 0xffff) as i16 as i32, (lp >> 16 & 0xffff) as i16 as i32); return 0; }
-        bar::CHANGED => { if wp == 2 { p.taskbar_step() } else if wp == 1 { p.bar_colours(); p.recolour() } else { p.taskbar() } return 0; }
+        bar::CHANGED => { if wp == 2 { p.taskbar_step() } else if wp == 1 { p.bar_colours(); p.lights_news() } else { p.taskbar() } return 0; }
         updates::CHANGED => { if wp == dusk::NEWS { p.dusk_news() } else if wp == keep::NEWS { p.keep_news() } else if wp == keep::NEWS + 1 { PostMessageW(h, WM_CLOSE, 0, 0); } else if wp == tr::NEWS { p.tr_news() } else if wp == mic::NEWS { p.mic_news() } else if wp == mic::LEVELS { p.mic_loud() } else if wp == own::NEWS { p.own_news() } else if wp == convert::NEWS { p.conv_news() } else if wp == gone::NEWS { p.gone_news() } else if wp == 11 { p.card_news() } else if wp == 12 { p.progs_news() } else if wp == 10 { p.start_news() } else { p.list_news(wp) } return 0; }
         click::DONE => { p.cut_done(); return 0; }
         logo::MOVED => { p.logo_paint(); return 0; }
@@ -417,7 +417,7 @@ fn main() {
             if a[2] == "1" { t.say("Your backup is back", "The settings you had before are saved in Duskayde Backups") } else { t.say("The backup could not be brought back", "Everything stayed as it was") }
         } }
         if let Some(v) = a.get(2).and_then(|v| v.parse().ok()).map(selfup::name) { if let Some(t) = &mut (*P).tray {
-            if a[1] == "--updated" { t.say(&format!("Duskayde is now {v}"), "Everything of yours stayed as it was") }
+            if a[1] == "--updated" { t.say(&format!("Duskayde is now {}", selfup::name(selfup::VERSION)), "Everything of yours stayed as it was") }
             if a[1] == "--went-back" { t.say(&format!("Duskayde {v} did not run on this PC"), "The version before is back. Nothing is lost") }
         } }
         let mut m: MSG = zeroed();

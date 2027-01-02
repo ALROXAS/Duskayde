@@ -1,25 +1,29 @@
 //! VOLUME: a key brings the notch down over your game with the loudness of every program, nothing else. Small it is one line with one
 //! program, up and down go to the others; big it is all of them. The arrow keys work without taking the game away; when the game holds
 //! the mouse, the mouse is let go for as long as this is open.
-use super::*;
+use super::{talk::Row, *};
+use crate::call;
 use windows_sys::Win32::UI::{Input::KeyboardAndMouse::*, Shell::SHQueryUserNotificationState};
 
 pub(super) const VOL: usize = 12; // its page, never among the signs at the top
 const ROWS: usize = 5;
 const TOP: f32 = 60.0; // where the programs begin
 const ROW: f32 = 38.0;
+const SPLIT: f32 = 274.0; // in a call: faces on its left, sound on its right
 
 /// What it needs to know while it is open
-pub struct Mixer { pub big: bool, pick: Option<PathBuf>, pub touched: Instant, drew: Option<(bool, usize)>, pub up: bool, keys: bool, game: HWND, mouse: Option<POINT> } // pick None = all sound, up: it moves up and down
-impl Mixer { pub fn new() -> Mixer { Mixer { big: false, pick: None, touched: Instant::now(), drew: None, up: false, keys: false, game: null_mut(), mouse: None } } }
+pub struct Mixer { pub big: bool, pick: Option<PathBuf>, pub touched: Instant, drew: Option<(u8, usize)>, pub call: bool, pub up: bool, keys: bool, game: HWND, mouse: Option<POINT> } // pick None = all sound, up: it moves up and down
+impl Mixer { pub fn new() -> Mixer { Mixer { big: false, call: false, pick: None, touched: Instant::now(), drew: None, up: false, keys: false, game: null_mut(), mouse: None } } }
 fn step(v: f32, by: f32) -> f32 { ((v * 20.0).round() / 20.0 + by * 0.05).clamp(0.0, 1.0) }
 
 impl Notch {
     /// How wide it is when it is open
-    pub(super) fn wide(&self) -> f32 { if self.page != VOL { OW } else if self.vol_page.big { 452.0 } else { 384.0 } }
+    pub(super) fn wide(&self) -> f32 { if self.page != VOL || self.vol_page.call { OW } else if self.vol_page.big { 452.0 } else { 384.0 } }
     /// The pages are painted OW wide; a slimmer one stands in the middle of that
     pub(super) fn beside(&self) -> f32 { (OW - self.wide()) / 2.0 }
-    pub(super) fn vol_tall(&self) -> f32 { if self.vol_page.big { TOP + ROW * self.mix.len().clamp(1, ROWS) as f32 + 28.0 } else { 54.0 } }
+    /// Where the programs begin: the faces of a call need a little more room above them
+    fn top(&self) -> f32 { if self.vol_page.call { TOP + 20.0 } else { TOP } }
+    pub(super) fn vol_tall(&self) -> f32 { if self.vol_page.big { self.top() + ROW * self.mix.len().clamp(1, ROWS) as f32 + 28.0 } else if self.vol_page.call { 72.0 } else { 54.0 } }
     /// 0 = all sound, then the programs
     fn picked(&self) -> usize { self.vol_page.pick.as_ref().and_then(|e| self.mix.iter().position(|m| m.exe == *e)).map_or(0, |i| i + 1) }
     fn pick(&mut self, i: usize) {
@@ -67,35 +71,46 @@ impl Notch {
         true
     }
     pub(super) fn vol_spots(&self) -> Vec<(Hot, Rect)> {
-        let (l, w) = (self.beside(), self.wide());
+        let (l, w, call) = (self.beside(), self.wide(), self.vol_page.call);
+        // in a call: who is in it on the left, the sound on the right
+        let beside = |i: usize, long: f32| [(Hot::Vol(i), rect(SPLIT + 12.0, 19.0, 34.0, 34.0)), (Hot::VolName(i), rect(SPLIT + 54.0, 9.0, long, 22.0)), (Hot::VolBar(i), rect(SPLIT + 54.0, 33.0, long, 26.0))];
+        if call && !self.vol_page.big { let mut v = beside(self.picked(), 146.0).to_vec(); v.extend([(Hot::Page(CALL), rect(8.0, 6.0, SPLIT - 16.0, 60.0)), (Hot::VolMore, rect(w - 41.0, 20.0, 32.0, 32.0))]); return v; }
         if !self.vol_page.big { let i = self.picked(); return vec![(Hot::Vol(i), rect(l + 13.0, 10.0, 34.0, 34.0)), (Hot::VolName(i), rect(l + 50.0, 9.0, 98.0, 36.0)), (Hot::VolBar(i), rect(l + 154.0, 12.0, 134.0, 30.0)), (Hot::VolMore, rect(l + w - 43.0, 11.0, 32.0, 32.0))]; }
         let mut v = vec![(Hot::VolMore, rect(l + w / 2.0 - 40.0, self.vol_tall() - 25.0, 80.0, 21.0))];
-        for i in std::iter::once(0).chain(self.off + 1..=self.mix.len().min(self.off + ROWS)) {
-            let y = if i == 0 { 10.0 } else { TOP + (i - 1 - self.off) as f32 * ROW };
-            v.extend([(Hot::Vol(i), rect(l + 15.0, y + 1.0, 34.0, 34.0)), (Hot::VolName(i), rect(l + 52.0, y, 126.0, 36.0)), (Hot::VolBar(i), rect(l + 186.0, y + 3.0, 186.0, 30.0))]);
+        if call { v.extend(beside(0, 152.0)); v.push((Hot::Page(CALL), rect(8.0, 6.0, SPLIT - 16.0, 60.0))) }
+        for i in (!call).then_some(0).into_iter().chain(self.off + 1..=self.mix.len().min(self.off + ROWS)) {
+            let y = if i == 0 { 10.0 } else { self.top() + (i - 1 - self.off) as f32 * ROW };
+            v.extend([(Hot::Vol(i), rect(l + 15.0, y + 1.0, 34.0, 34.0)), (Hot::VolName(i), rect(l + 52.0, y, 126.0, 36.0)), (Hot::VolBar(i), rect(l + 186.0, y + 3.0, w - 266.0, 30.0))]);
         }
         v
     }
-    pub(super) fn vol_key(&self) -> String { format!("{:?}{:?}{:?}{}{}", self.vol.map(|v| ((v.0 * 100.0).round() as i32, v.1)), self.mix, self.vol_page.pick, self.vol_page.big, self.pics.len()) }
+    pub(super) fn vol_key(&self) -> String { format!("{:?}{:?}{:?}{}{}{}", self.vol.map(|v| ((v.0 * 100.0).round() as i32, v.1)), self.mix, self.vol_page.pick, self.vol_page.big, self.pics.len(), if self.vol_page.call { self.call_key() } else { String::new() }) }
     /// Another program in the small one, or small and big change places: which way what was there leaves. 0 = it only fades
     pub(super) fn vol_turn(&mut self) -> Option<f32> {
-        let new = (self.vol_page.big, if self.vol_page.big { 0 } else { self.picked() });
+        let new = (self.vol_page.big as u8 + self.vol_page.call as u8 * 2, if self.vol_page.big { 0 } else { self.picked() });
         let old = self.vol_page.drew.replace(new)?;
         (old != new).then_some(if old.0 != new.0 { 0.0 } else if new.1 > old.1 { 1.0 } else { -1.0 })
     }
-    pub(super) unsafe fn vol_draw(&self, p: &Pen, t: Theme) {
+    pub(super) unsafe fn vol_draw(&self, p: &Pen, s: &Store, t: Theme) {
         let q = |h: Hot| self.heat.iter().find(|x| x.0 == h).map_or(0.0, |x| x.1);
         let (big, now, l, w) = (self.vol_page.big, self.picked(), self.beside(), self.wide());
+        let call = self.vol_page.call;
+        if call {
+            let o = q(Hot::Page(CALL));
+            if o > 0.0 { p.fill(rect(8.0, 6.0, SPLIT - 16.0, 60.0), 12.0, WHITE.a(0.06 * o)) }
+            self.call_row(p, s, t, Row { mid: SPLIT / 2.0, y: 27.0, r: 16.0, step: if call::now().l.len() > 4 { 50.0 } else { 62.0 }, most: 5, name: 47.0, size: 11.0 });
+            p.fill(rect(SPLIT, 14.0, 1.0, 44.0), 0.0, WHITE.a(0.12));
+        }
         if big {
-            p.fill(rect(l + 18.0, 53.0, w - 36.0, 1.0), 0.0, WHITE.a(0.12));
-            if self.mix.is_empty() { p.text("No program has sound open", rect(l, TOP + 8.0, w, 20.0), 13.0, false, t.text.a(0.7), Al::C) }
+            p.fill(rect(l + 18.0, self.top() - 7.0, w - 36.0, 1.0), 0.0, WHITE.a(0.12));
+            if self.mix.is_empty() { p.text("No program has sound open", rect(l, self.top() + 8.0, w, 20.0), 13.0, false, t.text.a(0.7), Al::C) }
         }
         for (h, r) in self.vol_spots() {
             match h {
                 Hot::Vol(i) => {
                     let (over, mute) = (q(h).max(q(Hot::VolName(i))).max(q(Hot::VolBar(i))), self.stands(i).1);
                     if big {
-                        let row = rect(l + 9.0, r.t - 1.0, w - 18.0, 36.0);
+                        let row = if call && i == 0 { rect(SPLIT + 7.0, 6.0, w - SPLIT - 16.0, 60.0) } else { rect(l + 9.0, r.t - 1.0, w - 18.0, 36.0) };
                         p.fill(row, 11.0, if i == now { t.red.a(0.17) } else { WHITE.a(0.06 * over) });
                         if i == now { p.stroke(row, 11.0, t.red.a(0.55), 1.0) }
                     } else if q(h) > 0.0 { p.fill(r, 10.0, WHITE.a(0.10 * q(h))) }

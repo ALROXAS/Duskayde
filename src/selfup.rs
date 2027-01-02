@@ -8,7 +8,7 @@ use windows_sys::Win32::{Security::Cryptography::*, UI::WindowsAndMessaging::*};
 #[used] static MARK: [u8; 14] = *crate::extra::MARK;
 const KEY: [u8; 64] = [0x00, 0x27, 0x44, 0xa4, 0x18, 0xc3, 0x75, 0x77, 0xa3, 0xf6, 0x05, 0x3f, 0x26, 0xab, 0xda, 0x2a, 0x7d, 0x09, 0x93, 0xc7, 0xa5, 0x91, 0x53, 0xee, 0x82, 0xea, 0xbb, 0x61, 0xe4, 0x64, 0xe5, 0xaf, 0xc6, 0x7a, 0x10, 0x0c, 0xbd, 0x2e, 0x75, 0xe1, 0xab, 0xc3, 0x02, 0x3b, 0x24, 0xa9, 0x3d, 0xfe, 0x22, 0x15, 0x35, 0x8b, 0x7c, 0x73, 0x00, 0x67, 0x7d, 0xd6, 0x71, 0x96, 0x51, 0x27, 0x0a, 0x01];
 pub use crate::extra::VERSION;
-use crate::extra::{LINK, MAGIC};
+use crate::extra::{LINK, LOCK, MAGIC};
 pub const NEWS: u32 = WM_APP + 5;
 const HEAD: usize = 512;
 const MOST: u32 = 80 << 20;
@@ -73,18 +73,49 @@ fn head(b: &[u8]) -> Option<Head> {
     (h.size > 0 && h.size < MOST).then_some(h)
 }
 
+/// What comes from the internet. An edition that is not for everybody may lie there locked (AES-256, its first 16 bytes start it): then this opens it on the way
+struct Flow { c: Child, first: Vec<u8>, key: BCRYPT_KEY_HANDLE, iv: [u8; 16] }
+impl Flow {
+    fn new(mut c: Child) -> Option<Flow> {
+        let mut b = vec![0u8; 16];
+        if c.stdout.as_mut().is_none_or(|o| o.read_exact(&mut b).is_err()) { let _ = c.kill(); let _ = c.wait(); return None; }
+        let mut f = Flow { c, first: vec![], key: null_mut(), iv: [0; 16] };
+        if b.starts_with(MAGIC) { f.first = b; return Some(f); }
+        f.iv.copy_from_slice(&b);
+        let (k, m) = (LOCK?, wide("ChainingModeCBC"));
+        unsafe {
+            if BCryptGenerateSymmetricKey(BCRYPT_AES_CBC_ALG_HANDLE, &mut f.key, null_mut(), 0, k.as_ptr(), 32, 0) != 0 { return None; }
+            BCryptSetProperty(f.key, wide("ChainingMode").as_ptr(), m.as_ptr() as _, m.len() as u32 * 2, 0);
+        }
+        Some(f)
+    }
+    /// The next part, as much as there is room for; less only at the end. Room goes by sixteens
+    fn read(&mut self, b: &mut [u8]) -> usize {
+        let mut n = self.first.len();
+        b[..n].copy_from_slice(&self.first);
+        self.first.clear();
+        let Some(o) = self.c.stdout.as_mut() else { return 0 };
+        while n < b.len() { match o.read(&mut b[n..]) { Ok(0) | Err(_) => break, Ok(k) => n += k } }
+        if self.key.is_null() { return n; }
+        n -= n % 16;
+        let (from, mut got) = (b[..n].to_vec(), 0);
+        if n > 0 && unsafe { BCryptDecrypt(self.key, from.as_ptr(), n as u32, null(), self.iv.as_mut_ptr(), 16, b.as_mut_ptr(), n as u32, &mut got, 0) } != 0 { return 0; }
+        n
+    }
+}
+impl Drop for Flow { fn drop(&mut self) { let _ = self.c.kill(); let _ = self.c.wait(); if !self.key.is_null() { unsafe { BCryptDestroyKey(self.key); } } } }
+
 // ---------------------------------------------------------------- looking and bringing it
 /// curl is part of Windows. It sends nothing but the address.
 fn open(l: &str) -> Option<Child> {
     hidden("curl.exe").args(["-s", "-f", "-L", "-b", "", "--connect-timeout", "15", "-m", "600", "--proto-redir", "=https,http", "--", l]).stdout(Stdio::piped()).stderr(Stdio::null()).stdin(Stdio::null()).spawn().ok()
 }
 /// The first link that gives a real Duskayde file: what it is, and the rest still to come
-fn find() -> Option<(Head, Child)> {
+fn find() -> Option<(Head, Flow)> {
     for l in links() {
-        let Some(mut c) = open(&l) else { continue };
+        let Some(mut c) = open(&l).and_then(Flow::new) else { continue };
         let mut b = vec![0u8; HEAD];
-        if c.stdout.as_mut().is_some_and(|o| o.read_exact(&mut b).is_ok()) { if let Some(h) = head(&b) { return Some((h, c)); } }
-        let _ = c.kill(); let _ = c.wait();
+        if c.read(&mut b) == HEAD { if let Some(h) = head(&b) { return Some((h, c)); } }
     }
     None
 }
@@ -96,8 +127,8 @@ pub fn look(win: usize, dir: &Path, asked: bool) {
     let (dir, was) = (dir.to_path_buf(), now());
     set(State::Looking);
     std::thread::spawn(move || {
-        let Some((h, mut c)) = find() else { set(if asked { State::Failed("No connection, or the update can't be reached".into()) } else { was }); return };
-        let _ = c.kill(); let _ = c.wait();
+        let Some((h, c)) = find() else { set(if asked { State::Failed("No connection, or the update can't be reached".into()) } else { was }); return };
+        drop(c);
         let bad = fs::read_to_string(dir.join("update-bad.txt")).ok().and_then(|t| t.trim().parse::<u32>().ok()); // did not run here: only when you ask
         set(if h.ver > VERSION && (asked || bad != Some(h.ver)) { State::Ready(h.ver, h.notes) } else { State::Newest });
     });
@@ -123,16 +154,15 @@ pub fn install(win: usize, dir: &Path) {
 fn bring(ver: u32) -> Result<Vec<u8>, &'static str> {
     let (h, mut c) = find().ok_or("No connection, or the update can't be reached")?;
     let mut b: Vec<u8> = Vec::with_capacity(h.size as usize);
-    let mut o = c.stdout.take().ok_or("It could not be read")?;
     let (mut part, mut said) = (vec![0u8; 64 << 10], 0);
     while b.len() < h.size as usize {
-        let n = o.read(&mut part).unwrap_or(0);
+        let n = c.read(&mut part);
         if n == 0 { break; }
-        b.extend(&part[..n]);
+        b.extend(&part[..n.min(h.size as usize - b.len())]); // a locked one is filled up to sixteens at its end
         let p = (b.len() as u64 * 100 / h.size as u64).min(100) as u8;
         if p >= said + 4 { said = p; set(State::Loading(ver, p)) }
     }
-    let _ = c.kill(); let _ = c.wait();
+    drop(c);
     if h.ver <= VERSION { return Err("It is not newer than this one"); }
     if b.len() != h.size as usize { return Err("The connection broke. Nothing was changed"); }
     if sha(&b) != h.sha || !b.starts_with(b"MZ") { return Err("The file is damaged. Nothing was changed"); }

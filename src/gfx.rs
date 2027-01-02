@@ -17,6 +17,8 @@ macro_rules! vc {
 
 /// Owns one COM reference.
 pub struct Com(pub Ptr);
+impl Com { /// The same thing, held once more
+    pub unsafe fn twin(&self) -> Com { vc!(self.0, 1, () -> u32;); Com(self.0) } }
 impl Drop for Com {
     fn drop(&mut self) {
         if !self.0.is_null() { unsafe { vc!(self.0, 2, () -> u32;); } }
@@ -88,7 +90,9 @@ pub unsafe fn pixels(path: &std::path::Path, w: u32, h: u32) -> Option<Pix> {
 /// shade: how dark the shadow under a text is, for backgrounds you can see through
 /// face: another font for a while, empty = the usual one
 /// flip: the window is seen in a mirror (Arabic, from the right), so what must not be is turned back
-pub struct Gfx { pub flip: std::cell::Cell<bool>, pub face: std::cell::Cell<&'static str>, pub shade: std::cell::Cell<f32>, pub tint: std::cell::Cell<Option<crate::tint::Tint>>, pub form: std::cell::Cell<Form>, d3d: Com, _d2d: Com, dc: Com, dw: Com, wic: Com, pub comp: Com }
+pub struct Gfx { pub flip: std::cell::Cell<bool>, pub face: std::cell::Cell<&'static str>, pub shade: std::cell::Cell<f32>, pub tint: std::cell::Cell<Option<crate::tint::Tint>>, pub form: std::cell::Cell<Form>, d3d: Com, _d2d: Com, dc: Com, dw: Com, wic: Com, pub comp: Com,
+    /// Everything painted from now on comes softly over what was there, for so many seconds; nothing is seen before all of it is painted
+    over: std::cell::Cell<f32>, soft: std::cell::RefCell<Vec<std::rc::Rc<Melt>>>, pub deep: std::cell::Cell<bool> }
 
 #[derive(Clone, Copy, PartialEq)] pub enum Al { L, C, R }
 
@@ -117,7 +121,7 @@ impl Gfx {
         ok(DWriteCreateFactory(0, &IID_DWRITE, &mut dw), "dwrite");
         ok(CoCreateInstance(&CLSID_WIC, null_mut(), 1, &IID_WIC, &mut wic), "wic");
         ok(DCompositionCreateDevice2(d2d.0, &IID_DCOMP, &mut comp), "dcomp");
-        Gfx { flip: Default::default(), face: Default::default(), shade: Default::default(), tint: Default::default(), form: std::cell::Cell::new(Form::NONE), d3d, _d2d: d2d, dc: Com(dc), dw: Com(dw), wic: Com(wic), comp: Com(comp) }
+        Gfx { flip: Default::default(), face: Default::default(), shade: Default::default(), tint: Default::default(), form: std::cell::Cell::new(Form::NONE), d3d, _d2d: d2d, dc: Com(dc), dw: Com(dw), wic: Com(wic), comp: Com(comp), over: Default::default(), soft: Default::default(), deep: Default::default() }
     }
 
     /// The graphics card itself: Direct3D, DXGI
@@ -133,14 +137,28 @@ impl Gfx {
         vc!(t, 3, (Ptr) -> i32; root.v.0);
         Com(t)
     }
-    pub unsafe fn commit(&self) { vc!(self.comp.0, 3, () -> i32;); }
+    pub unsafe fn commit(&self) { if self.over.get() == 0.0 { vc!(self.comp.0, 3, () -> i32;); } }
+    /// Another look for all of it: f paints it anew, then the graphics card alone takes the old pictures away, at every refresh of the screen and all at the same time. cool() when the time is over
+    pub unsafe fn melt(&self, secs: f32) { self.cool(); self.over.set(secs) }
+    pub unsafe fn melted(&self) { self.over.set(0.0); self.commit() }
+    pub unsafe fn cool(&self) { let l = std::mem::take(&mut *self.soft.borrow_mut()); if l.is_empty() { return; } for m in &l { m.end() } self.commit() }
+    /// Opacity from a to b, soft at both ends
+    unsafe fn glide(&self, v: &mut Visual, a: f32, b: f32, secs: f32) {
+        self.fade(v);
+        let mut x = null_mut();
+        if vc!(self.comp.0, 23, (*mut Ptr) -> i32; &mut x) < 0 || x.is_null() { return v.opacity(b); }
+        let (x, d) = (Com(x), b - a);
+        vc!(x.0, 5, (f64, f32, f32, f32, f32) -> i32; 0.0, a, 0.0, 3.0 * d / (secs * secs), -2.0 * d / (secs * secs * secs));
+        vc!(x.0, 8, (f64, f32) -> i32; secs as f64, b);
+        if let Some(e) = &v.fx { vc!(e.0, 3, (Ptr) -> i32; x.0); }
+    }
     /// Waits until the screen took the last commit: one step per screen refresh while something moves.
     pub unsafe fn wait(&self) { vc!(self.comp.0, 4, () -> i32;); }
 
     pub unsafe fn visual(&self) -> Visual {
         let mut v = null_mut();
         ok(vc!(self.comp.0, 6, (*mut Ptr) -> i32; &mut v), "visual");
-        Visual { v: Com(v), fx: None }
+        Visual { v: Com(v), fx: None, had: Default::default(), melt: Default::default() }
     }
     pub unsafe fn fade(&self, v: &mut Visual) {
         let mut e = null_mut();
@@ -171,7 +189,27 @@ impl Gfx {
     }
 
     /// Draws a picture once into GPU memory and puts it in the visual. k = screen scale.
-    pub unsafe fn paint(&self, v: &Visual, w: f32, h: f32, k: f32, f: impl FnOnce(&Pen)) { v.show(&self.sheet(w, h, k, f)) }
+    pub unsafe fn paint(&self, v: &Visual, w: f32, h: f32, k: f32, f: impl FnOnce(&Pen)) {
+        self.deep.set(false);
+        let s = self.sheet(w, h, k, f);
+        self.put(v, s, ((w * k).ceil() as u32, (h * k).ceil() as u32));
+    }
+    unsafe fn put(&self, v: &Visual, s: Com, size: (u32, u32)) {
+        let secs = self.over.get();
+        let was = v.had.take();
+        if let Some((old, _)) = was.filter(|x| secs > 0.0 && x.1 == size && size.0 > 2 && v.melting().is_none()) {
+            let below = |a: f32, b: f32, t: f32, s: &Com| { let mut x = self.visual(); self.glide(&mut x, a, b, t); vc!(x.v.0, 15, (Ptr) -> i32; s.0); vc!(v.v.0, 16, (Ptr, i32, Ptr) -> i32; x.v.0, 1, null_mut()); x };
+            // the old one lies over the new one and goes. What one can look through comes in quickly below it, so that it is never there twice; glass is simply there
+            let out = below(1.0, 0.0, secs, &old);
+            let new = (!self.deep.get()).then(|| below(0.0, 1.0, secs * 0.45, &s));
+            if new.is_some() { vc!(v.v.0, 15, (Ptr) -> i32; null_mut()); }
+            let m = std::rc::Rc::new(Melt { of: v.v.twin(), old: out, new, now: std::cell::RefCell::new(s.twin()), done: Default::default() });
+            self.soft.borrow_mut().push(m.clone());
+            *v.melt.borrow_mut() = Some(m);
+            if self.deep.get() { v.show(&s) }
+        } else { v.show(&s) }
+        v.had.replace(Some((s, size)));
+    }
     /// The same picture kept by itself: many visuals can show it
     pub unsafe fn sheet(&self, w: f32, h: f32, k: f32, f: impl FnOnce(&Pen)) -> Com {
         let (pw, ph) = (((w * k).ceil() as u32).max(1), ((h * k).ceil() as u32).max(1));
@@ -310,10 +348,24 @@ impl Gfx {
     }
 }
 
-pub struct Visual { pub v: Com, fx: Option<Com> }
+/// A picture on its way to another one
+struct Melt { of: Com, old: Visual, new: Option<Visual>, now: std::cell::RefCell<Com>, done: std::cell::Cell<bool> }
+impl Melt {
+    unsafe fn end(&self) {
+        self.done.set(true);
+        vc!(self.of.0, 17, (Ptr) -> i32; self.old.v.0);
+        if let Some(n) = &self.new { vc!(self.of.0, 15, (Ptr) -> i32; self.now.borrow().0); vc!(self.of.0, 17, (Ptr) -> i32; n.v.0); }
+    }
+}
+pub struct Visual { pub v: Com, fx: Option<Com>, had: std::cell::RefCell<Option<(Com, (u32, u32))>>, melt: std::cell::RefCell<Option<std::rc::Rc<Melt>>> }
 impl Visual {
+    fn melting(&self) -> Option<std::rc::Rc<Melt>> { let mut m = self.melt.borrow_mut(); if m.as_ref().is_some_and(|m| m.done.get()) { *m = None } m.clone() }
     /// Shows this picture from now on
-    pub unsafe fn show(&self, s: &Com) { vc!(self.v.0, 15, (Ptr) -> i32; s.0); }
+    pub unsafe fn show(&self, s: &Com) {
+        self.had.take();
+        if let Some(m) = self.melting() { m.now.replace(s.twin()); if let Some(n) = &m.new { vc!(n.v.0, 15, (Ptr) -> i32; s.0); return; } }
+        vc!(self.v.0, 15, (Ptr) -> i32; s.0);
+    }
     pub unsafe fn at(&self, x: f32, y: f32) {
         vc!(self.v.0, 4, (f32) -> i32; x);
         vc!(self.v.0, 6, (f32) -> i32; y);

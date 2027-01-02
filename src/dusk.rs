@@ -9,14 +9,16 @@ const H: usize = 54;
 pub const NEWS: usize = 21; // the message for the panel
 /// Its timer, while the colours go over
 pub const FADE: usize = 42;
-const LONG: f32 = 0.9;
+pub const LONG: f32 = 1.3;
 /// The number of the theme
 pub const SUIT: usize = 7;
 
 /// One screen as it was read: for every dot how light, and its colour; the same picture, soft
 pub struct Screen { at: RECT, lab: Vec<[f32; 3]>, soft: Pix, a: Color, b: Color, hue: f32, grey: bool }
-struct Known { now: Vec<Arc<Screen>>, was: Vec<Arc<Screen>>, since: Option<Instant> }
-static KNOWN: Mutex<Known> = Mutex::new(Known { now: vec![], was: vec![], since: None });
+struct Known { now: Vec<Arc<Screen>> }
+static KNOWN: Mutex<Known> = Mutex::new(Known { now: vec![] });
+/// When the colours began to go over: until that is done no other ones come
+static SINCE: Mutex<Option<Instant>> = Mutex::new(None);
 static TURN: AtomicU32 = AtomicU32::new(1);
 static RUNS: AtomicBool = AtomicBool::new(false);
 static WANT: AtomicBool = AtomicBool::new(false);
@@ -27,8 +29,6 @@ pub const NOTCH: usize = 4;
 /// The colours of one place: the two living ones, its glass above and below
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub struct Pal { pub a: Color, pub b: Color, pub u: Color, pub t: Color }
-fn run(a: Color, b: Color, q: f32) -> Color { crate::notch::mix(a, b, q) }
-impl Pal { fn to(&self, o: &Pal, q: f32) -> Pal { Pal { a: run(self.a, o.a, q), b: run(self.b, o.b, q), u: run(self.u, o.u, q), t: run(self.t, o.t, q) } } }
 
 fn color(l: f32, c: f32, h: f32) -> Color { let v = rgb(l, c, h); Color(v[0], v[1], v[2], 1.0) }
 fn hue(a: f32, b: f32) -> f32 { b.atan2(a).rem_euclid(std::f32::consts::TAU) }
@@ -111,11 +111,9 @@ fn of<'a>(l: &'a [Arc<Screen>], r: &RECT) -> Option<&'a Arc<Screen>> {
     let (x, y) = ((r.left + r.right) / 2, (r.top + r.bottom) / 2);
     l.iter().find(|s| x >= s.at.left && x < s.at.right && y >= s.at.top && y < s.at.bottom).or(l.first())
 }
-/// How far the change has come: 1 = done
-fn way(k: &Known) -> f32 { k.since.map_or(1.0, |t| { let x = (t.elapsed().as_secs_f32() / LONG).min(1.0); x * x * (3.0 - 2.0 * x) }) }
 
 /// What is drawn now: where, how big it is in the measure of the drawing, its colours and what lies behind it
-struct Aim { key: (u32, usize, [i32; 4]), pal: Pal, size: (f32, f32), at: [f32; 4], now: Option<Arc<Screen>>, was: Option<Arc<Screen>>, way: f32, live: bool }
+struct Aim { key: (u32, usize, [i32; 4]), pal: Pal, size: (f32, f32), at: [f32; 4], now: Option<Arc<Screen>>, live: bool }
 thread_local! { static AIM: RefCell<Option<Aim>> = const { RefCell::new(None) }; }
 /// From now on everything is drawn for this place of the desktop; None = for a small picture
 pub fn aim(r: Option<RECT>, place: usize, size: (f32, f32)) {
@@ -124,23 +122,19 @@ pub fn aim(r: Option<RECT>, place: usize, size: (f32, f32)) {
     AIM.with(|a| {
         let mut a = a.borrow_mut();
         let k = KNOWN.lock().unwrap();
-        let w = way(&k);
         let key = (TURN.load(Relaxed), place, [r.left, r.top, r.right, r.bottom]);
-        if let Some(x) = a.as_mut().filter(|x| x.key == key && x.live == live && x.way == 1.0 && w == 1.0) { x.size = size; return; }
+        if let Some(x) = a.as_mut().filter(|x| x.key == key && x.live == live) { x.size = size; return; }
         let now = if live { of(&k.now, &r) } else { None };
-        let was = if w < 1.0 { Some(of(&k.was, &r).unwrap_or(painted())) } else { None };
         let s = now.unwrap_or(painted());
         let at = s.place(&r);
-        let mut pal = s.pal(at);
-        if let Some(o) = was.filter(|_| now.is_some()) { pal = o.pal(o.place(&r)).to(&pal, w) }
-        *a = Some(Aim { key, pal, size, at, now: now.cloned(), was: was.filter(|_| now.is_some()).cloned(), way: w, live });
+        *a = Some(Aim { key, pal: s.pal(at), size, at, now: now.cloned(), live });
     })
 }
 pub fn pal() -> Pal { AIM.with(|a| a.borrow().as_ref().map(|a| a.pal)).unwrap_or_else(|| painted().pal([0.68, 0.2, 0.9, 0.5])) }
 /// Something short that is another one when the colours are
 pub fn mark() -> String { let p = pal(); let h = |c: Color| ((c.0 * 255.0) as u32) << 16 | ((c.1 * 255.0) as u32) << 8 | (c.2 * 255.0) as u32; format!("{:x}{:x}{:x}{:x}{}", h(p.a), h(p.b), h(p.u), h(p.t), TURN.load(Relaxed)) }
 pub fn is_live(place: usize) -> bool { LIVE[place].load(Relaxed) && !KNOWN.lock().unwrap().now.is_empty() }
-/// For a key: changes with the background, not at every step of the way there
+/// For a key: changes with the background
 pub fn turn(place: usize) -> u32 { if is_live(place) { TURN.load(Relaxed) | 1 << 30 } else { 0 } }
 
 /// Round corners, those above and those below by themselves
@@ -159,20 +153,17 @@ pub unsafe fn glass(p: &Pen, r: Rect, top: f32, low: f32, z: f32, solid: f32) {
     let c = pal();
     let (w, h) = (r.r - r.l, r.b - r.t);
     // what lies behind it, soft: the background itself
-    let back = AIM.with(|a| a.borrow().as_ref().filter(|a| a.live).map(|a| {
-        let one = |s: &Option<Arc<Screen>>| s.as_ref().and_then(|s| p.g().plain(&s.soft));
-        (one(&a.was), one(&a.now), a.at, a.size, a.way)
-    }));
-    let behind = back.as_ref().is_some_and(|b| b.1.is_some());
+    let back = AIM.with(|a| a.borrow().as_ref().filter(|a| a.live).and_then(|a| Some((p.g().plain(&a.now.as_ref()?.soft)?, a.at, a.size))));
+    let behind = back.is_some();
+    if solid > 0.9 { p.g().deep.set(true) }
     p.inside(&f, || {
-        if let Some((was, now, at, size, way)) = &back {
+        if let Some((now, at, size)) = &back {
             let x = |v: f32| (at[0] + (at[2] - at[0]) * v / size.0.max(1.0)).clamp(0.0, 1.0) * W as f32;
             let y = |v: f32| (at[1] + (at[3] - at[1]) * v / size.1.max(1.0)).clamp(0.0, 1.0) * H as f32;
             let mut from = Rect { l: x(r.l), t: y(r.t), r: x(r.r), b: y(r.b) };
             if from.r - from.l < 0.5 { from.l = (from.l - 0.5).max(0.0); from.r = from.l + 0.5 }
             if from.b - from.t < 0.5 { from.t = (from.t - 0.5).max(0.0); from.b = from.t + 0.5 }
-            if let Some(b) = was { p.image_part(b, r, from, solid) }
-            if let Some(b) = now { p.image_part(b, r, from, solid * way) }
+            p.image_part(now, r, from, solid)
         }
         let (k1, k2) = if behind { (0.66, 0.74) } else { (0.92, 0.94) };
         // from above, a little from the left
@@ -231,8 +222,6 @@ fn of_screen(k: &Screen) -> Theme {
     let c = if k.grey { 0.008 } else { 0.03 };
     Theme { red: k.a, steel: k.b, text: color(0.96, c * 0.3, k.hue), dim: color(0.74, c * 1.1, k.hue), bg: color(0.17, c * 1.2, k.hue) }
 }
-/// Still on the way to the new colours
-pub fn fades() -> bool { let mut k = KNOWN.lock().unwrap(); if way(&k) < 1.0 { return true; } if k.since.take().is_some() { k.was.clear(); TURN.fetch_add(1, Relaxed); } false }
 
 /// Is it another picture, or only one that moves
 fn other(a: &Screen, b: &Screen) -> bool {
@@ -261,33 +250,51 @@ unsafe fn look() {
         if crate::wall::BUSY.load(Relaxed) { continue; } // a game
         n = n.wrapping_add(1);
         let s = sign();
+        if SINCE.lock().unwrap().is_some_and(|t| t.elapsed().as_secs_f32() < LONG + 0.3) { continue; } // one after the other
         // Windows fades a new one in: once more a moment later. A moving one of another program says nothing: a look now and then
         if s != had { had = s; soon = 6 } else if soon > 0 { soon -= 1; if soon != 3 && soon != 0 { continue; } } else if n % 60 != 0 { continue; }
         let mut l: Vec<RECT> = vec![];
         EnumDisplayMonitors(std::ptr::null_mut(), std::ptr::null(), Some(each), &mut l as *mut _ as LPARAM);
         l.sort_by_key(|r| (r.left != 0 || r.top != 0, r.left));
-        let new: Vec<Arc<Screen>> = l.iter().filter_map(|r| crate::wall::small(r).map(|d| Arc::new(read(&d, *r)))).collect();
-        if new.is_empty() { continue; }
+        let all = || -> Vec<Arc<Screen>> { l.iter().filter_map(|r| crate::wall::small(r).map(|d| Arc::new(read(&d, *r)))).collect() };
+        let alike = |a: &[Arc<Screen>], b: &[Arc<Screen>]| a.len() == b.len() && a.iter().zip(b).all(|(a, b)| (a.at.left, a.at.top, a.at.right, a.at.bottom) == (b.at.left, b.at.top, b.at.right, b.at.bottom) && !other(a, b));
+        let mut new = all();
+        if new.is_empty() || alike(&KNOWN.lock().unwrap().now, &new) { continue; }
+        // still coming in itself? Its colours in the middle of that are nobody's: wait until it stands
+        for _ in 0..8 { std::thread::sleep(Duration::from_millis(160)); let l = all(); let same = alike(&l, &new); new = l; if same { break; } }
         let mut k = KNOWN.lock().unwrap();
-        let same = k.now.len() == new.len() && k.now.iter().zip(&new).all(|(a, b)| (a.at.left, a.at.top, a.at.right, a.at.bottom) == (b.at.left, b.at.top, b.at.right, b.at.bottom) && !other(a, b));
-        if same { continue; }
-        k.was = std::mem::replace(&mut k.now, new);
-        k.since = Some(Instant::now());
+        if new.is_empty() || alike(&k.now, &new) { continue; }
+        k.now = new;
+        *SINCE.lock().unwrap() = Some(Instant::now());
         TURN.fetch_add(1, Relaxed);
         drop(k);
         PostMessageW(PANEL.load(Relaxed) as HWND, crate::updates::CHANGED, NEWS, 0);
     }
 }
 impl crate::panel::Panel {
+    /// Everything is painted once in its new colours, behind what you see; then the old pictures go away softly. That is the work of the graphics card: nothing here can make it jerk
+    unsafe fn softly(&mut self, f: impl FnOnce(&mut Self)) {
+        if !self.s.on("motion") { return f(self); }
+        let at = Instant::now();
+        self.g.melt(LONG);
+        f(self);
+        self.g.melted();
+        SetTimer(self.h, FADE, (LONG * 1000.0) as u32 + 50, None);
+        if self.testing { crate::start::wrote(&self.s.dir, &format!("new colours: painted in {:.1} ms", at.elapsed().as_secs_f32() * 1000.0)) }
+    }
+    pub unsafe fn dusk_done(&mut self) { KillTimer(self.h, FADE); self.g.cool() }
+    /// The colours out of the background are others now
+    pub unsafe fn lights_news(&mut self) { self.softly(|p| p.recolour()) }
     /// Another background: everything goes over to its colours
-    pub unsafe fn dusk_news(&mut self) { self.recolour(); self.dusk_step(); SetTimer(self.h, FADE, 33, None); }
-    pub unsafe fn dusk_step(&mut self) {
-        let more = fades();
-        let t = self.tt[crate::panel::CLOCK];
-        if let Some(x) = &mut self.pixel { for b in x.l.iter_mut().filter(|b| b.look == crate::pixel::DUSK) { b.step(&self.g, &self.s, t) } }
-        if crate::mix::has(&self.s, "ag_bar") { let t = self.tt[crate::panel::TASKBAR]; if let Some(b) = &mut self.bar { b.dusk(&self.g, &self.s, t) } }
-        if self.s.text("notch_design") == "afterglow" { self.notch_step(None) }
-        if !more { KillTimer(self.h, FADE); if crate::skin::look(&self.s) == Some(crate::pixel::DUSK) { self.layout() } }
+    pub unsafe fn dusk_news(&mut self) {
+        self.softly(|p| {
+            p.recolour();
+            let t = p.tt[crate::panel::CLOCK];
+            if let Some(x) = &mut p.pixel { for b in x.l.iter_mut().filter(|b| b.look == crate::pixel::DUSK) { b.step(&p.g, &p.s, t) } }
+            if crate::mix::has(&p.s, "ag_bar") { let t = p.tt[crate::panel::TASKBAR]; if let Some(b) = &mut p.bar { b.dusk(&p.g, &p.s, t) } }
+            if p.s.text("notch_design") == "afterglow" { p.notch_step(None) }
+            if crate::skin::look(&p.s) == Some(crate::pixel::DUSK) { p.layout() }
+        })
     }
 }
 
