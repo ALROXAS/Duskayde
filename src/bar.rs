@@ -483,6 +483,7 @@ pub unsafe fn restore() {
     ON.store(false, Relaxed);
     GLIDES.lock().unwrap().clear();
     for (h, _) in BARS.lock().unwrap().drain(..) { uncut(h as HWND); }
+    for x in STUCK.lock().unwrap().drain(..).filter(|x| x.down) { SetWindowPos(x.bar as HWND, HWND_TOPMOST, 0, 0, 0, 0, QUIET); } // a film had it below itself
 }
 
 /// The taskbar was in other hands: look at it again from the start
@@ -534,7 +535,6 @@ fn smaller(old: &[[i32; 4]], new: &[[i32; 4]]) -> bool { old != new && new.iter(
 pub unsafe fn mend() {
     let was = ALL.swap(true, Relaxed);
     for h in taskbars() { uncut(h); }
-    for x in STUCK.lock().unwrap().drain(..).filter(|x| x.down) { SetWindowPos(x.bar as HWND, HWND_TOPMOST, 0, 0, 0, 0, QUIET); }
     ALL.store(was, Relaxed);
 }
 

@@ -9,14 +9,38 @@ static FILES: Mutex<Vec<PathBuf>> = Mutex::new(vec![]);
 const MOST: usize = 40;
 fn home(dir: &Path) -> PathBuf { dir.join("shelf.txt") }
 fn save(dir: &Path, l: &[PathBuf]) { let _ = std::fs::write(home(dir), l.iter().map(|p| p.to_string_lossy()).collect::<Vec<_>>().join("\n")); }
-pub fn load(dir: &Path) { *FILES.lock().unwrap() = std::fs::read_to_string(home(dir)).unwrap_or_default().lines().filter(|x| !x.is_empty()).map(PathBuf::from).collect(); }
+pub fn load(dir: &Path) { *FILES.lock().unwrap() = std::fs::read_to_string(home(dir)).unwrap_or_default().lines().filter(|x| !x.is_empty()).map(PathBuf::from).collect(); look() }
 /// Those that are still there. A drive that sleeps keeps its files on the list
-pub fn files() -> Vec<PathBuf> { FILES.lock().unwrap().iter().filter(|p| p.exists()).cloned().collect() }
+pub fn files() -> Vec<PathBuf> {
+    look();
+    let there = THERE.lock().unwrap();
+    FILES.lock().unwrap().iter().filter(|p| there.contains(p)).cloned().collect()
+}
+static THERE: Mutex<Vec<PathBuf>> = Mutex::new(vec![]);
+/// Is each of them there? A PC or a drive that is off answers only after seconds: asked elsewhere, one round at a time, and those of other PCs last
+fn look() {
+    static BUSY: AtomicBool = AtomicBool::new(false);
+    static LAST: Mutex<Option<Instant>> = Mutex::new(None);
+    if LAST.lock().unwrap().is_some_and(|t| t.elapsed() < Duration::from_secs(2)) || BUSY.swap(true, Relaxed) { return; }
+    std::thread::spawn(|| {
+        let mut l = FILES.lock().unwrap().clone();
+        l.sort_by_key(|p| p.to_string_lossy().starts_with(r"\\"));
+        for p in l {
+            let is = p.exists();
+            let mut t = THERE.lock().unwrap();
+            if !is { t.retain(|x| *x != p) } else if !t.contains(&p) { t.push(p) }
+        }
+        *LAST.lock().unwrap() = Some(Instant::now());
+        BUSY.store(false, Relaxed)
+    });
+}
 /// How many of them are new
 pub fn add(dir: &Path, l: Vec<PathBuf>) -> usize {
+    let l: Vec<PathBuf> = l.into_iter().filter(|p| p.exists()).collect();
+    { let mut t = THERE.lock().unwrap(); for p in &l { if !t.contains(p) { t.push(p.clone()) } } }
     let mut f = FILES.lock().unwrap();
     let mut n = 0;
-    for p in l { if !f.contains(&p) && p.exists() { f.insert(0, p); n += 1 } }
+    for p in l { if !f.contains(&p) { f.insert(0, p); n += 1 } }
     f.truncate(MOST);
     save(dir, &f);
     n
@@ -35,10 +59,10 @@ pub fn pic_of(p: &Path) -> PathBuf {
 }
 /// Makes the ones that are missing, on a thread of its own; then the window hears message m
 pub fn make_pics(h: HWND, m: u32, l: Vec<PathBuf>) {
-    let l: Vec<PathBuf> = l.into_iter().filter(|p| !pic_of(p).exists()).collect();
-    if l.is_empty() { return; }
     let h = h as isize;
     std::thread::spawn(move || unsafe {
+        let l: Vec<PathBuf> = l.into_iter().filter(|p| !pic_of(p).exists()).collect();
+        if l.is_empty() { return; }
         crate::gfx::co_start();
         let _ = std::fs::create_dir_all(pics());
         for p in l { crate::shell::save_thumb(&p, &pic_of(&p)); }
@@ -234,6 +258,7 @@ mod tests {
         assert_eq!((add(&d, l.clone()), add(&d, l.clone()), files().len()), (2, 0, 2));
         std::fs::remove_file(&l[0]).unwrap();
         load(&d);
+        for _ in 0..40 { if files().len() == 1 { break } std::thread::sleep(Duration::from_millis(100)) } // seen from elsewhere, every two seconds
         assert_eq!(files(), [l[1].clone()]);
         remove(&d, &l[1]);
         assert!(files().is_empty() && l[1].exists()); // only off the shelf

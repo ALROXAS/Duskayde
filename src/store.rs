@@ -1,6 +1,6 @@
 //! Your things on disk: the "data" folder next to Duskayde.exe. Shortcuts, icons, order, settings, colours.
 use crate::{gfx::Color, json::{json, J}, shell};
-use std::{collections::HashMap, fs, path::{Path, PathBuf}};
+use std::{collections::HashMap, fs, path::{Path, PathBuf}, sync::atomic::{AtomicBool, Ordering::Relaxed}, time::Duration};
 
 impl App { pub fn of(view: &'static str, file: &str) -> App { App { view, name: nice(stem(file)), file: file.into() } } }
 pub const VIEWS: [&str; 4] = ["Games", "Apps", "Mods", "Vault"];
@@ -397,7 +397,7 @@ const RINGS: &str = "FPS:0:fps:ft|GPU:1:gpu_load:gpu_temp|VRAM:0:vram_pct:vram_u
 pub struct Look { pub exe: String, pub name: String, pub style: String, pub place: String, pub size: String }
 pub const STYLE_IDS: [&str; 5] = ["rings", "lines", "nline", "neon", "msi"];
 #[derive(Clone)]
-pub struct Store { pub dir: PathBuf, old: PathBuf, pub set: HashMap<String, String>, pub playing: String }
+pub struct Store { pub dir: PathBuf, old: PathBuf, pub set: HashMap<String, String>, pub playing: String, held: bool } // held: the settings could not be read, so they are not written either
 
 const NICE: &[(&str, &str)] = &[
     ("KINGDOM HEARTS -HD 1.5+2.5 ReMIX-", "Kingdom Hearts"), ("ELDEN RING NIGHTREIGN", "Nightreign"), ("Integrated Mod Manager (IMM)", "IMM"),
@@ -420,9 +420,29 @@ pub unsafe fn kind(p: &Path) -> &'static str {
 pub fn link(f: &str) -> bool { let f = f.to_lowercase(); f.ends_with(".lnk") || f.ends_with(".url") }
 fn files(d: &Path) -> Vec<String> { fs::read_dir(d).into_iter().flatten().flatten().map(|e| e.file_name().to_string_lossy().into()).collect() }
 /// Written next to it first, then swapped in: a power cut never leaves half a file.
-fn write(p: &Path, t: &str) {
+pub fn write(p: &Path, t: &str) -> bool {
     let tmp = p.with_extension("tmp");
-    if fs::write(&tmp, t).is_ok() { let _ = fs::rename(&tmp, p); }
+    let ok = fs::write(&tmp, t).is_ok() && (0..4).any(|i| { if i > 0 { std::thread::sleep(Duration::from_millis(30)) } fs::rename(&tmp, p).is_ok() }); // a scanner may hold it for a moment
+    if !ok { LOST.store(true, Relaxed) }
+    ok
+}
+/// Something could not be written: you hear it once
+pub static LOST: AtomicBool = AtomicBool::new(false);
+/// What is in a file of ours. Not there = empty. None = it is there, but somebody holds it: then nothing may be written over it
+fn whole(p: &Path) -> Option<String> {
+    for i in 0..5 {
+        if i > 0 { std::thread::sleep(Duration::from_millis(40)) }
+        match fs::read(p) {
+            Ok(b) => return Some(match String::from_utf8(b) { Ok(t) => t, Err(e) => String::from_utf8_lossy(e.as_bytes()).into_owned() }), // an editor saved it in another way: only the odd letters are lost
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Some(String::new()),
+            Err(_) => {}
+        }
+    }
+    None
+}
+
+fn plays(t: &str) -> Vec<(f64, String, String)> { // minutes, last played, game
+    t.lines().filter_map(|l| { let mut p = l.splitn(3, '|'); Some((p.next()?.parse().ok()?, p.next()?.into(), p.next()?.into())) }).collect()
 }
 
 /// What must not get lost: is it whole? After a power cut Windows sometimes leaves a file that is empty or full of zeros. Then the copy of the last start comes back.
@@ -431,7 +451,7 @@ fn mend(dir: &Path) {
         let (f, b) = (dir.join(n), dir.join("Safe").join(n));
         let Ok(now) = fs::read(&f) else { continue };
         let whole = |t: &[u8]| !t.contains(&0) && !(never_empty && t.iter().all(u8::is_ascii_whitespace));
-        if whole(&now) { if fs::read(&b).map_or(true, |t| t != now) { let _ = fs::create_dir_all(dir.join("Safe")); let _ = fs::copy(&f, &b); } }
+        if whole(&now) { if std::str::from_utf8(&now).is_ok() && fs::read(&b).map_or(true, |t| t != now) { let _ = fs::create_dir_all(dir.join("Safe")); let _ = fs::copy(&f, &b); } }
         else if fs::read(&b).is_ok_and(|t| whole(&t)) { let _ = fs::copy(&b, &f); }
     }
 }
@@ -449,12 +469,13 @@ impl Store {
         for k in (1..crate::themes::COUNT).map(crate::themes::boxes).chain(["dk", "px_dial"]) { if self.on(k) { self.set.insert(k.into(), "0".into()); } }
     }
     #[cfg(test)]
-    pub fn empty() -> Store { Store { dir: PathBuf::new(), old: PathBuf::new(), set: HashMap::new(), playing: String::new() } }
+    pub fn empty() -> Store { Store { dir: PathBuf::new(), old: PathBuf::new(), set: HashMap::new(), playing: String::new(), held: false } }
     pub fn open(dir: PathBuf, docs: &Path) -> Store {
-        let mut s = Store { dir, old: docs.join(concat!(r"Rainmeter\Skins\", old!(), r"\@Resources")), set: HashMap::new(), playing: String::new() };
+        let mut s = Store { dir, old: docs.join(concat!(r"Rainmeter\Skins\", old!(), r"\@Resources")), set: HashMap::new(), playing: String::new(), held: false };
         mend(&s.dir);
         if !s.dir.join("settings.txt").exists() { s.import() }
-        for l in fs::read_to_string(s.dir.join("settings.txt")).unwrap_or_default().lines() {
+        let t = whole(&s.dir.join("settings.txt")).unwrap_or_else(|| { s.held = true; LOST.store(true, Relaxed); whole(&s.dir.join("Safe").join("settings.txt")).unwrap_or_default() }); // those of the last start, and the file stays as it is
+        for l in t.lines() {
             if let Some((k, v)) = l.split_once('=') { s.set.insert(k.into(), v.into()); }
         }
         if s.text("theme") == concat!(old!(), " Crimson") { s.set.insert("theme".into(), THEMES[0].0.into()); }
@@ -621,6 +642,7 @@ impl Store {
     }
 
     pub fn save(&self) {
+        if self.held { return; }
         let mut l: Vec<String> = self.set.iter().map(|(k, v)| format!("{k}={v}")).collect();
         l.sort();
         write(&self.dir.join("settings.txt"), &l.join("\n"));
@@ -631,8 +653,8 @@ impl Store {
     pub fn clear(&self, place: &str) -> f32 { (match place { "scene" => self.num("scene_clear", 0.0), "w_scene" => self.num("w_clear", 0.0), _ => self.num("st_clear", 6.0) } / 100.0).clamp(0.0, 1.0) }
     pub fn put(&mut self, k: &str, v: String) { self.set.insert(k.into(), v); self.save() }
     pub fn text(&self, k: &str) -> &str { self.set.get(k).map_or("", |s| s) }
-    pub fn read(&self, f: &str) -> String { fs::read_to_string(self.dir.join(f)).unwrap_or_default() }
-    pub fn write(&self, f: &str, t: &str) { write(&self.dir.join(f), t) }
+    pub fn read(&self, f: &str) -> String { whole(&self.dir.join(f)).unwrap_or_default() }
+    pub fn write(&self, f: &str, t: &str) { write(&self.dir.join(f), t); }
     pub fn desktop(&self) -> PathBuf { std::env::var("DUSKAYDE_DESKTOP").map_or_else(|_| shell::folder(0x10), PathBuf::from) }
     pub fn hotkey(&self, i: usize) -> (u32, u32) {
         let mut n = self.text(KEYS[i].1).split(' ').filter_map(|x| x.parse().ok());
@@ -699,10 +721,7 @@ impl Store {
     }
 
     fn plays(&self) -> Vec<(f64, String, String)> { // minutes, last played, game
-        fs::read_to_string(self.dir.join("play.txt")).unwrap_or_default().lines().filter_map(|l| {
-            let mut p = l.splitn(3, '|');
-            Some((p.next()?.parse().ok()?, p.next()?.into(), p.next()?.into()))
-        }).collect()
+        plays(&self.read("play.txt"))
     }
     /// Minutes in games today and in the last seven days
     pub fn played(&self) -> (f64, f64) {
@@ -717,11 +736,14 @@ impl Store {
         r
     }
     pub fn add_minutes(&self, key: &str, m: f64) {
-        let (now, mut l) = (shell::now(), self.plays());
+        let now = shell::now();
+        if let Some(t) = whole(&self.dir.join("play.txt")) {
+        let mut l = plays(&t);
         match l.iter_mut().find(|x| x.2 == key) { Some(x) => { x.0 += m; x.1.clone_from(&now) } None => l.push((m, now.clone(), key.into())) }
         write(&self.dir.join("play.txt"), &l.iter().map(|x| format!("{:.2}|{}|{}", x.0, x.1, x.2)).collect::<Vec<_>>().join("\n"));
+        }
         let (p, day) = (self.dir.join("play-days.txt"), &now[..10]);
-        let t = fs::read_to_string(&p).unwrap_or_default();
+        let Some(t) = whole(&p) else { return };
         let mine = |l: &str| { let mut p = l.splitn(3, '|'); (p.next() == Some(day)).then(|| p.next()?.parse::<f64>().ok())?.filter(|_| p.next() == Some(key)) };
         let sum = t.lines().find_map(mine).unwrap_or(0.0) + m;
         let mut l: Vec<String> = t.lines().filter(|l| mine(l).is_none()).map(Into::into).collect();
@@ -735,7 +757,7 @@ impl Store {
         for (f, sep) in [("play.txt", '|'), ("play-days.txt", '|'), ("opened.txt", '='), (crate::extra::FILE, '|'), ("saves.txt", '|'), ("desk-had.txt", '|')] {
             if f.is_empty() { continue; }
             let p = self.dir.join(f);
-            let t = fs::read_to_string(&p).unwrap_or_default();
+            let Some(t) = whole(&p).filter(|t| !t.is_empty()) else { continue };
             let l: Vec<String> = t.lines().map(|l| match l.strip_suffix(&from) { Some(x) if x.ends_with(sep) => format!("{x}{to}"), _ => l.into() }).collect();
             write(&p, &l.join("\n"));
         }
@@ -880,7 +902,7 @@ impl Store {
     pub fn opened(&self, a: &App) {
         let p = self.dir.join("opened.txt");
         let key = format!("{}/{}", a.view, a.file);
-        let t = fs::read_to_string(&p).unwrap_or_default();
+        let Some(t) = whole(&p) else { return };
         let mut l: Vec<String> = t.lines().filter(|x| x.split_once('=').is_some_and(|y| y.1 != key)).map(Into::into).collect();
         l.push(format!("{}={key}", shell::now()));
         write(&p, &l.join("\n"));
@@ -931,7 +953,7 @@ mod ring_tests {
     use super::*;
     #[test]
     fn rings_survive() {
-        let mut s = Store { dir: std::env::temp_dir().join("nd-rings"), old: PathBuf::new(), set: HashMap::new(), playing: String::new() };
+        let mut s = Store { dir: std::env::temp_dir().join("nd-rings"), old: PathBuf::new(), set: HashMap::new(), playing: String::new(), held: false };
         let _ = fs::create_dir_all(&s.dir);
         assert_eq!(s.rings().iter().filter(|r| r.on).map(|r| r.id.as_str()).collect::<Vec<_>>(), ["GPU", "CPU"]);
         s.set.insert("ov_rings".into(), "CPU:1:cpu_clock:|XX:1:a:b|GPU:1:cpu_load:|RAM:0:ram_game:ram_used".into());
@@ -964,4 +986,35 @@ fn nothing_comes_up_by_itself() {
     for (k, v) in [("widget", "0"), ("dk", "1")] { s.set.insert(k.into(), v.into()); }
     s.clock_alone();
     assert!(s.on("dk"));
+}
+
+#[test]
+fn what_cannot_be_read_stays() {
+    use std::os::windows::fs::OpenOptionsExt;
+    let d = std::env::temp_dir().join("duskayde-test-held");
+    let _ = fs::remove_dir_all(&d);
+    fs::create_dir_all(d.join("Safe")).unwrap();
+    let f = d.join("play.txt");
+    fs::write(&f, "90.00|2027-01-01 10:00|Games/A.lnk\n5.00|2027-01-01 10:00|Games/B.lnk").unwrap();
+    let mut s = Store::empty();
+    s.dir = d.clone();
+    { // a backup program holds it
+        let _h = fs::OpenOptions::new().read(true).share_mode(0).open(&f).unwrap();
+        assert!(whole(&f).is_none() && !write(&f, "x") && LOST.swap(false, Relaxed));
+        s.add_minutes("Games/A.lnk", 1.0);
+    }
+    assert!(s.read("play.txt").starts_with("90.00|"));
+    s.add_minutes("Games/A.lnk", 1.0);
+    assert!(s.read("play.txt").starts_with("91.00|") && s.read("play.txt").contains("Games/B.lnk") && whole(&d.join("none.txt")) == Some(String::new()));
+    // saved as ANSI by an editor: the rest stays, and the good copy too
+    let set = d.join("settings.txt");
+    fs::write(&set, b"clock_alone=1\nlooks=1\nmine=keep\nname=caf\xe9").unwrap();
+    fs::write(d.join("Safe").join("settings.txt"), "mine=safe").unwrap();
+    let t = Store::open(d.clone(), &d);
+    assert!(t.text("mine") == "keep" && fs::read_to_string(d.join("Safe").join("settings.txt")).unwrap() == "mine=safe");
+    // held at the start: the copy of the last start, and nothing is written over the file
+    let was = fs::read(&set).unwrap();
+    { let _h = fs::OpenOptions::new().read(true).share_mode(0).open(&set).unwrap(); let mut t = Store::open(d.clone(), &d); assert_eq!(t.text("mine"), "safe"); t.held = true; drop(_h); t.put("mine", "no".into()); }
+    assert!(fs::read(&set).unwrap() == was);
+    let _ = fs::remove_dir_all(&d);
 }

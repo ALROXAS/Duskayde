@@ -87,6 +87,7 @@ impl Panel {
     /// Something happened with Duskayde Sound, on this page or on the one of the microphone
     pub unsafe fn own_news(&mut self) {
         if own::shut() { if let Some(t) = &mut self.tray { t.say("Your sound filter needs you once", "Windows does not let Duskayde Sound in any more, maybe Equalizer APO was taken off. Open TOOLS, HEADPHONES and press FIX IT") } }
+        if own::left() { if let Some(t) = &mut self.tray { t.say("Does your sound filter sound right?", "The PC was started again before you said so. Open TOOLS, HEADPHONES or MIC FILTER and answer there") } }
         if let Some((id, d)) = own::said() {
             let mic = id.split('+').any(own::is_mic);
             let all = d == own::Done::On && id.contains('+') && !outs().iter().any(|o| o.eq) && !mic::on_apo();

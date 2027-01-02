@@ -1257,6 +1257,7 @@ impl Panel {
         if let Act::Hear(m) = a { self.hear_menu(m); return true; }
         let mut l: Vec<&str> = vec![];
         let (mut m, mut key) = (None, String::new());
+        let (mut file, mut all) = (PathBuf::new(), vec![]); // what was under the mouse: the list goes on while the menu is open
         match a {
             Act::Mod(i, j, k) => {
                 let Some(p) = self.prog(i) else { return true };
@@ -1270,9 +1271,10 @@ impl Panel {
                 let Some(p) = self.prog(i) else { return true };
                 key = format!("{}/{}", p.id, p.groups[j].name);
                 l = if matches!(p.groups[j].mods[0].how, How::Ask) { vec!["", ""] } else { vec!["Turn all on", "Turn all off"] };
+                all = p.groups[j].mods.clone();
                 l.push(if self.li.mine.hide.contains(&key) { "Show in the list" } else { "Hide from the list" });
             }
-            Act::File(_) | Act::Where(_) => l = vec!["Open", "Show in folder", "To the Recycle Bin"],
+            Act::File(i) | Act::Where(i) => { let Some(f) = self.li.files.get(i) else { return true }; file = f.path.clone(); l = vec!["Open", "Show in folder", "To the Recycle Bin"] }
             Act::Up(i) => { key = self.li.ups.l[i].id.clone(); l = vec!["Update", if self.s.text("up_hide").split('|').any(|x| x == key) { "Show this update" } else { "Hide this update" }] }
             _ => return false,
         }
@@ -1289,9 +1291,9 @@ impl Panel {
             (Act::Mod(..), 2) => { let d = m.unwrap().dir; shell::run(&if d.is_dir() { d } else { d.parent().unwrap_or(&d).into() }.to_string_lossy()) }
             (Act::Mod(..), 3) => shell::run(&m.unwrap().web),
             (Act::Mod(..), _) | (Act::Group(..), 3) => self.prog_hide(key),
-            (Act::Group(i, j), c) => { let l = self.prog(i).map_or(vec![], |p| p.groups[j].mods.iter().filter(|m| m.on != (c == 1)).cloned().collect()); self.switch(l) }
-            (Act::File(i) | Act::Where(i), c) => {
-                let f = self.li.files[i].path.clone();
+            (Act::Group(..), c) => self.switch(all.into_iter().filter(|m| m.on != (c == 1)).collect()),
+            (Act::File(_) | Act::Where(_), c) => {
+                let f = file;
                 match c { 1 => shell::run(&f.to_string_lossy()), 2 => shell::show_in_folder(&f), _ => { updates::bin(self.h, &f); self.files_look(); self.list_show() } }
             }
             (Act::Up(_), 1) => updates::install(&self.s.dir, vec![key]),

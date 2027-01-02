@@ -119,7 +119,7 @@ fn follow() -> bool {
     let mut new = false;
     for old in devices() {
         let d = side(&old);
-        if plugged(d, &old) || d == "Capture" && !AUTO.load(Relaxed) || !open() { continue; }
+        if number(&format!(r"{HOME}\{old}"), TRIED) == Some(1) || plugged(d, &old) || d == "Capture" && !AUTO.load(Relaxed) || !open() { continue; }
         let n = same_name(d, &old);
         if n.0.is_empty() || n.1.is_empty() { continue; }
         for id in below(&format!(r"{DEVICES}\{d}")) {
@@ -163,10 +163,12 @@ pub fn shut() -> bool { SHUT.swap(false, Relaxed) }
 pub fn watch() {
     std::thread::spawn(|| {
         let mut told = false;
+        unanswered();
         loop {
             if !busy() {
                 let mut new = false;
-                for i in devices() { if (!is_mic(&i) || AUTO.load(Relaxed)) && !on(&i) && calm(&i) && mend(&i) { fixed(&i); new = true } }
+                let wait = waits();
+                for i in devices() { if !wait.contains(&i) && (!is_mic(&i) || AUTO.load(Relaxed)) && !on(&i) && calm(&i) && mend(&i) { fixed(&i); new = true } }
                 new |= follow();
                 let bad = !devices().is_empty() && !open();
                 if bad && !told { SHUT.store(true, Relaxed); new = true }
@@ -186,6 +188,42 @@ static JOB: Mutex<Option<(String, Option<Instant>)>> = Mutex::new(None);
 static SAID: Mutex<Option<(String, Done)>> = Mutex::new(None);
 const TRIED: &str = "Trial"; // written when the sound is back and you can listen
 fn trial() -> Duration { Duration::from_secs(if crate::tune::test().is_some() { 8 } else { TRIAL }) }
+/// Still on trial: written at each device too, where whoever sits at this PC may take it away again
+fn waits() -> Vec<String> { devices().into_iter().filter(|i| number(&format!(r"{HOME}\{i}"), TRIED) == Some(1)).collect() }
+fn stays(id: &str) { for i in id.split('+') { unput(&format!(r"{HOME}\{i}"), TRIED); } }
+static LEFT: AtomicBool = AtomicBool::new(false);
+/// The PC was started again in the middle of a trial: told once
+pub fn left() -> bool { LEFT.swap(false, Relaxed) }
+/// Nobody said yes before the PC (or Duskayde) was started again: the question comes back, with its time. Without an answer our filter does nothing
+/// more; taking it off needs the question of Windows, so that waits for your "no"
+fn unanswered() {
+    let l = waits();
+    if l.is_empty() { return; }
+    let id = l.join("+");
+    { let mut j = JOB.lock().unwrap(); if j.is_some() { return; } *j = Some((id.clone(), Some(Instant::now()))); }
+    let _ = fs::remove_file(yes());
+    for i in &l { play(i, true); } // you can only judge what you hear
+    LEFT.store(true, Relaxed);
+    let t = Instant::now();
+    let mut off = false;
+    let end = loop {
+        crate::updates::tell(NEWS);
+        std::thread::sleep(Duration::from_millis(500));
+        let now = waits();
+        if now.is_empty() { break Some(if l.iter().all(|i| has(i)) { Done::On } else { Done::Off }); } // the part with rights was still there and did it
+        match fs::read_to_string(yes()).unwrap_or_default().as_str() {
+            "yes" => { stays(&id); if waits().is_empty() { break Some(Done::On) } off = true; break None; }
+            "no" => { std::thread::sleep(Duration::from_secs(2)); if waits().is_empty() { break Some(Done::Off) } off = true; break None; }
+            _ if t.elapsed() >= trial() => { for i in &now { play(i, false); } break None; }
+            _ => {}
+        }
+    };
+    let yes = fs::read_to_string(yes()).is_ok_and(|t| t == "yes");
+    *JOB.lock().unwrap() = None;
+    if let Some(d) = end { *SAID.lock().unwrap() = Some((id.clone(), d)); }
+    crate::updates::tell(NEWS);
+    if off { go(if yes { "put" } else { "off" }, &id) } // with rights
+}
 pub fn busy() -> bool { JOB.lock().unwrap().is_some() }
 pub fn now(id: &str) -> Now { state(&|i| i == id) }
 /// The same while everything moves here from Equalizer APO
@@ -197,10 +235,13 @@ pub fn said() -> Option<(String, Done)> { SAID.lock().unwrap().take() }
 pub fn go(a: &'static str, id: &str) {
     { let mut j = JOB.lock().unwrap(); if j.is_some() || !are(id) { return; } *j = Some((id.into(), None)); }
     let me = id.to_string();
+    let mut old = number(HOME, TRIED) == Some(1); // left over from a trial that was cut off: only a new one counts
     std::thread::spawn(move || {
         while busy() {
-            std::thread::sleep(Duration::from_millis(500));
-            let tried = number(HOME, TRIED) == Some(1);
+            std::thread::sleep(Duration::from_millis(200));
+            let now = number(HOME, TRIED) == Some(1);
+            old &= now;
+            let tried = now && !old;
             let mut j = JOB.lock().unwrap();
             let Some(x) = &mut *j else { break };
             if tried && x.1.is_none() { x.1 = Some(Instant::now()) }
@@ -360,15 +401,21 @@ pub fn obey(a: &str, id: &str, wait: Duration) -> u32 {
     deep::silence();
     if a == "off" { let ok = take_off(); deep::sound_again(); sweep(); return ok as u32; }
     let _ = fs::remove_file(yes());
-    let ok = known() && open_door() && id.split('+').all(put_on);
-    if !ok { take_off(); }
+    unput(HOME, TRIED); // one of a trial that was cut off must not start this one
+    // nothing was touched on any device yet: what worked goes on working
+    if !known() || !open_door() { all_gone(); deep::sound_again(); return 0; }
+    let had: Vec<&str> = id.split('+').filter(|i| on(i)).collect();
+    let bad: Vec<&str> = id.split('+').filter(|i| !put_on(i)).collect();
+    let ok = bad.is_empty();
+    if !ok { for i in id.split('+').filter(|i| bad.contains(i) || !had.contains(i)).flat_map(|i| [vec![i.to_string()], twins(i)].concat()) { if there(&format!(r"{HOME}\{i}")) { back(&i); } } all_gone(); }
+    else { for i in id.split('+') { let k = format!(r"{HOME}\{i}"); if a == "try" { put(&k, TRIED, REG_DWORD, &1u32.to_le_bytes()); } else { unput(&k, TRIED); } } }
     deep::sound_again();
     if !ok { sweep(); return 0; }
     if a == "put" { sweep(); return 1; }
     let t = Instant::now();
     put(HOME, TRIED, REG_DWORD, &1u32.to_le_bytes());
     while t.elapsed() < wait {
-        match fs::read_to_string(yes()).unwrap_or_default().as_str() { "yes" => { unput(HOME, TRIED); let _ = fs::remove_file(yes()); sweep(); return 1; } "no" => break, _ => std::thread::sleep(Duration::from_millis(200)) }
+        match fs::read_to_string(yes()).unwrap_or_default().as_str() { "yes" => { unput(HOME, TRIED); stays(id); let _ = fs::remove_file(yes()); sweep(); return 1; } "no" => break, _ => std::thread::sleep(Duration::from_millis(200)) }
     }
     let _ = fs::remove_file(yes());
     unput(HOME, TRIED);
@@ -390,6 +437,36 @@ mod t {
     fn fx(id: &str) -> String { ["Capture", "Render"].iter().map(|d| format!(r"{DEVICES}\{d}\{id}\FxProperties")).find(|f| there(f)).unwrap() }
     fn all() -> Vec<(String, String, Value)> { [M, H, L].iter().flat_map(|i| { let f = fx(i); names().into_iter().map(move |n| (i.to_string(), n.clone(), bytes(&f, &n))) }).chain([(String::new(), PROTECT.into(), bytes(AUDIO, PROTECT))]).collect() }
     fn e(i: u32) -> String { format!("{EFFECT},{i}") }
+    /// As below: the first step fails, or the PC was started again in the middle of a trial
+    #[test]
+    #[ignore]
+    fn cut_off() {
+        assert!(crate::tune::test().unwrap().to_string_lossy().contains("own-test"));
+        remove_tree("SOFTWARE");
+        for (d, i) in [("Capture", M), ("Render", H)] { make(&format!(r"{DEVICES}\{d}\{i}\FxProperties")); }
+        make(AUDIO);
+        assert!(give(M, "a", true) && give(H, "b", true));
+        assert_eq!(obey("put", M, Duration::ZERO), 1);
+        // our file can not be written any more: the filter that works stays, the other one is not begun
+        let f = programs().join(dll_name());
+        fs::remove_file(&f).unwrap();
+        fs::create_dir(&f).unwrap();
+        assert_eq!((obey("put", M, Duration::ZERO), on(M), obey("try", H, Duration::ZERO), on(H), has(H)), (0, true, 0, false, false));
+        fs::remove_dir(&f).unwrap();
+        assert_eq!((obey("put", M, Duration::ZERO), on(M), waits().len()), (1, true, 0));
+        // started again in the middle: it asks, and a yes is enough
+        let cut = || { assert_eq!(obey("put", H, Duration::ZERO), 1); put(&format!(r"{HOME}\{H}"), TRIED, REG_DWORD, &1u32.to_le_bytes()); put(HOME, TRIED, REG_DWORD, &1u32.to_le_bytes()); };
+        let say = |x: Option<bool>| { let t = std::thread::spawn(unanswered); std::thread::sleep(Duration::from_millis(900)); assert!(matches!(now(H), Now::Try(_)) && left() && now(M) == Now::Rest); if let Some(x) = x { keep(x); } t.join().unwrap(); while busy() { std::thread::sleep(Duration::from_millis(50)) } };
+        cut(); say(Some(true));
+        assert_eq!((on(H), playing(H), waits().len(), said()), (true, true, 0, Some((H.to_string(), Done::On))));
+        // nobody answers: ours does nothing more, and next time it asks again
+        cut(); say(None);
+        assert_eq!((on(H), playing(H), waits().len(), said()), (true, false, 1, None));
+        // no: off
+        say(Some(false));
+        assert_eq!((on(H), has(H), on(M), waits().len(), said()), (false, false, true, 0, Some((H.to_string(), Done::Off))));
+        assert_eq!((obey("off", M, Duration::ZERO), there(HOME)), (1, false));
+    }
     /// DUSKAYDE_DATA=a new folder: then it works in a registry of its own
     #[test]
     #[ignore]

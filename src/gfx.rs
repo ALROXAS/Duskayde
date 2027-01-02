@@ -212,7 +212,7 @@ impl Gfx {
     }
     /// The same picture kept by itself: many visuals can show it
     pub unsafe fn sheet(&self, w: f32, h: f32, k: f32, f: impl FnOnce(&Pen)) -> Com {
-        let (pw, ph) = (((w * k).ceil() as u32).max(1), ((h * k).ceil() as u32).max(1));
+        let (pw, ph) = (((w * k).ceil() as u32).clamp(1, 16384), ((h * k).ceil() as u32).clamp(1, 16384)); // bigger ones a graphics card refuses
         let mut s = null_mut();
         ok(vc!(self.comp.0, 8, (u32, u32, u32, u32, *mut Ptr) -> i32; pw, ph, 87, 1, &mut s), "surface");
         let s = Com(s);

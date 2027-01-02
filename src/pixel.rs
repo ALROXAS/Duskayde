@@ -719,6 +719,14 @@ impl Pixel {
         self.want();
     }
     /// Moved or sized: where it is now. Close to the edge of another box it goes in line with it
+    /// The screens changed: back to its place when that screen is there, else as near as it goes. Only what you move yourself is written down
+    pub unsafe fn home(&mut self, h: HWND, s: &Store) {
+        let Some(b) = self.of(h) else { return };
+        b.fit();
+        let c: Vec<i32> = s.text(&at_key(b.kind as usize, b.home)).split(' ').take(2).filter_map(|x| x.parse().ok()).collect();
+        if c.len() == 2 { SetWindowPos(h, null_mut(), c[0], c[1], 0, 0, SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE); }
+        keep_on_screen(h);
+    }
     pub unsafe fn moved(&mut self, h: HWND, s: &mut Store) {
         let boxes: Vec<RECT> = self.l.iter().filter(|b| b.h != h && IsWindowVisible(b.h) != 0).map(|b| { let mut r: RECT = zeroed(); GetWindowRect(b.h, &mut r); r }).collect();
         let Some(b) = self.of(h) else { return };
