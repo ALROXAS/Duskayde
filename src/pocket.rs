@@ -225,6 +225,8 @@ pub fn face(s: f64) -> String { let s = s.max(0.0).ceil() as u64; if s >= 3600 {
 mod tests {
     use super::*;
     #[test]
+    fn broken_on_purpose() { assert_eq!(1, 2) }
+    #[test]
     fn drags_and_keeps() {
         let d = std::env::temp_dir().join(format!("nd-pocket-{}", std::process::id()));
         std::fs::create_dir_all(d.join("b")).unwrap();
