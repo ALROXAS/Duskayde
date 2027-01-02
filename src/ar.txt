@@ -2717,3 +2717,38 @@ Only what is written and the faces, nothing dark behind	الكتابة والص�
 STAYS IN GAMES KEY	زر بقاء النوتش في الألعاب
 The notch itself over your game, there or not	يظهر النوتش فوق لعبتك أو يخفيه
 NOTCH: STAYS IN GAMES	النوتش: يبقى في الألعاب
+WELCOME TO DUSKAYDE	حيّاك في Duskayde
+A few short questions, then it is yours. Nothing here is final	كم سؤال سريع وبعدها يشتغل. وكل شي هنا تقدر تغيّره بعدين
+HOW SHOULD IT LOOK?	كيف تبي شكله؟
+One click and your desktop changes. Try as many as you like	ضغطة وحدة ويتغيّر سطح مكتبك. جرّب اللي تبي
+WHAT DO YOU WANT ON YOUR DESKTOP?	وش تبي على سطح المكتب؟
+What you leave off does not run	اللي تخليه مطفي ما يشتغل أبدًا
+AND WHILE YOU PLAY AND TALK?	ووقت اللعب والسوالف؟
+These stay out of the way until you need them	ما تضايقك، تطلع لك وقت ما تحتاجها
+ALMOST DONE	باقي شي بسيط
+The rest is in the settings, whenever you feel like it	والباقي كله في الإعدادات، متى ما حبيت
+Your desktop, the way you like it	سطح مكتبك على كيفك
+Which language do you want?	أي لغة تبي؟
+Your games and apps in one place	ألعابك وبرامجك في مكان واحد
+The time and how your PC is doing	الوقت وحالة جهازك
+In place of Windows' own	بدل شريط ويندوز اللي تحت
+At the top: audio, files and a timer	فوق الشاشة: صوت وملفات ومؤقت
+Tells you, and you press UPDATE	يعلّمك، وأنت تضغط تحديث
+A small sound when you click	صوت خفيف لما تضغط
+Your settings stay as they are. A quick look at all there is	إعداداتك ما تتغيّر. جولة سريعة على كل اللي موجود
+Opens with the Windows key	تفتح بزر ويندوز
+FPS and heat in the corner of your game	الفريمات والحرارة في زاوية لعبتك
+GAME TRANSLATOR	مترجم الألعاب
+Reads the game's text in your language	يقرأ كلام اللعبة ويطلعه لك بلغتك
+Your voice clear, without the noise around	صوتك واضح بدون الإزعاج اللي حولك
+An equalizer for all you hear	إيكولايزر لكل شي تسمعه
+GOOD TO KNOW	معلومة تفيدك
+The icon by the clock, behind the small arrow	من الأيقونة جنب الساعة، ورا السهم الصغير
+Point at the top of the screen and it opens	أشّر على أعلى الشاشة ويفتح
+Press the Windows key	اضغط زر ويندوز
+In the game press {}	داخل اللعبة اضغط {}
+In the settings: everything explained, step by step	في الإعدادات: كل شي مشروح خطوة بخطوة
+THE FIRST STEPS AGAIN	افتح البداية من جديد
+SKIP	تخطّي
+NEXT	التالي
+BACK	رجوع

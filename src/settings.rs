@@ -294,8 +294,8 @@ static PROGS: std::sync::Mutex<Vec<(String, Vec<String>)>> = std::sync::Mutex::n
 
 pub struct SetWin {
     pub h: HWND, _target: Com, root: Visual, bg: Visual, holder: Visual, opts: Visual, chrome: Visual,
-    k: f32, w: f32, ht: f32, pub sect: usize, open: Vec<usize>, spot: usize, part: usize, topic: usize, pub painted: Vec<std::collections::HashMap<String, String>>, pub samples: Vec<crate::samples::Sample>, pub sample_arts: Vec<Option<Com>>, pub sample_own: Option<(Com, f32, f32)>, pub sample_key: String, pub sample_turn: u32, pub sample_beat: u32, pub arts: Vec<Option<Com>>, // open = the pages with all their options, spot = whose background
-     hit: Hit, down: Hit, pub scroll: Glide, tab: usize, tracking: bool, progs: Vec<Prog>, // progs = what you can block
+    k: f32, pub w: f32, pub ht: f32, pub sect: usize, open: Vec<usize>, spot: usize, part: usize, topic: usize, pub painted: Vec<std::collections::HashMap<String, String>>, pub samples: Vec<crate::samples::Sample>, pub sample_arts: Vec<Option<Com>>, pub sample_own: Option<(Com, f32, f32)>, pub sample_key: String, pub sample_turn: u32, pub sample_beat: u32, pub arts: Vec<Option<Com>>, // open = the pages with all their options, spot = whose background
+     pub hit: Hit, down: Hit, pub scroll: Glide, tab: usize, tracking: bool, progs: Vec<Prog>, pub step: Option<usize>, pub slide: Glide, // progs = what you can block
 }
 impl SetWin {
     /// Where everything on the left stands: Ok = a part, Err = the name of a group. All of them fit, in a low window too
@@ -313,10 +313,14 @@ impl SetWin {
         if more > 0 { v.push((y, u, Ok(NAV.len()))) }
         v
     }
+    /// Where the part with the controls begins, and what is left free beside and under it: the first steps have no list on the left
+    fn from(&self) -> f32 { if self.step.is_some() { crate::hello::SIDE } else { SIDE } }
+    fn under(&self) -> f32 { if self.step.is_some() { crate::hello::FOOT } else { 10.0 } }
     /// The ? beside the cross: what this page is for
-    fn ask(&self) -> bool { self.sect != GUIDE && crate::guide::shown() && crate::guide::about(self.sect).is_some() }
+    fn ask(&self) -> bool { self.step.is_none() && self.sect != GUIDE && crate::guide::shown() && crate::guide::about(self.sect).is_some() }
     /// The pages above, and which one is open
     fn names(&self) -> (Vec<&'static str>, usize) {
+        if self.step.is_some() { return (vec![], 0); }
         let l = tabs_of(self.sect);
         if !l.is_empty() { return (l.iter().map(|x| x.0).collect(), self.tab); }
         let l = NAV[nav_of(self.sect)].pages;
@@ -324,7 +328,7 @@ impl SetWin {
     }
     fn page(&self) -> usize { if self.sect == 24 { return 1000 + self.part; } self.sect * 8 + if tabs_of(self.sect).is_empty() { 0 } else { self.tab } }
     /// Where the part that scrolls begins: the pages stay above it
-    fn top(&self) -> f32 { if !self.names().0.is_empty() { HEAD + 42.0 } else { HEAD } }
+    fn top(&self) -> f32 { if self.step.is_some() { crate::hello::TOP } else if !self.names().0.is_empty() { HEAD + 42.0 } else { HEAD } }
     fn tabs(&self) -> impl Iterator<Item = Rect> {
         let l = self.names().0;
         let room = self.w - SIDE - 14.0;
@@ -339,7 +343,7 @@ impl SetWin {
     }
     /// From the right in Arabic: the whole window in a mirror, only words and pictures turned back
     unsafe fn stand(&self, f: f32) { if crate::ar::on() { self.root.matrix([-f, 0.0, 0.0, f, (self.w * self.k * f).round(), 0.0]) } else { self.root.scale(f, f) } }
-    pub unsafe fn place(&self) { self.opts.at(0.0, -self.scroll.v * self.k) }
+    pub unsafe fn place(&self) { self.opts.at(self.slide.v * self.k, -self.scroll.v * self.k) }
     pub unsafe fn games_open(&self) -> bool { self.sect == 1 && self.tab == 5 && IsIconic(self.h) == 0 }
     pub unsafe fn backup_open(&self) -> bool { self.sect == 6 && IsIconic(self.h) == 0 && GetForegroundWindow() == self.h }
     pub unsafe fn overlay_open(&self) -> bool { self.sect == 1 && IsIconic(self.h) == 0 }
@@ -417,6 +421,7 @@ unsafe extern "system" fn proc(h: HWND, m: u32, wp: WPARAM, lp: LPARAM) -> LRESU
         }
         WM_KEYDOWN | WM_SYSKEYDOWN if p.catching.is_some() => p.catch(wp as u32),
         WM_KEYDOWN if wp == 27 => p.set_close(),
+        WM_KEYDOWN if wp == 13 && p.set.as_ref().is_some_and(|x| x.step.is_some()) => p.set_click(Hit::HelloNext),
         WM_SETFOCUS => p.progs_news(), // you may have opened something meanwhile
         WM_KILLFOCUS => p.catch(27),
         WM_CLOSE => p.set_close(),
@@ -444,7 +449,7 @@ impl Panel {
             for x in [&bg, &holder, &chrome] { root.add(x) }
             holder.add(&opts);
             let k = crate::zoom::k(&self.s, h, "z_set");
-            let x = SetWin { h, _target: g.attach(h, &root), root, bg, holder, opts, chrome, k, w: 0.0, ht: 0.0, sect, open: vec![], spot: 0, part: 0, topic: 0, painted: vec![], samples: vec![], sample_arts: vec![], sample_own: None, sample_key: String::new(), sample_turn: 0, sample_beat: 0, arts: vec![], hit: Hit::None, down: Hit::None, scroll: Glide::new(0.0), tab: 0, tracking: false, progs: vec![] };
+            let x = SetWin { h, _target: g.attach(h, &root), root, bg, holder, opts, chrome, k, w: 0.0, ht: 0.0, sect, open: vec![], spot: 0, part: 0, topic: 0, painted: vec![], samples: vec![], sample_arts: vec![], sample_own: None, sample_key: String::new(), sample_turn: 0, sample_beat: 0, arts: vec![], hit: Hit::None, down: Hit::None, scroll: Glide::new(0.0), tab: 0, tracking: false, progs: vec![], step: None, slide: Glide::new(0.0) };
             self.set = Some(x);
             if let Some(t) = &self.tray { for i in 0..2 { SendMessageW(h, WM_SETICON, i, t.icon() as isize); } }
             let (w, t) = ((900.0 * k) as i32, (620.0 * k) as i32);
@@ -453,6 +458,7 @@ impl Panel {
             self.set_scale();
             keep_on_screen(h);
         }
+        self.hello_over();
         if let Some(x) = &mut self.set { (x.sect, x.tab, x.scroll) = (sect, 0, Glide::new(0.0)) }
         self.find_progs();
         self.set_layout();
@@ -464,6 +470,7 @@ impl Panel {
     pub unsafe fn set_close(&mut self) {
         if self.catching.is_some() { self.catch(27) }
         self.set_save();
+        self.hello_over();
         if let Some(x) = self.set.take() { DestroyWindow(x.h); }
         self.look();
     }
@@ -514,14 +521,14 @@ impl Panel {
     pub unsafe fn set_redraw(&self) { self.set_opts(); self.set_chrome(); self.g.commit() }
     fn set_most(&self) -> f32 {
         let Some(x) = &self.set else { return 0.0 };
-        (self.controls().iter().map(|c| c.1.b).fold(0.0, f32::max) + 14.0 - (x.ht - x.top() - 10.0)).max(0.0)
+        (self.controls().iter().map(|c| c.1.b).fold(0.0, f32::max) + 14.0 - (x.ht - x.top() - x.under())).max(0.0)
     }
     /// After a resize or a change: everything in its place again.
     pub unsafe fn set_layout(&mut self) {
         self.cut_ready();
         self.samples_soon();
         let suit = self.suit();
-        if let Some(x) = self.set.as_mut().filter(|x| x.sect == 21 && x.arts.is_empty()) { x.arts = crate::themes::arts(&self.g, suit) }
+        if let Some(x) = self.set.as_mut().filter(|x| (x.sect == 21 || x.step.is_some_and(|n| n > 0)) && x.arts.is_empty()) { x.arts = crate::themes::arts(&self.g, suit) }
         let Some(x) = &mut self.set else { return };
         let mut r: RECT = zeroed();
         GetClientRect(x.h, &mut r);
@@ -533,13 +540,13 @@ impl Panel {
         (x.scroll.to, x.scroll.v) = (x.scroll.to.min(most), x.scroll.v.min(most));
         g.round_clip(&x.root, w * k, h * k, 12.0 * k);
         let top = x.top();
-        x.holder.at(SIDE * k, top * k);
-        x.holder.clip(rect(0.0, 0.0, (w - SIDE) * k, (h - top - 10.0) * k));
+        x.holder.at(x.from() * k, top * k);
+        x.holder.clip(rect(0.0, 0.0, (w - x.from()) * k, (h - top - x.under()) * k));
         x.stand(1.0);
         g.paint(&x.bg, w, h, k, |p| {
             p.fill(rect(0.0, 0.0, w, h), 0.0, t.bg);
             p.gradient(rect(0.0, 0.0, w, h), 0.0, (0.0, 0.0), (w, h), &[(0.0, t.red.a(0.16)), (0.55, t.red.a(0.02)), (1.0, t.steel.a(0.12))]);
-            p.fill(rect(0.0, 0.0, SIDE - 14.0, h), 0.0, Color(0.0, 0.0, 0.0, 0.22));
+            if x.step.is_none() { p.fill(rect(0.0, 0.0, SIDE - 14.0, h), 0.0, Color(0.0, 0.0, 0.0, 0.22)) }
         });
         x.place();
         self.set_redraw();
@@ -547,12 +554,12 @@ impl Panel {
     fn set_at(&self, px: f32, py: f32) -> Hit {
         let Some(x) = &self.set else { return Hit::None };
         if py < HEAD { return if px > x.w - 48.0 { Hit::Close } else if px > x.w - 84.0 && x.ask() { Hit::Ask } else { Hit::None }; }
-        if px < SIDE - 14.0 {
+        if x.step.is_some() { if let Some(hit) = x.hello_at(px, py) { return hit } } else if px < SIDE - 14.0 {
             return x.side().into_iter().find(|n| py >= n.0 && py < n.0 + n.1).and_then(|n| n.2.ok()).map_or(Hit::None, |i| NAV.get(i).map_or(Hit::Support, |n| Hit::Sect(n.pages[0].0)));
         }
         if py > x.ht - 10.0 { return Hit::None; }
         if py < x.top() { return x.tabs().position(|r| px >= r.l && px < r.r && py >= r.t && py < r.b).map_or(Hit::None, Hit::Tab2); }
-        let (a, b) = (px - SIDE, py - x.top() + x.scroll.v);
+        let (a, b) = (px - x.from(), py - x.top() + x.scroll.v);
         self.controls().into_iter().find(|(_, r)| a >= r.l && a < r.r && b >= r.t && b < r.b).map_or(Hit::None, |c| c.0)
     }
     /// The lines of the guide in your language, with your keys in them
@@ -573,6 +580,7 @@ impl Panel {
     /// Every control of this part and its place.
     pub fn controls(&self) -> Vec<(Hit, Rect)> {
         let Some(x) = &self.set else { return vec![] };
+        if let Some(n) = x.step { return self.hello_controls(x, n); }
         let w = x.w - SIDE - 20.0;
         let many = (x.sect, x.tab) == (1, 1); // the long list of readings
         let n = ((w / if many { 290.0 } else { 330.0 }) as usize).clamp(1, 3);
@@ -988,6 +996,8 @@ impl Panel {
                 picks(&mut v, &mut y, 62);
                 if self.s.on("zoom") { for i in [37, 38] { picks(&mut v, &mut y, i) } }
                 if crate::selfup::on() { v.push((Hit::Update, rect(130.0, y, 220.0, 28.0))); y += 40.0 }
+                v.push((Hit::HelloAgain, rect(130.0, y, 220.0, 28.0)));
+                y += 40.0;
                 for i in 0..3 { v.push((Hit::Backup(i), if w > 560.0 { rect(130.0 + i as f32 * 142.0, y, 134.0, 28.0) } else { rect(i as f32 * (w / 3.0), y + 26.0, w / 3.0 - 8.0, 28.0) })) }
                 if w <= 560.0 { y += 26.0 }
                 y += 32.0;
@@ -1088,9 +1098,10 @@ impl Panel {
             p.gradient(rect(0.0, 0.0, w, 2.0), 0.0, (0.0, 0.0), (w, 0.0), &[(0.0, t.steel), (1.0, t.red)]);
             p.stroke(rect(0.0, 0.0, w, h), 12.0, WHITE.a(0.1), 1.0);
             p.text("DUSKAYDE", rect(18.0, 8.0, 130.0, 32.0), 16.0, true, t.red, Al::L);
-            p.text(SECTS[x.sect].title, rect(SIDE, 8.0, 300.0, 32.0), 17.0, true, t.text, Al::L);
+            if x.step.is_none() { p.text(SECTS[x.sect].title, rect(SIDE, 8.0, 300.0, 32.0), 17.0, true, t.text, Al::L) }
             if x.ask() { p.icon('\u{E897}', rect(w - 80.0, 8.0, 32.0, 30.0), 16.0, if x.hit == Hit::Ask { t.red } else { t.dim }) }
             p.icon('\u{E8BB}', rect(w - 44.0, 8.0, 34.0, 30.0), 12.0, if x.hit == Hit::Close { t.red } else { t.dim });
+            if let Some(n) = x.step { return self.hello_chrome(p, x, n); }
             let (names, now) = x.names();
             for (i, r) in x.tabs().enumerate() {
                 let (me, hot) = (i == now, x.hit == Hit::Tab2(i));
@@ -1118,7 +1129,8 @@ impl Panel {
         let h = c.iter().map(|c| c.1.b).fold(0.0, f32::max) + 10.0;
         let looks = self.s.looks();
         self.g.flip.set(crate::ar::on());
-        self.g.paint(&x.opts, x.w - SIDE - 16.0, h, x.k, |p| {
+        self.g.paint(&x.opts, x.w - x.from() - 16.0, h, x.k, |p| {
+            if let Some(n) = x.step { for (hit, r) in &c { self.hello_draw(p, x, n, *hit, *r) } return; }
             let rings = match (x.sect, x.tab, STYLES[style_of(&self.s)].id) { (1, 2, "rings") => self.s.rings(), (1, 2, "lines") => self.s.lines(), _ => vec![] };
             let colour = |s: &str| u32::from_str_radix(s, 16).ok().map(hex);
             let main = crate::overlay::own_colour(&self.s).unwrap_or(self.tt[crate::panel::OVERLAY].red);
@@ -1412,6 +1424,7 @@ impl Panel {
                         p.icon('\u{E70D}', rect(r.r - 20.0, r.t, 14.0, 30.0), 8.0, t.dim);
                     }
                     Hit::LookAdd => button("+  ADD A GAME", false),
+                    Hit::HelloAgain => button("THE FIRST STEPS AGAIN", false),
                     Hit::Opt(i) => {
                         let (key, name, what, _) = OPTS[i];
                         let on = self.s.on(key);
@@ -1520,6 +1533,7 @@ impl Panel {
     unsafe fn set_click(&mut self, hit: Hit) {
         match hit {
             Hit::Close => self.set_close(),
+            Hit::HelloNext | Hit::HelloBack | Hit::HelloAgain => self.hello_click(hit),
             Hit::Support => crate::support::open(),
             Hit::Ask => {
                 let at = self.set.as_ref().and_then(|x| crate::guide::about(x.sect)).unwrap_or(0);

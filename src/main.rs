@@ -27,7 +27,7 @@ mod mini; mod shine;
 mod mods;
 mod news;
 mod support;
-mod guide;
+mod guide; mod hello;
 mod thanks;
 mod explain;
 mod find;
@@ -400,7 +400,8 @@ fn main() {
         (*P).keep_on_screen();
         SetWindowPos(hwnd, HWND_BOTTOM, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_FRAMECHANGED | if extras::plain(&(*P).s) || !(*P).resident() { 0 } else { SWP_SHOWWINDOW });
         (*P).tick();
-        if first && (test.is_none() || std::env::var("DUSKAYDE_FIRST").is_ok()) { (*P).settings(0) } // the very first start: pick what you want
+        if first && (test.is_none() || std::env::var("DUSKAYDE_FIRST").is_ok()) { (*P).hello(0) } // the very first start: pick what you want
+        else if test.is_none() || std::env::var("DUSKAYDE_FIRST").is_ok() { hello::KNOWN.store(true, std::sync::atomic::Ordering::Relaxed); (*P).hello_due = hello::due(&(*P).s) } // who had it before sees them once too
         // after an update: what it brought, once
         if news::order((*P).s.num("news_seen", 0.0) as u32) < news::order(news::NEWEST) {
             (*P).s.put("news_seen", news::NEWEST.to_string());

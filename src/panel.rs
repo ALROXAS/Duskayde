@@ -33,7 +33,7 @@ impl Glide {
 }
 
 #[derive(Clone, Copy, PartialEq, Debug)]
-pub enum Hit { None, Regain(usize), RegainNote, Clearer, Colours(usize), PaintPart(usize), Paint(usize), PaintBack, Pin, News(usize), NewsHead(usize), NewsLine, ThanksTop, Thanks(usize), Update, Tab(usize), Sect(usize), Close, Gear, Support, Ask, Guide(usize), GuideGo(usize), Add, Search, Back, Hero, Tile(usize), Row(usize), Part(usize), Opt(usize), Smaller, Bigger, OvTest, Tab2(usize), Go(usize), Note(usize), Choice(usize, usize), Less(usize), More(usize), Slide(usize), Colour(usize), Auto(usize), ColourReset, Ring(usize), RingMid(usize), RingUnder(usize), RingUp(usize), RingDown(usize), RingReset, Key(usize), BdLess, BdMore, Extra, Block(usize), Pick, WinBack, TrSee, TrPut, TrTongue, TrReset, Style(usize), Mix(usize, usize), MixBack, StyleName, KeyRow(usize), KeyOn(usize), KeyBack(usize), Recap, Backup(usize), BackupNote, Deck, DeckNote, Look(usize), LookStyle(usize), LookPlace(usize), LookSize(usize), LookOff(usize), LookAdd, CutPick, CutHear, CutNote, CutAll, CutOne, CutHow, Head(&'static str), Say(&'static str), Fold, Spot(usize), Card(usize), Pull(usize) }
+pub enum Hit { None, Regain(usize), RegainNote, Clearer, Colours(usize), PaintPart(usize), Paint(usize), PaintBack, Pin, News(usize), NewsHead(usize), NewsLine, ThanksTop, Thanks(usize), Update, Tab(usize), Sect(usize), Close, Gear, Support, Ask, HelloSign, HelloNext, HelloBack, HelloAgain, HelloTip(usize), Guide(usize), GuideGo(usize), Add, Search, Back, Hero, Tile(usize), Row(usize), Part(usize), Opt(usize), Smaller, Bigger, OvTest, Tab2(usize), Go(usize), Note(usize), Choice(usize, usize), Less(usize), More(usize), Slide(usize), Colour(usize), Auto(usize), ColourReset, Ring(usize), RingMid(usize), RingUnder(usize), RingUp(usize), RingDown(usize), RingReset, Key(usize), BdLess, BdMore, Extra, Block(usize), Pick, WinBack, TrSee, TrPut, TrTongue, TrReset, Style(usize), Mix(usize, usize), MixBack, StyleName, KeyRow(usize), KeyOn(usize), KeyBack(usize), Recap, Backup(usize), BackupNote, Deck, DeckNote, Look(usize), LookStyle(usize), LookPlace(usize), LookSize(usize), LookOff(usize), LookAdd, CutPick, CutHear, CutNote, CutAll, CutOne, CutHow, Head(&'static str), Say(&'static str), Fold, Spot(usize), Card(usize), Pull(usize) }
 /// The parts with a theme of their own, in Panel::tt; the panel and its settings have Panel::t
 pub const CLOCK: usize = 0;
 pub const NOTCH: usize = 1;
@@ -118,7 +118,7 @@ fn alone_ok(k: u32) -> bool { matches!(k, 0x70..=0x87 | 0x13 | 0x21..=0x24 | 0x2
 
 pub struct Panel {
     pub li: List, scene: Scene, pub start: Option<Start>, pub told_ups: bool, up_next: i64, up_told: u32,
-    pub slim: bool, pub float: bool, other: usize, pub news_due: bool, pub back_said: String, // PANEL: only the pages; open as a window; the page to come back to
+    pub slim: bool, pub float: bool, other: usize, pub news_due: bool, pub hello_due: Option<usize>, pub back_said: String, // PANEL: only the pages; open as a window; the page to come back to
     pub raised: bool, above: HWND, since: Instant, follows: Instant, pub tray: Option<Tray>, pub trwin: Option<crate::trwin::TrWin>, pub places: Option<crate::trwin::Picker>, pub tr_game: Option<crate::tr::Game>, pub tr_seen: Option<crate::tr::Game>, pub tr_places: Vec<crate::tr::Place>, pub tr_kind: u8, pub tr_wait: Option<Instant>, pub tr_for: String, pub tr_no: String, // shown over your windows (the one in front then)
     pub card: Card, strip: Visual, vault: Vec<Game>, told: HashMap<String, i64>, minute: i64, // VAULT extras
     pub set: Option<SetWin>, // the settings window, while it is open
@@ -166,7 +166,7 @@ impl Panel {
         let _target = g.attach(h, &root);
         let (z, t) = (Glide::new(0.0), s.theme());
         let mut p = Panel {
-            li, scene, start: None, told_ups: false, up_next: 0, up_told: 0, slim, float: false, other: first(&s, !slim), news_due: false, back_said: String::new(), raised: false, above: null_mut(), since: Instant::now(), follows: Instant::now(), tray: None, notch: None, notch_look: String::new(), trwin: None, places: None, pull: None, tr_game: None, tr_seen: None, tr_places: vec![], tr_for: String::new(), tr_no: String::new(), tr_kind: 0, tr_wait: None, card, strip, vault: vec![], told: HashMap::new(), minute: 0, set: None, catching: None, key_note: "", h, g, s, t, tt: [t; 6], edge: None, cfg, _target, widget: None, pixel: None, pxbar: None, cut: None, cut_note: "", clock_class, over: None, bar: None, logo: None, track: Tracker::new(), play: Default::default(), recap: None, waves: 0, dress: String::new(), beat: 0, keys: [false; KEYS.len()], testing, k, w: 0.0, ht: 0.0, size, page: Page::Tab, tab, hit: Hit::None, down: Hit::None, press: (0.0, 0.0), last_at: (0.0, 0.0), drag: None, typing: None,
+            li, scene, start: None, told_ups: false, up_next: 0, up_told: 0, slim, float: false, other: first(&s, !slim), news_due: false, hello_due: None, back_said: String::new(), raised: false, above: null_mut(), since: Instant::now(), follows: Instant::now(), tray: None, notch: None, notch_look: String::new(), trwin: None, places: None, pull: None, tr_game: None, tr_seen: None, tr_places: vec![], tr_for: String::new(), tr_no: String::new(), tr_kind: 0, tr_wait: None, card, strip, vault: vec![], told: HashMap::new(), minute: 0, set: None, catching: None, key_note: "", h, g, s, t, tt: [t; 6], edge: None, cfg, _target, widget: None, pixel: None, pxbar: None, cut: None, cut_note: "", clock_class, over: None, bar: None, logo: None, track: Tracker::new(), play: Default::default(), recap: None, waves: 0, dress: String::new(), beat: 0, keys: [false; KEYS.len()], testing, k, w: 0.0, ht: 0.0, size, page: Page::Tab, tab, hit: Hit::None, down: Hit::None, press: (0.0, 0.0), last_at: (0.0, 0.0), drag: None, typing: None,
             tiles: vec![], drawn: (0.0, 0.0), hero: None, root, bg, mark, heroc, heroi, framed: String::new(), hero_size: (0.0, 0.0), hero_logo: None, gridc, grid, glow, chrome, shine, shine_at: (0, 1.0), ring, ring_at: (0, 1.0), come: COME,
             gx: z, gy: z, ga: z, my: z, scroll: z, fade: Glide::new(1.0),
             time: 0.0, last: Instant::now(), seen: true, tracking: false, timer: 0,
@@ -901,7 +901,8 @@ impl Panel {
         *crate::start::GAME_AT.lock().unwrap() = f.as_ref().filter(|f| f.full).map(|f| f.screen);
         crate::start::GAME.store(f.as_ref().is_some_and(|f| f.full), std::sync::atomic::Ordering::Relaxed);
         crate::start::IN_GAMES.store(self.s.on("st_game"), std::sync::atomic::Ordering::Relaxed);
-        if self.news_due && self.beat > 3 && !f.as_ref().is_some_and(|f| f.full) { self.news_due = false; self.settings(13) } // never over a game
+        if self.beat > 3 && !f.as_ref().is_some_and(|f| f.full) { if let Some(at) = self.hello_due.take() { self.hello(at) } }
+        if self.news_due && self.hello_due.is_none() && self.set.as_ref().is_none_or(|x| x.step.is_none()) && self.beat > 3 && !f.as_ref().is_some_and(|f| f.full) { self.news_due = false; self.settings(13) } // never over a game
         if self.beat % 4 == 0 { self.list_watch() }
         crate::echo::follow(&self.s);
         if crate::echo::news() && self.listed() && self.tab == MIC { self.list_show() }
@@ -1492,7 +1493,7 @@ impl Panel {
 
     /// Something you can see glides right now
     pub fn gliding(&self) -> bool { self.notch.as_ref().is_some_and(|n| n.busy()) || self.others() }
-    fn others(&self) -> bool { self.start.as_ref().is_some_and(|s| !s.still()) || (self.seen && self.moving()) || self.set.as_ref().is_some_and(|x| !x.scroll.still()) }
+    fn others(&self) -> bool { self.start.as_ref().is_some_and(|s| !s.still()) || (self.seen && self.moving()) || self.set.as_ref().is_some_and(|x| !x.scroll.still() || !x.slide.still()) }
     pub fn moving(&self) -> bool {
         ![self.gx, self.gy, self.ga, self.my, self.scroll, self.fade].iter().all(Glide::still) || !self.tiles.iter().all(|t| t.x.still() && t.y.still() && t.z.still() && t.sp.still()) || self.come < COME || self.shine_at.1 < 1.0 || self.ring_at.1 < 1.0 || !self.card.still()
     }
@@ -1521,7 +1522,7 @@ impl Panel {
         if self.come < COME { self.come += dt; if self.come >= COME { for t in &mut self.tiles { t.v.solid() } } }
         self.shine_at.1 = (self.shine_at.1 + dt / 0.55).min(1.0);
         self.ring_at.1 = (self.ring_at.1 + dt / 0.5).min(1.0);
-        if let Some(x) = &mut self.set { x.scroll.step(dt, 16.0 * m); x.place() }
+        if let Some(x) = &mut self.set { x.scroll.step(dt, 16.0 * m); x.slide.step(dt, 13.0 * m); x.place() }
         if let Some(x) = &mut self.start { if !x.still() { x.step(dt * m) } }
         self.card.step(dt, m);
         self.list_scrolled();
