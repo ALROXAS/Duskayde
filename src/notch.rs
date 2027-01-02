@@ -68,7 +68,7 @@ pub struct Notch {
     under: Under, shown: bool, forced: bool, edge: Option<Instant>, polls: u32, moves: bool,
     key: String, keyo: String, art: Option<(PathBuf, u32, Option<Com>)>, games: Vec<(App, Option<Com>)>, vol: Option<(f32, bool)>, down: Option<Hot>,
     next: Option<usize>, off: usize, files: Vec<PathBuf>, clips: Vec<String>, mix: Vec<Prog>, asked: Instant, pics: std::collections::HashMap<PathBuf, Com>, grab: Option<(f32, f32)>, said: Option<Instant>, dragged: bool, wave: Visual, bars: [f32; 5], waves: bool, high: f32, note: Option<Note>, ears: Option<Ears>, keyed: Option<Instant>, born: Instant, ends: Vec<String>, played: (f64, f64), counted: Option<Instant>, side: extra::Side,
-    kind: u8, dusk: bool, lev: f32, names: Vec<f32>, voices: Vec<(String, f32, f32)>, faces: std::collections::HashMap<PathBuf, Option<Com>>, tint: Option<Color>, wash: Option<Com>, ear: (Visual, Visual), eared: String, went: (f32, f32), vol_page: Mixer, bats: Vec<crate::power::Dev>, told: Vec<String>, song: Option<Prog>, turns: f32, lasts: String, own: isle::Own, extra: bool, pitch: f32, first: f32, signs: bool, months: i32, // off: scrolled by this many
+    kind: u8, dusk: bool, lev: f32, names: Vec<f32>, voices: Vec<(String, f32, f32)>, hush: Option<Instant>, faces: std::collections::HashMap<PathBuf, Option<Com>>, tint: Option<Color>, wash: Option<Com>, ear: (Visual, Visual), eared: String, went: (f32, f32), vol_page: Mixer, bats: Vec<crate::power::Dev>, told: Vec<String>, song: Option<Prog>, turns: f32, lasts: String, own: isle::Own, extra: bool, pitch: f32, first: f32, signs: bool, months: i32, // off: scrolled by this many
 }
 
 unsafe extern "system" fn proc(h: HWND, m: u32, wp: WPARAM, lp: LPARAM) -> LRESULT {
@@ -81,6 +81,7 @@ unsafe extern "system" fn proc(h: HWND, m: u32, wp: WPARAM, lp: LPARAM) -> LRESU
         WM_TIMER if wp == 3 => p.notch_note_end(),
         WM_TIMER if wp == 4 => p.notch_waves(),
         WM_TIMER if wp == 5 => p.notch_song_now(),
+        WM_TIMER if wp == 6 => p.notch_voices(),
         WM_TIMER => p.notch_poll(),
         WM_MOUSEMOVE => p.notch_mouse(x, y, wp & 1 != 0),
         windows_sys::Win32::UI::Controls::WM_MOUSELEAVE => p.notch_left(),
@@ -193,7 +194,7 @@ impl Notch {
             under: Under::Free, shown: false, forced: false, edge: None, polls: 0, moves: false, key: String::new(), keyo: String::new(), art: None, games: vec![], vol: None, down: None,
             next: None, off: 0, files: vec![], clips: vec![], mix: vec![], asked: now, pics: Default::default(), grab: None, said: None, dragged: false,
             wave, bars: [0.0; 5], waves: false, high: HIGH, note: None, ears: None, keyed: None, born: now, ends: vec![], played: (0.0, 0.0), counted: None, side: extra::Side::new(),
-            kind: isle::built(s).0, dusk: isle::built(s).1, lev: 0.3, names: vec![], voices: vec![], faces: Default::default(), tint: None, wash: None, ear, eared: String::new(), went: (0.0, 0.0), vol_page: Mixer::new(), bats: vec![], told: vec![], song: None, turns: 0.0, lasts: String::new(), own: isle::Own::of(s), extra: false, pitch: 80.0, first: 16.0, signs: false, months: 0 }
+            kind: isle::built(s).0, dusk: isle::built(s).1, lev: 0.3, names: vec![], voices: vec![], hush: None, faces: Default::default(), tint: None, wash: None, ear, eared: String::new(), went: (0.0, 0.0), vol_page: Mixer::new(), bats: vec![], told: vec![], song: None, turns: 0.0, lasts: String::new(), own: isle::Own::of(s), extra: false, pitch: 80.0, first: 16.0, signs: false, months: 0 }
     }
     pub unsafe fn close(&mut self) {
         self.vol_end();
@@ -212,7 +213,7 @@ impl Notch {
     fn form(&self, g: &Gfx) { g.form.set(if self.dusk { Form { look: crate::pixel::DUSK, dark: false } } else { Form::NONE }) }
     fn goal(&self) -> (f32, f32) { if self.leaving { (self.closed, 0.0) } else if self.open { (self.wide(), self.tall()) } else { (self.closed, self.high) } }
     /// Something in it moves: the main loop gives it one step per refresh of the screen
-    pub fn busy(&self) -> bool { (self.shown || self.leaving) && (self.moving || self.leaving || self.turn < 1.0 || self.swap < 1.0 || self.open && !(self.tab.still() && self.warm() && (self.page != 8 || self.side.still())) || self.note.is_some() && !self.level.still() || !self.voices_still()) }
+    pub fn busy(&self) -> bool { (self.shown || self.leaving) && (self.moving || self.leaving || self.turn < 1.0 || self.swap < 1.0 || self.open && !(self.tab.still() && self.warm() && (self.page != 8 || self.side.still())) || self.note.is_some() && !self.level.still()) }
     /// The shape or what is written in it is on its way right now: nothing else may take long
     pub fn runs(&self) -> bool { (self.shown || self.leaving) && (self.moving || self.leaving || self.turn < 1.0 || self.swap < 1.0) }
     /// What the main loop did between two pictures
@@ -315,10 +316,6 @@ impl Notch {
             for x in &mut self.heat { let to = (x.0 == hot) as u8 as f32; x.1 += (to - x.1) * (1.0 - (-dt * if to > 0.0 { 26.0 } else { 15.0 }).exp()); if (to - x.1).abs() < 0.02 { x.1 = to } }
             self.heat.retain(|x| x.1 > 0.0 || x.0 == hot);
             self.draw_open(g, s, t);
-        }
-        if !self.voices_still() {
-            self.voices_step(dt);
-            if self.open { if self.page == CALL && self.warm() { self.draw_open(g, s, t); } } else if self.note.is_none() { self.draw_shut(g, s, t); }
         }
         if self.note.is_some() && !self.level.still() { self.level.step(dt, 18.0); if !self.open { self.draw_shut(g, s, t); } }
         if self.leaving && !self.moving { self.leaving = false; ShowWindow(self.view, SW_HIDE); }

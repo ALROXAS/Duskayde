@@ -21,6 +21,7 @@ impl Notch {
         let l = if live(s) { n.l } else { vec![] };
         self.voices = l.iter().map(|x| { let to = x.talks as u8 as f32; (x.id.clone(), if s.on("motion") { self.voice(&x.id) } else { to }, to) }).collect();
         if l.is_empty() && !self.waves && self.lev != 0.3 { self.lev = 0.3 }
+        if self.hush.is_none() && !self.voices_still() { self.hush = Some(Instant::now()); unsafe { SetTimer(self.h, 6, 30, None); } }
     }
     pub(super) fn voices_step(&mut self, dt: f32) {
         for x in &mut self.voices { x.1 += (x.2 - x.1) * (1.0 - (-dt * if x.2 > x.1 { 18.0 } else { 9.0 }).exp()); if (x.2 - x.1).abs() < 0.02 { x.1 = x.2 } }
@@ -29,7 +30,7 @@ impl Notch {
     /// What of the call a picture depends on
     pub(super) fn call_key(&self) -> String {
         let n = call::now();
-        format!("{:?}{}{}{}{:?}{:?}{}", n.link, n.name, n.mute, n.deaf, n.l.iter().map(|x| (&x.id, &x.name, &x.face, x.mute, x.deaf)).collect::<Vec<_>>(), self.voices.iter().map(|x| (x.1 * 25.0) as i32).collect::<Vec<_>>(), self.faces.len())
+        format!("{:?}{}{}{}{:?}{:?}{}", n.link, n.name, n.mute, n.deaf, n.l.iter().map(|x| (&x.id, &x.name, &x.face, x.mute, x.deaf)).collect::<Vec<_>>(), self.voices.iter().map(|x| (x.1 * 16.0) as i32).collect::<Vec<_>>(), self.faces.len())
     }
     /// Their pictures, each read once and made round
     pub(super) unsafe fn call_faces(&mut self, g: &Gfx, s: &Store) {
@@ -145,10 +146,22 @@ impl Panel {
     pub(super) unsafe fn notch_call(&mut self) {
         self.with(|p, n| {
             n.call_faces(&p.g, &p.s);
-            if !n.busy() { n.last = Instant::now() }
             n.voices_from(&p.s);
             for (name, came) in call::news() { if p.s.on("notch_callnote") && !n.open { n.say(&p.s, '\u{E716}', crate::ar::raw(&name), if came { "JOINED THE CALL" } else { "LEFT THE CALL" }.into(), None, false, false) } }
-            if n.open { if n.page == CALL { n.draw_open(&p.g, &p.s, p.tt[NOTCH]); p.g.commit() } } else if n.shown { n.draw_shut(&p.g, &p.s, p.tt[NOTCH]); p.g.commit() }
+            if n.open { if n.page == CALL && n.draw_open(&p.g, &p.s, p.tt[NOTCH]) { p.g.commit() } } else if n.shown && n.draw_shut(&p.g, &p.s, p.tt[NOTCH]) { p.g.commit() }
+        });
+    }
+    /// The soft light around who talks: some 30 pictures a second are enough for it, however fast the screen is
+    pub(super) unsafe fn notch_voices(&mut self) {
+        self.with(|p, n| {
+            let dt = n.hush.replace(Instant::now()).map_or(0.03, |t| t.elapsed().as_secs_f32()).min(0.1);
+            if n.shown { n.voices_step(dt) } else { for x in &mut n.voices { x.1 = x.2 } }
+            if n.voices_still() { KillTimer(n.h, 6); n.hush = None }
+            if !n.shown { return; }
+            let new = if n.open { n.page == CALL && n.draw_open(&p.g, &p.s, p.tt[NOTCH]) } else { n.note.is_none() && n.draw_shut(&p.g, &p.s, p.tt[NOTCH]) };
+            if n.busy() { return; } // the next picture takes it along
+            if n.dusk && !n.waves { n.place(&p.g, &p.s, p.tt[NOTCH]) } // the light in its edge goes with the voice
+            if new || n.dusk { p.g.commit() }
         });
     }
 }
