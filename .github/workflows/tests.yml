@@ -11,13 +11,10 @@ permissions:
 jobs:
   tests:
     runs-on: windows-latest
-    # a window test that hangs would hold the runner for six hours
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
-      # three separate workspaces: the run in the root does not cover sound and mic
-      # skipped: what GitHub's machine cannot do. the_notes_are_shared needs a user who is not an administrator,
-      # sounds_are_clean a sound output
+      # skipped: GitHub's machine runs as administrator (the_notes_are_shared) and has no sound output (sounds_are_clean)
       - name: Duskayde
         env:
           TMP: ${{ runner.temp }} # the usual one is a short name (RUNNER~1), Windows gives back the long one
@@ -25,14 +22,15 @@ jobs:
           cargo test -- --exact
           --skip own::t::the_notes_are_shared
           --skip sound::tests::sounds_are_clean
-      # skipped: both need the audio filter of Windows itself (WMALFXGFXDSP.dll), which is not on GitHub's machine
+      # two tests in sound load the audio filter of Windows itself: Windows Server has the file, but not registered
+      - name: audio filter of Windows
+        if: ${{ !cancelled() }}
+        shell: cmd
+        run: regsvr32 /s %SystemRoot%\System32\WMALFXGFXDSP.dll
       - name: sound
         if: ${{ !cancelled() }}
         working-directory: sound
-        run: >-
-          cargo test -- --exact
-          --skip t::the_one_of_windows_has_the_same_shape
-          --skip t::what_was_there_before_still_works
+        run: cargo test
       - name: mic
         if: ${{ !cancelled() }}
         working-directory: mic
