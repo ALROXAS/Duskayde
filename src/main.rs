@@ -253,7 +253,7 @@ unsafe fn boxproc(p: &mut Panel, h: HWND, m: u32, wp: WPARAM, lp: LPARAM) -> LRE
         WM_SIZING => { b.pull(wp as u32, &mut *(lp as *mut RECT)); return 1; }
         WM_SIZE => { b.step(&p.g, &p.s, t); return 0; }
         WM_DISPLAYCHANGE if guest::here() => panel::keep_on_screen(h), // its place is kept for later
-        WM_DISPLAYCHANGE => { x.home(h, &p.s); guest::moved(h) } // another resolution for a game: its place is kept for later
+        WM_DISPLAYCHANGE => { x.home(&p.s); guest::moved(h) } // another resolution for a game: its place is kept for later
         WM_EXITSIZEMOVE => { x.moved(h, &mut p.s); guest::moved(h) }
         WM_LBUTTONDOWN | WM_MOUSEMOVE | WM_LBUTTONUP | WM_CAPTURECHANGED if b.kind == pixel::Kind::Disc => { if m == WM_MOUSEMOVE && wp & 1 == 0 { return 0; } b.disc_mouse(match m { WM_LBUTTONDOWN => 0, WM_MOUSEMOVE => 1, WM_LBUTTONUP => 2, _ => 3 }, (lp & 0xffff) as i16 as i32, y); b.step(&p.g, &p.s, t); return 0; }
         WM_LBUTTONDOWN => b.click(&mut p.s, y),

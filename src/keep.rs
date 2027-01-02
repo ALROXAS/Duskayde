@@ -147,6 +147,9 @@ pub fn helper(a: &[String]) {
 }
 /// The power went in the middle of a swap: there is no data folder, but the one that was coming, or the one of before
 pub fn finish(data: &Path) {
+    let mark = data.with_extension("swap"); // without it you took the folder away yourself
+    if !mark.exists() { return; }
+    let _ = fs::remove_file(mark);
     if data.exists() { return; }
     for d in ["new", "before"].map(|x| data.with_extension(x)) { if d.join("settings.txt").is_file() && fs::rename(&d, data).is_ok() { return; } }
 }
@@ -156,8 +159,11 @@ fn swap(data: &Path, cfg: &Path) -> bool {
     if !new.join("settings.txt").is_file() { return false; }
     let _ = fs::remove_dir_all(&old);
     let mv = |a: &Path, b: &Path| (0..20).any(|i| { if i > 0 { std::thread::sleep(Duration::from_millis(250)) } fs::rename(a, b).is_ok() });
-    if !mv(data, &old) { return false; }
-    if !mv(&new, data) { mv(&old, data); return false; }
+    let mark = data.with_extension("swap");
+    let _ = fs::write(&mark, "");
+    let ok = mv(data, &old) && (mv(&new, data) || { mv(&old, data); false });
+    if data.exists() { let _ = fs::remove_file(mark); }
+    if !ok { return false; }
     let c = data.join("panel.cfg");
     if c != cfg && c.is_file() { let _ = fs::copy(&c, cfg); let _ = fs::remove_file(&c); }
     true
@@ -213,11 +219,14 @@ fn a_cut_swap_is_finished() {
     let data = d.join("data");
     let make = |n: &str| { fs::create_dir_all(d.join(n)).unwrap(); fs::write(d.join(n).join("settings.txt"), n).unwrap() };
     let now = || fs::read_to_string(data.join("settings.txt")).unwrap_or_default();
-    make("data.before"); finish(&data);
+    let mark = || fs::write(d.join("data.swap"), "").unwrap();
+    make("data.before"); finish(&data); // you took it away yourself
+    assert_eq!(now(), "");
+    mark(); finish(&data);
     assert_eq!(now(), "data.before");
-    make("data.new"); finish(&data); // it is there: nothing to do
+    mark(); make("data.new"); finish(&data); // it is there: nothing to do
     assert_eq!(now(), "data.before");
-    fs::rename(&data, d.join("data.before")).unwrap(); finish(&data);
-    assert_eq!(now(), "data.new");
+    fs::rename(&data, d.join("data.before")).unwrap(); mark(); finish(&data);
+    assert!(now() == "data.new" && !d.join("data.swap").exists());
     fs::remove_dir_all(&d).unwrap();
 }

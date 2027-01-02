@@ -235,7 +235,7 @@ impl Panel {
         let k = mic::kit();
         if let Some(i) = self.mic_ours() {
             if !own::give(&i, &self.mic_words(), on) { return Err("Windows did not let Duskayde write the filter"); }
-            if on { self.s.put("mic_did", "1".into()) }
+            if on { self.s.put("mic_did", "1".into()); if !own::busy() { own::stays(&i) } }
             return Ok(());
         }
         if !on { return if mic::undo(&k) { Ok(()) } else { Err("Windows did not let Duskayde write the settings of Equalizer APO") }; }

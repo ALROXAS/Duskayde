@@ -22,7 +22,7 @@ pub unsafe fn of(g: &Gfx, s: &Store, t: Theme, kind: Kind, look: u8, u: f32) -> 
     let mut s = s.clone(); // never written: only for this picture
     for (k, v) in [("px_more", "0"), ("px_net", "0"), ("px_sun", "0"), ("w_clear", "0"), ("w_game", "0"), ("px_where", "0 0 Your city")] { s.set.insert(k.into(), v.into()); }
     let u = if look == DOTS { u.ceil().max(1.0) } else { u };
-    let mut b = Bit { grip: disc::Zone::Record, h: null_mut(), kind, _target: Com(null_mut()), _root: g.visual(), under: g.visual(), pic: g.visual(), over: g.visual(), fire: None, disc: None, dial: None, home: look, soon: Instant::now(), look, u: 0.0, rel: u, high: 0, shown: String::new(), seen: true, typing: None, up: false, rows: vec![], still: None };
+    let mut b = Bit { grip: disc::Zone::Record, h: null_mut(), kind, _target: Com(null_mut()), _root: g.visual(), under: g.visual(), pic: g.visual(), over: g.visual(), fire: None, disc: None, dial: None, home: look, spot: None, soon: Instant::now(), look, u: 0.0, rel: u, high: 0, shown: String::new(), seen: true, typing: None, up: false, rows: vec![], still: None };
     b.draw(g, &s, t);
     let (w, h) = ((b.wide() as f32 * u).ceil(), (b.high as f32 * u).ceil());
     let base = b.still.take()?;

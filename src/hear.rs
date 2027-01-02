@@ -123,6 +123,7 @@ impl Panel {
     pub unsafe fn hear_key(&mut self) {
         let l: Vec<String> = own::devices().into_iter().filter(|i| !own::is_mic(i) && own::on(i)).collect();
         let on = !l.iter().any(|i| own::playing(i));
+        if on && !own::busy() { for i in &l { own::stays(i) } }
         let ok = !l.is_empty() && l.iter().all(|i| own::play(i, on));
         let (a, b) = if l.is_empty() { ("Headphone filter", "FIRST SWITCH IT ON: TOOLS, HEADPHONES") } else if !ok { ("Headphone filter", "THAT DID NOT WORK") } else if on { ("Headphone filter on", "DUSKAYDE SOUND") } else { ("Headphone filter off", "AS WINDOWS PLAYS IT") };
         self.play(if on { Ev::On } else { Ev::Off });
@@ -205,7 +206,7 @@ impl Panel {
             H::Renew => { if own::busy() { return; } own::go("put", &id) }
             H::Yes => { own::keep(true); ev = Ev::On }
             H::No => { own::keep(false); ev = Ev::Off }
-            H::On => { let on = !x.on; ev = if on { Ev::On } else { Ev::Off }; if !own::play(&id, on) { self.li.note = "Windows did not let Duskayde write the filter".into() } }
+            H::On => { let on = !x.on; ev = if on { Ev::On } else { Ev::Off }; if on && !own::busy() { own::stays(&id) } if !own::play(&id, on) { self.li.note = "Windows did not let Duskayde write the filter".into() } }
             H::Low | H::High => { if x.fixed.is_some() || x.bands.len() >= 30 { return; } x.bands.push(if m == H::Low { Band { kind: Kind::Low, f: 105.0, g: 2.0, q: 0.7 } } else { Band { kind: Kind::High, f: 8000.0, g: 2.0, q: 0.7 } }); self.play(Ev::On); return self.hear_new() }
             H::Flat => {
                 if x.fixed.is_none() && x.bands.is_empty() && x.pre == 0.0 { return; }

@@ -299,6 +299,8 @@ unsafe fn take() -> bool {
     }
     ok
 }
+/// The same as our listener saw it: in a game the key never gets to Windows. After a while it was only let go unseen
+unsafe fn holding() -> bool { let k = WIN_KEY.lock().unwrap(); k.down && GetTickCount64().saturating_sub(k.last) < 1500 }
 unsafe fn held() -> bool { [0x5B, 0x5C].iter().any(|k| GetAsyncKeyState(*k) < 0) }
 /// Win + a key of ours: the keyboard is ours for that moment, so who had it just before? That is the game.
 pub unsafe fn came_from() -> Option<crate::game::Front> {
@@ -475,10 +477,10 @@ pub unsafe fn listen(panel: HWND, on: bool) {
             let (want, now) = (MOUSE.load(Relaxed) && !in_game(), GetTickCount64());
             // Windows drops a listener without a word when the PC was once too busy: a fresh one now and then
             // the same for the key, while nothing is held; the new one is there before the old one goes
-            if now - fresh > 15_000 && !held() && FROM.load(Relaxed) == 0 && PEND.load(Relaxed) == 0 {
+            if now - fresh > 15_000 && !held() && FROM.load(Relaxed) == 0 && PEND.load(Relaxed) == 0 && !holding() {
                 fresh = now;
                 let n = SetWindowsHookExW(WH_KEYBOARD_LL, Some(hook), GetModuleHandleW(null()), 0);
-                if !n.is_null() { if !h.is_null() { UnhookWindowsHookEx(h); } h = n; WIN_KEY.lock().unwrap().down = false }
+                if !n.is_null() { if !h.is_null() { UnhookWindowsHookEx(h); } h = n; { let mut k = WIN_KEY.lock().unwrap(); (k.down, k.kept) = (false, false) } }
             }
             if want && !ms.is_null() && now - since > 15_000 && !HELD.load(Relaxed) { UnhookWindowsHookEx(ms); ms = null_mut() }
             if want && ms.is_null() { since = now }
@@ -1113,7 +1115,7 @@ impl Panel {
         g.fade(&mut page);
         g.fade(&mut card);
         if !self.testing { crate::pocket::takes(h, true, true) }
-        *MINE.lock().unwrap() = Mine::read(&fs::read_to_string(self.s.dir.join("start-mine.txt")).unwrap_or_default());
+        *MINE.lock().unwrap() = Mine::read(&crate::store::text(&self.s.dir.join("start-mine.txt")));
         let (mut root, bg, scene, body, glow, caret) = (g.visual(), g.visual(), Scene::new(g, h), g.visual(), g.visual(), g.visual());
         g.fade(&mut root);
         for x in [&bg, &scene.root, &glow, &body, &caret, &card, &page] { root.add(x) }

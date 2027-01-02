@@ -1,6 +1,6 @@
 //! Your things on disk: the "data" folder next to Duskayde.exe. Shortcuts, icons, order, settings, colours.
 use crate::{gfx::Color, json::{json, J}, shell};
-use std::{collections::HashMap, fs, path::{Path, PathBuf}, sync::atomic::{AtomicBool, Ordering::Relaxed}, time::Duration};
+use std::{collections::HashMap, fs, path::{Path, PathBuf}, sync::{atomic::{AtomicBool, Ordering::Relaxed}, Mutex}, time::Duration};
 
 impl App { pub fn of(view: &'static str, file: &str) -> App { App { view, name: nice(stem(file)), file: file.into() } } }
 pub const VIEWS: [&str; 4] = ["Games", "Apps", "Mods", "Vault"];
@@ -421,6 +421,7 @@ pub fn link(f: &str) -> bool { let f = f.to_lowercase(); f.ends_with(".lnk") || 
 fn files(d: &Path) -> Vec<String> { fs::read_dir(d).into_iter().flatten().flatten().map(|e| e.file_name().to_string_lossy().into()).collect() }
 /// Written next to it first, then swapped in: a power cut never leaves half a file.
 pub fn write(p: &Path, t: &str) -> bool {
+    if HELD.lock().unwrap().iter().any(|x| x == p) { LOST.store(true, Relaxed); return false; } // what we have of it is not what is in it
     let tmp = p.with_extension("tmp");
     let ok = fs::write(&tmp, t).is_ok() && (0..4).any(|i| { if i > 0 { std::thread::sleep(Duration::from_millis(30)) } fs::rename(&tmp, p).is_ok() }); // a scanner may hold it for a moment
     if !ok { LOST.store(true, Relaxed) }
@@ -430,6 +431,16 @@ pub fn write(p: &Path, t: &str) -> bool {
 pub static LOST: AtomicBool = AtomicBool::new(false);
 /// What is in a file of ours. Not there = empty. None = it is there, but somebody holds it: then nothing may be written over it
 fn whole(p: &Path) -> Option<String> {
+    let t = look(p);
+    let mut l = HELD.lock().unwrap();
+    l.retain(|x| x != p);
+    if t.is_none() { l.push(p.into()) }
+    t
+}
+/// Files whose last reading failed. Until one goes well they are not written
+static HELD: Mutex<Vec<PathBuf>> = Mutex::new(vec![]);
+pub fn text(p: &Path) -> String { whole(p).unwrap_or_default() }
+fn look(p: &Path) -> Option<String> {
     for i in 0..5 {
         if i > 0 { std::thread::sleep(Duration::from_millis(40)) }
         match fs::read(p) {
@@ -1002,7 +1013,9 @@ fn what_cannot_be_read_stays() {
         let _h = fs::OpenOptions::new().read(true).share_mode(0).open(&f).unwrap();
         assert!(whole(&f).is_none() && !write(&f, "x") && LOST.swap(false, Relaxed));
         s.add_minutes("Games/A.lnk", 1.0);
+        assert_eq!(s.read("play.txt"), "");
     }
+    s.write("play.txt", "what was made out of nothing");
     assert!(s.read("play.txt").starts_with("90.00|"));
     s.add_minutes("Games/A.lnk", 1.0);
     assert!(s.read("play.txt").starts_with("91.00|") && s.read("play.txt").contains("Games/B.lnk") && whole(&d.join("none.txt")) == Some(String::new()));

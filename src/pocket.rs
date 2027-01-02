@@ -8,8 +8,8 @@ use windows_sys::{core::GUID, Win32::{Foundation::{HWND, POINT}, System::{DataEx
 static FILES: Mutex<Vec<PathBuf>> = Mutex::new(vec![]);
 const MOST: usize = 40;
 fn home(dir: &Path) -> PathBuf { dir.join("shelf.txt") }
-fn save(dir: &Path, l: &[PathBuf]) { let _ = std::fs::write(home(dir), l.iter().map(|p| p.to_string_lossy()).collect::<Vec<_>>().join("\n")); }
-pub fn load(dir: &Path) { *FILES.lock().unwrap() = std::fs::read_to_string(home(dir)).unwrap_or_default().lines().filter(|x| !x.is_empty()).map(PathBuf::from).collect(); look() }
+fn save(dir: &Path, l: &[PathBuf]) { crate::store::write(&home(dir), &l.iter().map(|p| p.to_string_lossy()).collect::<Vec<_>>().join("\n")); }
+pub fn load(dir: &Path) { *FILES.lock().unwrap() = crate::store::text(&home(dir)).lines().filter(|x| !x.is_empty()).map(PathBuf::from).collect(); look() }
 /// Those that are still there. A drive that sleeps keeps its files on the list
 pub fn files() -> Vec<PathBuf> {
     look();

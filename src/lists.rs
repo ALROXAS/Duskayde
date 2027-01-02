@@ -21,7 +21,7 @@ const MANY: usize = 20; // longer lists are closed at first
 
 impl List {
     pub unsafe fn new(g: &Gfx, dir: &Path) -> List {
-        List { v: g.visual(), rows: vec![], high: 0.0, band: (0.0, 0.0), glow: (0.0, 0.0), progs: None, tools: vec![], mine: Mine::read(&fs::read_to_string(dir.join("mods.txt")).unwrap_or_default()), every: false, part: 0,
+        List { v: g.visual(), rows: vec![], high: 0.0, band: (0.0, 0.0), glow: (0.0, 0.0), progs: None, tools: vec![], mine: Mine::read(&crate::store::text(&dir.join("mods.txt"))), every: false, part: 0,
             files: vec![], ups: updates::all(dir), tune: tune::all(), parts: pc::all(), copied: false, pics: HashMap::new(), note: String::new(), mic: None, hear: None, moves: None, learned: None, stage: 0, sect: (0, 0), grab: None, info: None, tongues: false, again: false }
     }
     pub fn visual(&self) -> &Visual { &self.v }

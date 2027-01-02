@@ -190,7 +190,8 @@ const TRIED: &str = "Trial"; // written when the sound is back and you can liste
 fn trial() -> Duration { Duration::from_secs(if crate::tune::test().is_some() { 8 } else { TRIAL }) }
 /// Still on trial: written at each device too, where whoever sits at this PC may take it away again
 fn waits() -> Vec<String> { devices().into_iter().filter(|i| number(&format!(r"{HOME}\{i}"), TRIED) == Some(1)).collect() }
-fn stays(id: &str) { for i in id.split('+') { unput(&format!(r"{HOME}\{i}"), TRIED); } }
+/// It is on trial no more; also when you switch it on by hand later
+pub fn stays(id: &str) { for i in id.split('+') { unput(&format!(r"{HOME}\{i}"), TRIED); } }
 static LEFT: AtomicBool = AtomicBool::new(false);
 /// The PC was started again in the middle of a trial: told once
 pub fn left() -> bool { LEFT.swap(false, Relaxed) }
@@ -205,27 +206,32 @@ fn unanswered() {
     for i in &l { play(i, true); } // you can only judge what you hear
     LEFT.store(true, Relaxed);
     let t = Instant::now();
-    let mut off = false;
+    let mut off = "";
     let end = loop {
         crate::updates::tell(NEWS);
         std::thread::sleep(Duration::from_millis(500));
         let now = waits();
         if now.is_empty() { break Some(if l.iter().all(|i| has(i)) { Done::On } else { Done::Off }); } // the part with rights was still there and did it
         match fs::read_to_string(yes()).unwrap_or_default().as_str() {
-            "yes" => { stays(&id); if waits().is_empty() { break Some(Done::On) } off = true; break None; }
-            "no" => { std::thread::sleep(Duration::from_secs(2)); if waits().is_empty() { break Some(Done::Off) } off = true; break None; }
+            "yes" => { stays(&id); if waits().is_empty() { break Some(Done::On) } off = "put"; break None; }
+            "no" => { // the part with rights takes the answer away when it is still there, and then needs its time
+                std::thread::sleep(Duration::from_millis(1500));
+                for _ in 0..if yes().exists() { 0 } else { 40 } { if waits().is_empty() { break } std::thread::sleep(Duration::from_millis(500)) }
+                if waits().is_empty() { break Some(Done::Off) }
+                off = "off";
+                break None;
+            }
             _ if t.elapsed() >= trial() => { for i in &now { play(i, false); } break None; }
             _ => {}
         }
     };
-    let yes = fs::read_to_string(yes()).is_ok_and(|t| t == "yes");
     *JOB.lock().unwrap() = None;
     if let Some(d) = end { *SAID.lock().unwrap() = Some((id.clone(), d)); }
     crate::updates::tell(NEWS);
-    if off { go(if yes { "put" } else { "off" }, &id) } // with rights
+    if !off.is_empty() { go(off, &id) } // with rights
 }
 pub fn busy() -> bool { JOB.lock().unwrap().is_some() }
-pub fn now(id: &str) -> Now { state(&|i| i == id) }
+pub fn now(id: &str) -> Now { state(&|i| i.split('+').any(|x| x == id)) }
 /// The same while everything moves here from Equalizer APO
 pub fn moving() -> Now { if MOVES.load(Relaxed) { state(&|_| true) } else { Now::Rest } }
 pub static MOVES: AtomicBool = AtomicBool::new(false);
