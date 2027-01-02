@@ -116,7 +116,7 @@ impl Fx {
 #[cfg(test)]
 mod tests {
     use super::*;
-    /// Every background draws something, moves, and is not too bright to read on. FX_OUT = folder for the pictures.
+    /// Every background draws something, moves, and is not too bright to read on. FX_OUT = folder for the pictures, FX_TIME = also how long one takes.
     #[test]
     fn all_of_them_draw() {
         unsafe {
@@ -144,14 +144,16 @@ mod tests {
                 }
                 let light = |p: &[u8]| p.chunks(4).map(|c| *c[..3].iter().max().unwrap() as f64).sum::<f64>() / (w * h) as f64 / 255.0;
                 let moved = seen[0].iter().zip(&seen[1]).filter(|(a, b)| a.abs_diff(**b) > 8).count() as f64 / seen[0].len() as f64;
-                let n = std::time::Instant::now(); // what a picture costs the graphics card and the processor
-                for i in 0..400 { f.draw(&a, (0.0, 0.0), i as f64) }
-                let cpu = n.elapsed().as_secs_f64() * 1000.0 / 400.0;
-                vc!(f.ctx.0, 47, (Ptr, Ptr); b.0, a.0);
-                let mut q = [0u64; 2];
-                vc!(f.ctx.0, 14, (Ptr, u32, u32, u32, *mut [u64; 2]) -> i32; b.0, 0, 1, 0, &mut q);
-                vc!(f.ctx.0, 15, (Ptr, u32); b.0, 0);
-                println!("{kind}: {:.3} ms a picture, processor {cpu:.3} ms", n.elapsed().as_secs_f64() * 1000.0 / 400.0);
+                if std::env::var("FX_TIME").is_ok() { // what a picture costs the graphics card and the processor
+                    let n = std::time::Instant::now();
+                    for i in 0..400 { f.draw(&a, (0.0, 0.0), i as f64) }
+                    let cpu = n.elapsed().as_secs_f64() * 1000.0 / 400.0;
+                    vc!(f.ctx.0, 47, (Ptr, Ptr); b.0, a.0);
+                    let mut q = [0u64; 2];
+                    vc!(f.ctx.0, 14, (Ptr, u32, u32, u32, *mut [u64; 2]) -> i32; b.0, 0, 1, 0, &mut q);
+                    vc!(f.ctx.0, 15, (Ptr, u32); b.0, 0);
+                    println!("{kind}: {:.3} ms a picture, processor {cpu:.3} ms", n.elapsed().as_secs_f64() * 1000.0 / 400.0);
+                }
                 println!("{kind}: light {:.3} moved {moved:.3}", light(&seen[0]));
                 assert!(light(&seen[0]) > 0.015 && light(&seen[0]) < 0.5 && moved > 0.005, "{kind}");
             }
