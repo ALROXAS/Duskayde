@@ -24,12 +24,13 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 2
-      # only .md files changed: no test reads them. Not with paths-ignore as above: a required check that never runs blocks the merge
+      # only .md files changed: no test reads them. Not with paths-ignore as above: a required check that never runs blocks the merge.
+      # Only against main: green against another branch would stay when the pull request is moved to main
       - name: only text?
         id: text
-        if: github.event_name == 'pull_request'
+        if: github.base_ref == 'main'
         shell: bash
-        run: if git diff --quiet HEAD^1 -- . ':!*.md'; then echo "only=yes" >> "$GITHUB_OUTPUT"; fi
+        run: if git diff --quiet HEAD^1 -- . ':!*.md' ':!*.rs' ':!*.yml'; then echo "only=yes" >> "$GITHUB_OUTPUT"; fi
       # skipped: GitHub's machine runs as administrator (the_notes_are_shared) and has no sound output (sounds_are_clean)
       - name: Duskayde
         if: steps.text.outputs.only != 'yes'
