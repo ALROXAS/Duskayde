@@ -180,6 +180,7 @@ unsafe extern "system" fn wndproc(h: HWND, m: u32, wp: WPARAM, lp: LPARAM) -> LR
         WM_HOTKEY => { p.hot(wp); return 0; }
         selfup::NEWS => { p.up_news(); return 0; }
         tray::CLICK => { match lp as u32 { WM_LBUTTONUP => p.settings(if p.s.on("ov") && wp != 2 { 1 } else { 0 }), WM_RBUTTONUP => p.tray_menu(), _ => {} } return 0; }
+        WM_ENDSESSION => { if wp != 0 { DestroyWindow(h); } return 0; } // Windows shuts down: it destroys no windows itself, so the goodbye comes from here
         WM_DESTROY => { convert::end(); p.bye(); PostQuitMessage(0); return 0; }
         _ if m == AGAIN && m != 0 => { if !p.raised && !p.float { own(h) } if let Some(w) = &p.widget { own(w.h) } if let Some(x) = &p.pixel { for b in &x.l { own(b.h) } } p.tray_icon(); return 0; }
         _ => {}
@@ -252,7 +253,8 @@ unsafe fn boxproc(p: &mut Panel, h: HWND, m: u32, wp: WPARAM, lp: LPARAM) -> LRE
         WM_SIZING => { b.pull(wp as u32, &mut *(lp as *mut RECT)); return 1; }
         WM_SIZE => { b.step(&p.g, &p.s, t); return 0; }
         WM_DISPLAYCHANGE if guest::here() => panel::keep_on_screen(h), // its place is kept for later
-        WM_EXITSIZEMOVE | WM_DISPLAYCHANGE => { x.moved(h, &mut p.s); guest::moved(h) }
+        WM_DISPLAYCHANGE => { x.home(&p.s); guest::moved(h) } // another resolution for a game: its place is kept for later
+        WM_EXITSIZEMOVE => { x.moved(h, &mut p.s); guest::moved(h) }
         WM_LBUTTONDOWN | WM_MOUSEMOVE | WM_LBUTTONUP | WM_CAPTURECHANGED if b.kind == pixel::Kind::Disc => { if m == WM_MOUSEMOVE && wp & 1 == 0 { return 0; } b.disc_mouse(match m { WM_LBUTTONDOWN => 0, WM_MOUSEMOVE => 1, WM_LBUTTONUP => 2, _ => 3 }, (lp & 0xffff) as i16 as i32, y); b.step(&p.g, &p.s, t); return 0; }
         WM_LBUTTONDOWN => b.click(&mut p.s, y),
         WM_LBUTTONUP => { if let Some(a) = b.game(y).filter(|a| p.s.on("px_play") && p.s.path(a).is_file()) { p.launch_app(&a) } return 0; }
@@ -309,12 +311,13 @@ unsafe fn leave(gone: bool) {
     echo::away(&dir);
     steam::away(&dir);
     convert::menu(false);
-    if test.is_none() { shell::autostart_gone(); extras::borders(&dir, false, s.theme().red, 1.0); std::thread::sleep(Duration::from_millis(1500)) }
+    if test.is_none() { if s.num("bar_cut", 0.0) > 0.0 { bar::mend() } shell::autostart_gone(); extras::borders(&dir, false, s.theme().red, 1.0); std::thread::sleep(Duration::from_millis(1500)) }
 }
 
 fn main() {
     let a: Vec<String> = std::env::args().collect();
     if a.len() == 3 && a[1] == "--admin" { std::process::exit(deep::obey(&a[2]) as i32) } // started by ourselves, after Windows asked you
+    if a.len() == 2 && a[1] == fell::WHOLE { unsafe { if std::env::var("DUSKAYDE_DATA").is_err() { bar::mend() } } return; }
     if a.len() == 5 && a[1] == "--bring" { keep::helper(&a[2..]); return; }
     if a.len() == 5 && a[1] == "--guard" { selfup::guard(&a[2..]); return; }
     if a.len() == 4 && a[1] == "--convert" { // the right click on a file
@@ -354,6 +357,7 @@ fn main() {
         SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
         let exe = std::env::current_exe().unwrap_or_default();
         let dir = test.as_ref().map_or_else(|| exe.with_file_name("data"), PathBuf::from);
+        if test.is_none() { keep::finish(&dir) }
         fell::watch(&dir, &a);
         if fallen { gfx::patient() } // a new driver needs a moment
         let cfg = if test.is_some() { dir.join("panel.cfg") } else { exe.with_file_name("panel.cfg") };

@@ -2764,3 +2764,7 @@ THE CLOCK ALONE	الساعة لحالها
 In MIX the clock can be off while the boxes and the big circle stay	في «الميكس» تطفي الساعة وتبقى المربعات والدائرة الكبيرة
 THE FILTER ON THE WAY OUT	الفلتر وقت الحذف
 Removing Duskayde asks whether the sound filter goes with it or stays	لما تحذف Duskayde يسألك: ينشال فلتر الصوت معه أو يبقى
+Duskayde cannot save	Duskayde ما يقدر يحفظ
+Something holds its files, or the disk is full. What you change now may be gone at the next start	فيه شي ماسك ملفاته، أو القرص ممتلئ. اللي تغيّره الآن ممكن يروح مع التشغيل الجاي
+Does your sound filter sound right?	هل صوت الفلتر مضبوط؟
+The PC was started again before you said so. Open TOOLS, HEADPHONES or MIC FILTER and answer there	انعاد تشغيل الجهاز قبل ما تجاوب. افتح «الأدوات» ثم «السماعة» أو «فلتر المايك» وجاوب هناك

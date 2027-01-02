@@ -4,7 +4,7 @@ use std::{path::{Path, PathBuf}, ptr::{null, null_mut}, sync::{mpsc::*, Arc}, ti
 
 type Frame = (Arc<Pix>, u32); // the picture, and for how many milliseconds
 const KEEP: usize = 64 << 20; // a GIF up to this size in memory is read once; a bigger one again in every round
-pub struct Photo { rx: Receiver<Frame>, pub v: Visual, size: (f32, f32), z: f32, last: Option<Arc<Pix>>, due: Instant, shown: bool }
+pub struct Photo { rx: Receiver<Frame>, pub v: Visual, size: (f32, f32), seen: (f32, f32), z: f32, last: Option<Arc<Pix>>, due: Instant, shown: bool }
 
 impl Photo {
     /// w x h: dots it has to cover
@@ -13,11 +13,12 @@ impl Photo {
         std::thread::spawn(move || { let co = co_start(); read(&f, w as u32, h as u32, &tx); if co { co_stop() } });
         let mut v = g.visual();
         g.fade(&mut v);
-        let mut p = Photo { rx, v, size: (1.0, 1.0), z: 1.0, last: None, due: Instant::now(), shown: false };
+        let mut p = Photo { rx, v, size: (1.0, 1.0), seen: (1.0, 1.0), z: 1.0, last: None, due: Instant::now(), shown: false };
         if let Ok(x) = p.rx.recv_timeout(Duration::from_millis(600)) { p.show(g, x) }
         p
     }
     unsafe fn show(&mut self, g: &Gfx, (p, ms): Frame) {
+        let p = if p.w.max(p.h) > MOST { Arc::new(middle(&p)) } else { p };
         self.size = (p.w as f32, p.h as f32);
         self.last = Some(p);
         self.draw(g);
@@ -25,21 +26,31 @@ impl Photo {
         self.due = if now.duration_since(self.due).as_millis() > 200 { now } else { self.due } + Duration::from_millis(ms as u64);
         self.shown = true;
     }
-    /// Drawn as big as it is seen, so the edges stay soft
+    /// Drawn as big as it is seen, so the edges stay soft; of a long one only the middle that can be seen: a graphics card has no room for more than 16384 dots
     unsafe fn draw(&self, g: &Gfx) {
         let Some((b, (w, h))) = self.last.as_ref().and_then(|p| Some((g.bitmap(p)?, (self.size.0 * self.z, self.size.1 * self.z)))) else { return };
-        g.paint(&self.v, w, h, 1.0, |q| q.image(&b, rect(0.0, 0.0, w, h), 1.0));
+        let (sw, sh) = self.seen;
+        g.paint(&self.v, sw, sh, 1.0, |q| q.image(&b, rect((sw - w) / 2.0, (sh - h) / 2.0, w, h), 1.0));
     }
-    /// Covers w x h, "more" times bigger. Says how big it is then.
+    /// Covers w x h, "more" times bigger. Says how big the part of it is that is there, always its middle
     pub unsafe fn fit(&mut self, g: &Gfx, w: f32, h: f32, more: f32) -> (f32, f32) {
         let z = (w / self.size.0).max(h / self.size.1) * more;
-        if (z - self.z).abs() > 0.0001 { self.z = z; self.draw(g) }
-        (self.size.0 * z, self.size.1 * z)
+        let seen = ((self.size.0 * z).min(w * more + 2.0), (self.size.1 * z).min(h * more + 2.0));
+        if (z - self.z).abs() > 0.0001 || seen != self.seen { (self.z, self.seen) = (z, seen); self.draw(g) }
+        seen
     }
     pub unsafe fn step(&mut self, g: &Gfx) {
         if self.shown && Instant::now() < self.due { return; }
         if let Ok(x) = self.rx.try_recv() { self.show(g, x) }
     }
+}
+
+const MOST: u32 = 8192;
+/// The middle of a picture that is too long for a graphics card
+fn middle(p: &Pix) -> Pix {
+    let (w, h) = (p.w.min(MOST), p.h.min(MOST));
+    let (x, y) = ((p.w - w) / 2, (p.h - h) / 2);
+    Pix { w, h, d: (y..y + h).flat_map(|r| { let a = (r as usize * p.w as usize + x as usize) * 4; &p.d[a..a + w as usize * 4] }).copied().collect() }
 }
 
 /// Is it a picture Windows can open?
@@ -176,6 +187,12 @@ mod tests {
         }
         b.push(0x3B);
         b
+    }
+    #[test]
+    fn a_long_one_keeps_its_middle() {
+        let p = Pix { w: 2, h: MOST + 4, d: (0..(MOST + 4) * 2).flat_map(|i| (i / 2).to_le_bytes()).collect() };
+        let m = middle(&p);
+        assert_eq!((m.w, m.h, m.d.len(), &m.d[..4], &m.d[m.d.len() - 4..]), (2, MOST, MOST as usize * 8, &2u32.to_le_bytes()[..], &(MOST + 1).to_le_bytes()[..]));
     }
     #[test]
     fn a_gif_is_put_together() {

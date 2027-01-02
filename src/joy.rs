@@ -31,6 +31,7 @@ static WANT: AtomicU8 = AtomicU8::new(0); // 0 = nobody listens, else which butt
 static OPEN: AtomicBool = AtomicBool::new(false); // VOLUME is open: only then the other buttons say something
 static TELL: AtomicIsize = AtomicIsize::new(0);
 static SAID: AtomicU8 = AtomicU8::new(0); // message number, from the window's side
+static SEEN: AtomicBool = AtomicBool::new(false);
 static SLOTS: AtomicU8 = AtomicU8::new(0); // the Xbox controllers that are there
 static LAST: Mutex<Option<(usize, Instant)>> = Mutex::new(None);
 static GATE: Mutex<Gate> = Mutex::new(Gate { pad: None, key: None });
@@ -142,7 +143,7 @@ unsafe fn search(get: Get) {
         turn = (turn + 1) % 4;
         if turn == 0 { sony_new() }
         let mut s: XINPUT_STATE = zeroed();
-        if SLOTS.load(Relaxed) & 1 << turn == 0 && get(turn, &mut s) == 0 { SLOTS.fetch_or(1 << turn, Relaxed); }
+        if SLOTS.load(Relaxed) & 1 << turn == 0 && get(turn, &mut s) == 0 { SLOTS.fetch_or(1 << turn, Relaxed); SEEN.store(true, Relaxed) }
     }
 }
 unsafe fn listen() {
@@ -173,6 +174,8 @@ unsafe fn listen() {
 
 // ---------------------------------------------------------------- Sony controllers
 static THERE: Mutex<Vec<String>> = Mutex::new(vec![]);
+/// Is or was a controller there since Duskayde runs? A test says yes
+pub fn seen() -> bool { SEEN.load(Relaxed) || crate::tune::test().is_some() }
 /// Where the buttons are in what it sends: depends on the controller, the cable, and how much it was asked to send
 fn sony(r: &[u8], new: bool, bt: bool, was: u16) -> Option<u16> {
     let (at, st) = match (new, bt, *r.first()?) { (true, true, 0x31) => (9, 2), (true, false, 1) => (8, 1), (false, true, 0x11) => (7, 3), (false, false, 1) | (_, true, 1) => (5, 1), _ => return None };
@@ -188,6 +191,7 @@ unsafe fn sony_new() {
         let mut l = THERE.lock().unwrap();
         if l.contains(&d.low) { continue; }
         l.push(d.low.clone());
+        SEEN.store(true, Relaxed);
         drop(l);
         std::thread::spawn(move || { hear(&d); THERE.lock().unwrap().retain(|x| *x != d.low) });
     }

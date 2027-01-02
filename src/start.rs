@@ -299,6 +299,8 @@ unsafe fn take() -> bool {
     }
     ok
 }
+/// The same as our listener saw it: in a game the key never gets to Windows. After a while it was only let go unseen
+unsafe fn holding() -> bool { let k = WIN_KEY.lock().unwrap(); k.down && GetTickCount64().saturating_sub(k.last) < 1500 }
 unsafe fn held() -> bool { [0x5B, 0x5C].iter().any(|k| GetAsyncKeyState(*k) < 0) }
 /// Win + a key of ours: the keyboard is ours for that moment, so who had it just before? That is the game.
 pub unsafe fn came_from() -> Option<crate::game::Front> {
@@ -465,7 +467,7 @@ pub unsafe fn listen(panel: HWND, on: bool) {
         let _ = tx.send(GetCurrentThreadId());
         SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_HIGHEST); // also while the PC is busy starting
         WIN_KEY.lock().unwrap().down = false;
-        let h = SetWindowsHookExW(WH_KEYBOARD_LL, Some(hook), GetModuleHandleW(null()), 0);
+        let (mut h, mut fresh) = (SetWindowsHookExW(WH_KEYBOARD_LL, Some(hook), GetModuleHandleW(null()), 0), GetTickCount64());
         let mut m: MSG = zeroed();
         // the mouse only while it is not in a full-screen game: there nothing of ours listens to it
         let (tick, mut again, mut pend) = (SetTimer(null_mut(), 0, 100, None), 0, 0);
@@ -474,6 +476,12 @@ pub unsafe fn listen(panel: HWND, on: bool) {
         loop {
             let (want, now) = (MOUSE.load(Relaxed) && !in_game(), GetTickCount64());
             // Windows drops a listener without a word when the PC was once too busy: a fresh one now and then
+            // the same for the key, while nothing is held; the new one is there before the old one goes
+            if now - fresh > 15_000 && !held() && FROM.load(Relaxed) == 0 && PEND.load(Relaxed) == 0 && !holding() {
+                fresh = now;
+                let n = SetWindowsHookExW(WH_KEYBOARD_LL, Some(hook), GetModuleHandleW(null()), 0);
+                if !n.is_null() { if !h.is_null() { UnhookWindowsHookEx(h); } h = n; { let mut k = WIN_KEY.lock().unwrap(); (k.down, k.kept) = (false, false) } }
+            }
             if want && !ms.is_null() && now - since > 15_000 && !HELD.load(Relaxed) { UnhookWindowsHookEx(ms); ms = null_mut() }
             if want && ms.is_null() { since = now }
             if want && now > FOUND_AT.load(Relaxed) + 12_000 { new_finder() }
@@ -498,7 +506,7 @@ pub unsafe fn listen(panel: HWND, on: bool) {
         }
         for i in 0..3 { UnregisterHotKey(null_mut(), HOT + i); }
         if !ms.is_null() { UnhookWindowsHookEx(ms); }
-        UnhookWindowsHookEx(h);
+        if !h.is_null() { UnhookWindowsHookEx(h); }
     });
     THREAD.store(rx.recv().unwrap_or(0), Relaxed);
 }
@@ -555,7 +563,7 @@ impl Mine {
         m
     }
     fn write(&self) -> String { self.l.iter().map(|x| format!("+\t{}\t{}", x.0, x.1)).chain(self.out.iter().map(|x| format!("-\t{x}"))).collect::<Vec<_>>().join("\n") }
-    fn save(&self, dir: &Path) { let _ = fs::write(dir.join("start-mine.txt"), self.write()); }
+    fn save(&self, dir: &Path) { crate::store::write(&dir.join("start-mine.txt"), &self.write()); }
 }
 fn same(a: &str, b: &str) -> bool { a.to_lowercase() == b.to_lowercase() }
 /// Its name in the menu: a document keeps its ending, a program or a folder needs none
@@ -1107,7 +1115,7 @@ impl Panel {
         g.fade(&mut page);
         g.fade(&mut card);
         if !self.testing { crate::pocket::takes(h, true, true) }
-        *MINE.lock().unwrap() = Mine::read(&fs::read_to_string(self.s.dir.join("start-mine.txt")).unwrap_or_default());
+        *MINE.lock().unwrap() = Mine::read(&crate::store::text(&self.s.dir.join("start-mine.txt")));
         let (mut root, bg, scene, body, glow, caret) = (g.visual(), g.visual(), Scene::new(g, h), g.visual(), g.visual(), g.visual());
         g.fade(&mut root);
         for x in [&bg, &scene.root, &glow, &body, &caret, &card, &page] { root.add(x) }

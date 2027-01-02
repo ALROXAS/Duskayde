@@ -1678,6 +1678,8 @@ impl Panel {
             Hit::Opt(i) => {
                 self.s.flip(OPTS[i].0);
                 if matches!(OPTS[i].0, "panel" | "pages" | "dl" | "opt" | "pc" | "conv" | "tr" | "mic" | "ear" | "notch" | "ov") { crate::start::wrote(&self.s.dir, &format!("switch {} {} in the settings", OPTS[i].0, if self.s.on(OPTS[i].0) { "on" } else { "off" })) }
+                if OPTS[i].0 == "endstuck" { crate::leftover::ON.store(self.s.on("endstuck"), std::sync::atomic::Ordering::Relaxed) }
+                if matches!(OPTS[i].0, "notch" | "notch_copy") && !self.s.on(OPTS[i].0) { crate::pocket::clip_clear() } // off = forgotten
                 if OPTS[i].0 == "vault_pic" { self.vault_picture() }
                 self.play(if self.s.on(OPTS[i].0) { Ev::On } else { Ev::Off });
                 DragAcceptFiles(self.h, self.s.on("drop") as i32);

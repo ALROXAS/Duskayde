@@ -146,6 +146,7 @@ pub fn follow(s: &Store, on: bool) {
                 if m.old.is_empty() && f.exists() { m = Mind::default(); let _ = fs::remove_file(&f); }
                 continue;
             }
+            if !crate::joy::seen() { continue; } // no controller: nothing of Steam is touched
             // read again only when Steam wrote something
             let now: Vec<_> = files(&r).iter().map(|p| fs::metadata(p).and_then(|x| x.modified()).ok()).collect();
             if seen.as_ref() == Some(&now) { continue; }

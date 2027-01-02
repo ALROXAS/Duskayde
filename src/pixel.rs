@@ -189,7 +189,7 @@ const ALL: [(Kind, &str, i32); 9] = [(Kind::Time, "px", 150), (Kind::Pc, "px_pc"
 fn at_key(i: usize, look: u8) -> String { format!("{}{i}", ["px_at", "dk_at", "em_at", "in_at", "sg_at", "rt_at", "gx_at", "ag_at"][look as usize]) }
 impl Kind { pub fn key(self, look: u8) -> &'static str { if self == Kind::Time && look >= EMBER { OWN[look as usize - 2] } else { ALL[self as usize].1 } } }
 
-pub struct Bit { grip: disc::Zone, pub h: HWND, pub kind: Kind, _target: Com, _root: Visual, under: Visual, pic: Visual, over: Visual, fire: Option<gold::Fire>, disc: Option<disc::Disc>, dial: Option<dial::Dial>, still: Option<Com>, home: u8, soon: Instant, pub look: u8, u: f32, rel: f32, high: i32, shown: String, seen: bool, pub typing: Option<String>, up: bool, rows: Vec<(i32, i32, usize)> } // rows: from, to, which task
+pub struct Bit { grip: disc::Zone, pub h: HWND, pub kind: Kind, _target: Com, _root: Visual, under: Visual, pic: Visual, over: Visual, fire: Option<gold::Fire>, disc: Option<disc::Disc>, dial: Option<dial::Dial>, still: Option<Com>, home: u8, soon: Instant, pub look: u8, u: f32, rel: f32, high: i32, shown: String, seen: bool, pub typing: Option<String>, up: bool, rows: Vec<(i32, i32, usize)>, spot: Option<(i32, i32)> } // spot: where it was before the screens changed, when you never moved it; rows: from, to, which task
 pub struct Pixel { pub l: Vec<Bit>, pub base: u8, taken: Vec<RECT> } // taken: the clock and the panel
 
 /// Draws on the grid
@@ -258,7 +258,7 @@ impl Bit {
         crate::own(h);
         let (root, under, pic, over) = (g.visual(), g.visual(), g.visual(), g.visual());
         for v in [&pic, &under, &over] { root.add(v) }
-        Bit { grip: disc::Zone::Record, h, kind, _target: g.attach(h, &root), _root: root, under, pic, over, fire: None, disc: None, dial: None, still: None, home, soon: Instant::now(), look, u: 0.0, rel, high: 60, shown: String::new(), seen: true, typing: None, up: false, rows: vec![] }
+        Bit { grip: disc::Zone::Record, h, kind, _target: g.attach(h, &root), _root: root, under, pic, over, fire: None, disc: None, dial: None, still: None, home, spot: None, soon: Instant::now(), look, u: 0.0, rel, high: 60, shown: String::new(), seen: true, typing: None, up: false, rows: vec![] }
     }
     fn wide(&self) -> i32 { if self.kind == Kind::Dial { return dial::WIDE; } match self.look { DOTS => ALL[self.kind as usize].2, ROUND => soft::WIDE, INK => paper::WIDE, EMBER => gold::WIDE, _ => three::WIDE } }
     /// Pixels for one unit: whole ones for a dot
@@ -719,6 +719,21 @@ impl Pixel {
         self.want();
     }
     /// Moved or sized: where it is now. Close to the edge of another box it goes in line with it
+    /// The screens changed: back to its place when that screen is there, else as near as it goes. Only what you move yourself is written down
+    pub unsafe fn home(&mut self, s: &Store) {
+        let l: Vec<HWND> = self.l.iter().map(|b| b.h).collect();
+        for h in l { self.home_of(h, s) } // all of them, before they make room for each other
+    }
+    unsafe fn home_of(&mut self, h: HWND, s: &Store) {
+        let Some(b) = self.of(h) else { return };
+        b.fit();
+        let c: Vec<i32> = s.text(&at_key(b.kind as usize, b.home)).split(' ').take(2).filter_map(|x| x.parse().ok()).collect();
+        let mut r: RECT = zeroed();
+        GetWindowRect(h, &mut r);
+        let (x, y) = if c.len() == 2 { (c[0], c[1]) } else { *b.spot.get_or_insert((r.left, r.top)) };
+        SetWindowPos(h, null_mut(), x, y, 0, 0, SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE);
+        keep_on_screen(h);
+    }
     pub unsafe fn moved(&mut self, h: HWND, s: &mut Store) {
         let boxes: Vec<RECT> = self.l.iter().filter(|b| b.h != h && IsWindowVisible(b.h) != 0).map(|b| { let mut r: RECT = zeroed(); GetWindowRect(b.h, &mut r); r }).collect();
         let Some(b) = self.of(h) else { return };

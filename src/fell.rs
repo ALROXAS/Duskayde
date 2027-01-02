@@ -3,6 +3,7 @@ use std::{fs, io::Write, os::windows::process::CommandExt, path::{Path, PathBuf}
 use windows_sys::Win32::{Foundation::CloseHandle, System::Threading::{OpenProcess, WaitForSingleObject}};
 
 pub const AFTER: &str = "--after";
+pub const WHOLE: &str = "--whole"; // only gives Windows its whole taskbar back
 const TIMES: u32 = 3; // so often in a row, then it stays away
 const CALM: Duration = Duration::from_secs(300); // it ran this long: the next fall is a new story
 
@@ -26,7 +27,10 @@ fn fell(why: &str) {
     if ONCE.swap(true, SeqCst) { return; }
     let n = again(m.times, m.since.elapsed(), m.guarded);
     note(&m.dir, &format!("{why}  ran {} s, {}", m.since.elapsed().as_secs(), if n.is_some() { "comes back" } else { "stays away" }));
-    if let (Some(n), Ok(e)) = (n, std::env::current_exe()) { let _ = Command::new(e).args([AFTER, &std::process::id().to_string(), &n.to_string()]).creation_flags(0x0800_0000).spawn(); }
+    let Ok(e) = std::env::current_exe() else { return };
+    let mut c = Command::new(e);
+    match n { Some(n) => c.args([AFTER, &std::process::id().to_string(), &n.to_string()]), None => c.arg(WHOLE) };
+    let _ = c.creation_flags(0x0800_0000).spawn();
 }
 unsafe extern "system" fn fault(x: *const *const u32) -> i32 {
     #[link(name = "windows.0.52.0")]
