@@ -5,7 +5,7 @@ use std::{mem::{transmute, zeroed}, sync::{atomic::{AtomicBool, AtomicIsize, Ato
 use windows_sys::Win32::{System::LibraryLoader::{GetProcAddress, LoadLibraryW}, UI::{Input::XboxController::*, WindowsAndMessaging::PostMessageW}};
 
 pub const BUTTONS: [(&str, &str); 3] = [("", "HOME"), ("sticks", "BOTH STICKS PRESSED"), ("view", "SHARE / VIEW")];
-/// What the notch hears: 1 up, 2 down, 3 left, 4 right, 5 the button itself, 6 silent
+/// What the notch hears: 1 up, 2 down, 3 left, 4 right, 5 the button itself, 6 silent, 7 and 8 the shoulder buttons: your friends, the sound
 pub const PRESS: usize = 5;
 pub const MUTE: usize = 6;
 
@@ -18,13 +18,15 @@ const CROSS: u16 = 32;
 const L3: u16 = 64;
 const R3: u16 = 128;
 const VIEW: u16 = 256;
+const L1: u16 = 512;
+const R1: u16 = 1024;
 
 static WANT: AtomicU8 = AtomicU8::new(0); // 0 = nobody listens, else which button, from 1
 static OPEN: AtomicBool = AtomicBool::new(false); // VOLUME is open: only then the other buttons say something
 static TELL: AtomicIsize = AtomicIsize::new(0);
 static SAID: AtomicU8 = AtomicU8::new(0); // message number, from the window's side
 static SLOTS: AtomicU8 = AtomicU8::new(0); // the Xbox controllers that are there
-static LAST: Mutex<[Option<(usize, Instant)>; 7]> = Mutex::new([None; 7]);
+static LAST: Mutex<[Option<(usize, Instant)>; 9]> = Mutex::new([None; 9]);
 
 /// h hears message m
 pub fn start(h: isize, m: u32) {
@@ -83,12 +85,12 @@ impl Held {
                 else if t.duration_since(*since).as_millis() >= 380 && t.duration_since(*last).as_millis() >= if i > 2 { 70 } else { 140 } { *last = t; out.push(i) }
             } }
         }
-        if now & CROSS != 0 && was & CROSS == 0 { out.push(MUTE) }
+        for (b, e) in [(CROSS, MUTE), (L1, 7), (R1, 8)] { if now & b != 0 && was & b == 0 { out.push(e) } }
         out
     }
 }
 /// One controller can be there twice (a helper program makes an Xbox one out of it): the same press from another one right after does not count
-fn twice(last: &mut [Option<(usize, Instant)>; 7], what: usize, who: usize, t: Instant) -> bool {
+fn twice(last: &mut [Option<(usize, Instant)>; 9], what: usize, who: usize, t: Instant) -> bool {
     let room = if what == PRESS { 250 } else { 60 };
     if last[what].is_some_and(|(w, at)| w != who && t.duration_since(at).as_millis() < room) { return true; }
     last[what] = Some((who, t));
@@ -104,7 +106,7 @@ unsafe fn tell(held: &mut Held, now: u16, who: usize) {
 
 // ---------------------------------------------------------------- Xbox controllers, and all that pretend to be one
 /// A and X both: "X" is another button on every controller
-fn xbox(b: u16) -> u16 { [(0x0400, HOME), (1, UP), (2, DOWN), (4, LEFT), (8, RIGHT), (0x1000, CROSS), (0x4000, CROSS), (0x40, L3), (0x80, R3), (0x20, VIEW)].iter().filter(|x| b & x.0 != 0).fold(0, |a, x| a | x.1) }
+fn xbox(b: u16) -> u16 { [(0x0400, HOME), (1, UP), (2, DOWN), (4, LEFT), (8, RIGHT), (0x1000, CROSS), (0x4000, CROSS), (0x40, L3), (0x80, R3), (0x20, VIEW), (0x100, L1), (0x200, R1)].iter().filter(|x| b & x.0 != 0).fold(0, |a, x| a | x.1) }
 type Get = unsafe extern "system" fn(u32, *mut XINPUT_STATE) -> u32;
 /// Asking for one that is not there can take so long that a short press of another one is missed: a thread of its own does that
 unsafe fn search(get: Get) {
@@ -150,7 +152,7 @@ fn sony(r: &[u8], new: bool, bt: bool) -> Option<u16> {
     let at = match (new, bt, *r.first()?) { (true, true, 0x31) => 9, (true, false, 1) => 8, (false, true, 0x11) => 7, (false, false, 1) | (_, true, 1) => 5, _ => return None };
     let b = r.get(at..at + 3)?;
     let way = [UP, UP | RIGHT, RIGHT, RIGHT | DOWN, DOWN, DOWN | LEFT, LEFT, LEFT | UP].get((b[0] & 15) as usize).copied().unwrap_or(0);
-    Some([(b[0] & 0x20, CROSS), (b[1] & 0x10, VIEW), (b[1] & 0x40, L3), (b[1] & 0x80, R3), (b[2] & 1, HOME)].iter().filter(|x| x.0 != 0).fold(way, |a, x| a | x.1))
+    Some([(b[0] & 0x20, CROSS), (b[1] & 1, L1), (b[1] & 2, R1), (b[1] & 0x10, VIEW), (b[1] & 0x40, L3), (b[1] & 0x80, R3), (b[2] & 1, HOME)].iter().filter(|x| x.0 != 0).fold(way, |a, x| a | x.1))
 }
 unsafe fn sony_new() {
     for d in power::some(|p| p.contains("054c")) {
@@ -197,6 +199,8 @@ mod tests {
         h.step(0, 1, true, ms(t, 60));
         assert_eq!(h.step(CROSS, 1, true, ms(t, 80)), [MUTE]);
         assert!(h.step(0, 1, true, ms(t, 90)).is_empty());
+        assert_eq!((h.step(L1, 1, true, ms(t, 92)), h.step(R1, 1, true, ms(t, 94))), (vec![7], vec![8]));
+        h.step(0, 1, true, ms(t, 96));
         assert!(h.step(CROSS | LEFT, 1, false, ms(t, 100)).is_empty()); // it is closed: the game alone hears it
         // held for long it goes on
         let mut h = Held::default();
@@ -212,7 +216,7 @@ mod tests {
     }
     #[test]
     fn the_same_controller_twice() {
-        let (mut l, t) = ([None; 7], Instant::now());
+        let (mut l, t) = ([None; 9], Instant::now());
         assert!(!twice(&mut l, PRESS, 0, t));
         assert!(twice(&mut l, PRESS, 77, t + Duration::from_millis(30)));
         assert!(!twice(&mut l, PRESS, 0, t + Duration::from_millis(200))); // the same one, really pressed again

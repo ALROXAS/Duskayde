@@ -43,5 +43,5 @@ fn newest_first_and_every_link_leads_somewhere() {
     assert_eq!(v.iter().map(|x| x.1.len()).sum::<usize>(), ITEMS.len());
     assert!(v.iter().all(|x| !day(x.0).is_empty()) && WHEN.windows(2).all(|w| order(w[0].0) > order(w[1].0) && w[0].1 >= w[1].1), "every version has its day, in order");
     assert_eq!(day(100).is_empty() || day(100) == "1 January 2027", true);
-    assert!(ITEMS.iter().all(|x| x.4.is_none_or(|(s, t)| s < crate::settings::SECTS.len() && t < 7) && x.3.len() < 100));
+    assert!(ITEMS.iter().all(|x| x.4.is_none_or(|(s, t)| s < crate::settings::SECTS.len() && t < 8) && x.3.len() < 100));
 }

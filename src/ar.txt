@@ -2692,6 +2692,17 @@ Discord closed	Discord انغلق
 Discord did not answer	Discord لم يرد
 You or Discord said no	لم تتم الموافقة في Discord
 Discord did not let us in	Discord لم يسمح بالدخول
+CALL OVER GAMES	المكالمة فوق الألعاب
+Stays at the top while you play: who talks, who is silent	تثبت فوق وأنت تلعب: من يتكلم ومن ساكت
+CALL OVER GAMES KEY	زر المكالمة فوق الألعاب
+Takes it away and brings it back	يخفيها ويرجعها
+NOTCH: CALL OVER GAMES	النوتش: المكالمة فوق الألعاب
+OVER GAMES	فوق الألعاب
+FACES + NAMES	صور وأسماء
+FACES ONLY	صور فقط
+ONLY WHO TALKS	من يتكلم فقط
+HOW CLEAR	الوضوح
+Nobody else is in it yet	لا أحد غيرك فيها الآن
 NEW THEME: AFTERGLOW	ثيم جديد: شفق
 Soft glass with the last light of the day, in the colours of your own background	زجاج ناعم بآخر ضوء النهار، بألوان خلفيتك أنت
 SOFTER COLOURS	ألوان أنعم

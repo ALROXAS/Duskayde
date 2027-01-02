@@ -508,6 +508,7 @@ impl Panel {
             30 => self.notch_key(Some(9)),
             33 => self.notch_key(Some(10)),
             40 => if crate::call::there() { self.notch_key(Some(11)) },
+            41 => if crate::call::there() { self.notch_strip() },
             35 => self.notch_volume(),
             36 => self.new_task(crate::pixel::Kind::Todo),
             37 => self.new_task(crate::pixel::Kind::Again),

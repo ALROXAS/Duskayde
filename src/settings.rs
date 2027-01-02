@@ -90,16 +90,17 @@ const OV_TABS: [(&str, &[&str]); 6] = [
     ("STYLES", &[]), ("PLACE + SIZE", &["ov_line"]), ("COLOURS", &[]), ("GAMES", &["ov_each", "k_look", "k_spot"]), // the switches of a style: STYLES
 ];
 /// The pages of the notch
-const NT_TABS: [(&str, &[&str]); 7] = [
+const NT_TABS: &[(&str, &[&str])] = &[
     ("LOOK", &["notch", "notch_waves", "notch_eyes", "notch_songcol", "+"]),
     ("PLACES", &["notch_board", "notch_under", "notch_batring"]),
     ("HOME", &["#AUDIO AND VIDEOS", "notch_music", "notch_video", #[cfg(private)] crate::extra::SIDE.0, "notch_songvol", "#THE REST", "notch_mic", "notch_out", "notch_last", "notch_use", "+", "notch_skip", "notch_player", "notch_rest", "notch_modes", "notch_played", "notch_down"]),
-    ("PAGES", &["notch_games", "notch_shelf", "notch_tools", "notch_sound", "notch_copy", "notch_timer", "notch_focus", "notch_ring", "notch_beep", "notch_power", "notch_pad", #[cfg(all(private, not(plus)))] "#DISCORD", #[cfg(all(private, not(plus)))] "notch_call", #[cfg(all(private, not(plus)))] "notch_callfirst", #[cfg(all(private, not(plus)))] "notch_callvol", #[cfg(all(private, not(plus)))] "notch_callnote"]),
+    ("PAGES", &["notch_games", "notch_shelf", "notch_tools", "notch_sound", "notch_copy", "notch_timer", "notch_focus", "notch_ring", "notch_beep", "notch_power", "notch_pad"]),
     ("NOTICES", &["notch_note", "notch_notevol", "notch_notegame", "notch_songnote", "notch_lowbat", "notch_wheel", "notch_full", "notch_big", "notch_follow"]),
-    ("KEYS", &["k_notch", "k_nshelf", "k_ncopy", "k_nsound", "k_ntimer", "k_nmic", "k_nout", #[cfg(private)] crate::extra::SIDE_KEY.0, "k_nagain", "k_nmixed", "k_nbat", "k_nup", "k_ndown", "k_nboard", #[cfg(all(private, not(plus)))] "k_ncall"]),
+    ("KEYS", &["k_notch", "k_nshelf", "k_ncopy", "k_nsound", "k_ntimer", "k_nmic", "k_nout", #[cfg(private)] crate::extra::SIDE_KEY.0, "k_nagain", "k_nmixed", "k_nbat", "k_nup", "k_ndown", "k_nboard", #[cfg(all(private, not(plus)))] "k_ncallg", #[cfg(all(private, not(plus)))] "k_ncall"]),
     ("VOLUME", &["k_nmix", "notch_mixkeys", "notch_mixmouse", "notch_joy", "notch_joyonly", "notch_joysteam", "notch_joygame"]),
+    #[cfg(all(private, not(plus)))] ("CALL", &["notch_call", "notch_callgame", "notch_callvol", "notch_callfirst", "notch_callnote"]), // 7
 ];
-fn tabs_of(sect: usize) -> &'static [(&'static str, &'static [&'static str])] { match sect { 1 => &OV_TABS, 17 => &NT_TABS, _ => &[] } }
+fn tabs_of(sect: usize) -> &'static [(&'static str, &'static [&'static str])] { match sect { 1 => &OV_TABS, 17 => NT_TABS, _ => &[] } }
 /// What only one style has. All of them are built the same way, so none is left out.
 pub struct Style { id: &'static str, pub name: &'static str, what: &'static str, opts: &'static [&'static str], picks: &'static [usize], nums: &'static [usize], keys: &'static [&'static str] }
 pub const STYLES: [Style; 5] = [
@@ -156,7 +157,7 @@ const LOGO: usize = 18; // the place of LOGO SHAPE in PICKS
 /// Words, buttons and icons of a window
 const SIZES: [(&str, &str); 8] = [("80", "80 %"), ("90", "90 %"), ("", "100 %"), ("115", "115 %"), ("130", "130 %"), ("150", "150 %"), ("175", "175 %"), ("200", "200 %")];
 /// One of a few: key, name, (value, what you see). The first is the one at first.
-const PICKS: [(&str, &str, &[(&str, &str)]); 67] = [
+const PICKS: [(&str, &str, &[(&str, &str)]); 68] = [
     ("ov_style", "STYLE", &[("rings", "NEON RINGS"), ("lines", "NEON THE LINES"), ("nline", "NEON LINE"), ("neon", "DUSKAYDE BASH"), ("msi", "NEON BURNER")]),
     ("ov_font", "FONT", &[("", "AUTO"), ("Bahnschrift", "BAHNSCHRIFT"), ("Consolas", "CONSOLAS"), ("Segoe UI", "SEGOE"), ("Arial", "ARIAL")]),
     ("ov_fpspos", "FPS PLACE", &[("rings", "UNDER RINGS"), ("top", "ABOVE RINGS"), ("bottom", "AT THE BOTTOM")]),
@@ -211,9 +212,10 @@ const PICKS: [(&str, &str, &[(&str, &str)]); 67] = [
     ("dial_bare", "AROUND THE CIRCLE", &[("", "AS IN THE THEME"), ("1", "NOTHING")]), // 63 - 65: the big circle; the last for the one out of STAINED
     ("dial_tone", "PICTURE COLOURS", &[("", "AS IN THE THEME"), ("mine", "YOUR COLOUR"), ("own", "CLASSIC")]), ("dial_glass", "PICTURE COLOURS", &[("", "CLASSIC"), ("mine", "YOUR COLOUR")]),
     ("ag_sky", "THE SKY", &crate::afterglow::SKIES), // 66: AFTERGLOW
+    ("notch_callstyle", "OVER GAMES", &crate::notch::CALLS), // 67: the call
 ];
 /// Numbers with a slider: key, name, from, to, step, at first, unit
-const NUMS: [(&str, &str, f32, f32, f32, f32, &str); 61] = [
+const NUMS: [(&str, &str, f32, f32, f32, f32, &str); 62] = [
     ("ov_size", "OVERLAY SIZE", 40.0, 300.0, 5.0, 100.0, "%"), ("ov_offx", "FROM THE SIDE", 0.0, 1600.0, 5.0, 0.0, "px"), ("ov_offy", "FROM TOP / BOTTOM", 0.0, 1000.0, 5.0, 0.0, "px"),
     ("ov_outw", "EDGE STRENGTH", 1.0, 6.0, 1.0, 2.0, "px"), ("ov_bg", "DARK BOX", 0.0, 95.0, 5.0, 0.0, "%"), ("ov_alpha", "OPACITY", 30.0, 100.0, 5.0, 100.0, "%"),
     ("ov_ringsize", "RING SIZE", 36.0, 120.0, 2.0, 60.0, "px"), ("ov_ringwidth", "RING THICKNESS", 2.0, 14.0, 1.0, 6.0, "px"),
@@ -240,6 +242,7 @@ const NUMS: [(&str, &str, f32, f32, f32, f32, &str); 61] = [
     ("notch_low", "BATTERY LOW AT", 5.0, 50.0, 5.0, 20.0, "%"), ("notch_fmin", "FOCUS ROUND", 5.0, 90.0, 5.0, 25.0, "min"), ("notch_bmin", "BREAK", 1.0, 30.0, 1.0, 5.0, "min"), // 56
     ("notch_mixsecs", "GOES AWAY AFTER", 2.0, 60.0, 1.0, 6.0, "s"), // 59: VOLUME
     ("st_list", "LIST SIZE", 70.0, 200.0, 10.0, 100.0, "%"), // 60: START MENU, all programs and what is found
+    ("notch_callseen", "HOW CLEAR", 30.0, 100.0, 5.0, 90.0, "%"), // 61: the call over games
 ];
 /// Every colour of the overlay: key, name, its own colour at first ("" = follows the main one)
 const COLOURS: [(&str, &str, &str); 25] = [
@@ -754,6 +757,7 @@ impl Panel {
                 3 => for i in [57, 58] { nums(&mut v, &mut y, i) },
                 4 => nums(&mut v, &mut y, 56),
                 5 => for i in (15..25).chain(29..33) { rows(&mut v, &mut y, i) },
+                7 => { picks(&mut v, &mut y, 67); nums(&mut v, &mut y, 61); for i in [40, 39] { rows(&mut v, &mut y, i) } }
                 6 => {
                     for i in [39, 40] { picks(&mut v, &mut y, i) }
                     nums(&mut v, &mut y, 59);
@@ -1809,7 +1813,7 @@ mod tests {
     use super::*;
     #[test]
     fn every_switch_has_a_place() {
-        let all: Vec<&str> = SECTS[1..].iter().flat_map(|s| s.opts).chain(OV_TABS.iter().chain(&NT_TABS).flat_map(|s| s.1)).chain(STYLES.iter().flat_map(|s| s.opts)).copied().filter(|k| !k.starts_with(['#', '+', '|'])).collect(); // HOME shows some of them once more
+        let all: Vec<&str> = SECTS[1..].iter().flat_map(|s| s.opts).chain(OV_TABS.iter().chain(NT_TABS).flat_map(|s| s.1)).chain(STYLES.iter().flat_map(|s| s.opts)).copied().filter(|k| !k.starts_with(['#', '+', '|'])).collect(); // HOME shows some of them once more
         for o in OPTS { assert_eq!(all.iter().filter(|k| **k == o.0).count(), 1, "{}", o.0) }
         assert_eq!(all.len(), OPTS.len());
         for k in SECTS[0].opts.iter().filter(|k| !k.starts_with('#')) { assert!(all.contains(k), "{k}") }

@@ -13,6 +13,10 @@ pub(super) fn live(s: &Store) -> bool { shown(s) && call::inside() }
 /// A face without a picture: always the same colour for the same one
 fn tone(id: &str) -> Color { let n = id.bytes().fold(7u32, |a, b| a.wrapping_mul(31).wrapping_add(b as u32)); crate::store::hex([0x5B7FD6, 0xC26A8D, 0x4E9E86, 0xC28A4A, 0x8A6CCB, 0x5A93A8][n as usize % 6]) }
 
+/// What your call shows over a game
+pub const OVER: [(&str, &str); 3] = [("", "FACES + NAMES"), ("faces", "FACES ONLY"), ("talk", "ONLY WHO TALKS")];
+const HOLD: u128 = 1500; // so long somebody stays after the last word
+
 impl Notch {
     pub(super) fn voice(&self, id: &str) -> f32 { self.voices.iter().find(|x| x.0 == id).map_or(0.0, |x| x.1) }
     /// Every light is where it should be
@@ -21,6 +25,8 @@ impl Notch {
     pub(super) fn voices_from(&mut self, s: &Store) {
         let n = call::now();
         let l = if live(s) { n.l } else { vec![] };
+        self.heard.retain(|x| x.1.elapsed().as_millis() < HOLD && l.iter().any(|y| y.id == x.0));
+        for x in l.iter().filter(|x| x.talks) { match self.heard.iter_mut().find(|y| y.0 == x.id) { Some(y) => y.1 = Instant::now(), None => self.heard.push((x.id.clone(), Instant::now())) } }
         self.voices = l.iter().map(|x| { let to = x.talks as u8 as f32; (x.id.clone(), if s.on("motion") { self.voice(&x.id) } else { to }, to) }).collect();
         if l.is_empty() && !self.waves && self.lev != 0.3 { self.lev = 0.3 }
         if self.hush.is_none() && !self.voices_still() { self.hush = Some(Instant::now()); unsafe { SetTimer(self.h, 6, 30, None); } }
@@ -32,7 +38,7 @@ impl Notch {
     /// What of the call a picture depends on
     pub(super) fn call_key(&self) -> String {
         let n = call::now();
-        format!("{:?}{}{}{}{:?}{:?}{}", n.link, n.name, n.mute, n.deaf, n.l.iter().map(|x| (&x.id, &x.name, &x.face, x.mute, x.deaf)).collect::<Vec<_>>(), self.voices.iter().map(|x| (x.1 * 16.0) as i32).collect::<Vec<_>>(), self.faces.len())
+        format!("{:?}{}{}{}{:?}{:?}{}", n.link, n.name, n.mute, n.deaf, n.l.iter().map(|x| (&x.id, &x.name, &x.face, x.mute, x.deaf, x.vol, x.quiet)).collect::<Vec<_>>(), self.voices.iter().map(|x| (x.1 * 16.0) as i32).collect::<Vec<_>>(), self.faces.len())
     }
     /// Their pictures, each read once and made round
     pub(super) unsafe fn call_faces(&mut self, g: &Gfx, s: &Store) {
@@ -54,7 +60,7 @@ impl Notch {
         }
     }
     /// One face: its middle, half its width. talks: somebody in the call does, the others step back a little then
-    unsafe fn draw_face(&self, p: &Pen, s: &Store, x: &Who, at: (f32, f32), r: f32, talks: f32, t: Theme) {
+    pub(super) unsafe fn draw_face(&self, p: &Pen, s: &Store, x: &Who, at: (f32, f32), r: f32, talks: f32, t: Theme) {
         let v = self.voice(&x.id);
         let circle = |r: f32| rect(at.0 - r, at.1 - r, r * 2.0, r * 2.0);
         if v > 0.0 { p.disc(circle(r + 2.0 + r * 0.10 * v), t.red.a(0.30 * v)); p.disc(circle(r + r * 0.085 * v.min(1.0) + 0.6), t.red.a(v)) }
@@ -64,6 +70,7 @@ impl Notch {
         }
         let back = 0.38 * talks * (1.0 - v);
         if back > 0.0 { p.disc(circle(r), Color(0.0, 0.0, 0.0, back)) }
+        if x.quiet { p.line(&[[at.0 - r * 0.62, at.1 - r * 0.62], [at.0 + r * 0.62, at.1 + r * 0.62]], (r * 0.13).max(2.0), t.red) } // you turned them off for yourself
         if r > 14.0 && (x.mute || x.deaf) { // small sign in its corner
             let c = (at.0 + r * 0.70, at.1 + r * 0.70);
             p.disc(rect(c.0 - 9.0, c.1 - 9.0, 18.0, 18.0), Color(0.07, 0.07, 0.08, 1.0));
@@ -88,13 +95,46 @@ impl Notch {
         if n.deaf { p.icon('\u{E7F6}', rect(x + 2.0, y - 9.0, 18.0, 18.0), 12.0, t.red); p.line(&[[x + 5.0, y - 6.0], [x + 17.0, y + 6.0]], 1.5, t.red) } else if n.mute { draw_mic(p, rect(x + 2.0, y - 9.0, 18.0, 18.0), 12.5, true, WHITE, t.red) }
     }
 
+    // ---------------------------------------------------------------- over a game
+    /// Who stands in the strip over your game
+    pub(super) fn strip_who(&self, s: &Store) -> Vec<Who> { let l = call::now().l; if s.text("notch_callstyle") == "talk" { l.into_iter().filter(|x| x.talks || self.heard.iter().any(|y| y.0 == x.id)).collect() } else { l } }
+    /// The call alone: no time, no song, nothing that could distract. The mouse goes through it
+    pub(super) unsafe fn strip_draw(&mut self, g: &Gfx, s: &Store, t: Theme) -> bool {
+        let (n, l, style) = (call::now(), self.strip_who(s), s.text("notch_callstyle").to_string());
+        let key = format!("strip{style}{}{}{:?}{:?}{}", self.call_key(), self.k, t.red, l.iter().map(|x| &x.id).collect::<Vec<_>>(), shape_of(s));
+        if self.key == key { return false; }
+        self.change(s, format!("strip{style}"));
+        self.key = key;
+        let names = style != "faces";
+        let (step, r, high, most) = if names { (64.0, 15.0, 58.0, 8) } else { (39.0, 14.5, 42.0, 10) };
+        let c = l.len().min(most).max(1);
+        let w = (c as f32 * step + if names { 20.0 } else { 18.0 }).max(72.0);
+        g.paint(&self.shut, w, high, self.k, |p| self.row_of(p, s, t, &l, n.l.len().min(l.len()), Row { mid: w / 2.0, y: if names { 21.0 } else { high / 2.0 }, r, step, most, name: if names { 39.0 } else { -1.0 }, size: 11.0 }));
+        self.waves = false;
+        self.wave.at(0.0, -200.0 * self.k);
+        let moved = w != self.closed || self.high != high;
+        (self.closed, self.high) = (w, high);
+        if moved && !self.open { self.begin(g, s, t) }
+        true
+    }
+
     // ---------------------------------------------------------------- its page
     pub(super) fn call_spots(&self) -> Vec<(Hot, Rect)> {
         let n = call::now();
         let w = 128.0;
         match (n.link, &n.room) {
             (Link::Ask | Link::Bad(_), _) => vec![(Hot::CallGo, rect(OW / 2.0 - 100.0, 146.0, 200.0, 38.0))],
-            (Link::On, Some(_)) => [Hot::CallMic, Hot::CallEar, Hot::CallEnd].into_iter().enumerate().map(|(i, h)| (h, rect(OW / 2.0 - (w * 3.0 + 20.0) / 2.0 + i as f32 * (w + 10.0), 160.0, w, 38.0))).collect(),
+            (Link::On, Some(_)) => {
+                let mut v: Vec<_> = [Hot::CallMic, Hot::CallEar, Hot::CallEnd].into_iter().enumerate().map(|(i, h)| (h, rect(OW / 2.0 - (w * 3.0 + 20.0) / 2.0 + i as f32 * (w + 10.0), 166.0, w, 38.0))).collect();
+                let (o, l) = (self.page_row(), self.seats(&n.l, MOST));
+                let x0 = o.mid - (l.len() + (n.l.len() > MOST) as usize - 1) as f32 * o.step / 2.0;
+                for (i, x) in l.iter().enumerate() {
+                    let Some(j) = self.vol_page.mates.iter().position(|m| m.id == x.id) else { continue };
+                    let m = x0 + i as f32 * o.step;
+                    v.extend([(Hot::Vol(MATE + j), rect(m - o.r - 3.0, o.y - o.r - 3.0, o.r * 2.0 + 6.0, o.r * 2.0 + 6.0)), (Hot::VolBar(MATE + j), rect(m - o.step / 2.0 + 9.0, 137.0, o.step - 18.0, 20.0))]);
+                }
+                v
+            }
             _ => vec![],
         }
     }
@@ -124,38 +164,77 @@ impl Notch {
             _ => {}
         }
         if !n.name.is_empty() { p.text(&crate::ar::raw(&n.name), rect(60.0, 43.0, OW - 120.0, 18.0), 12.0, true, t.dim, Al::C) }
-        let c = n.l.len().min(MOST);
-        let (step, r) = if c > 6 { (74.0, 23.0) } else { (88.0, 26.0) };
-        self.call_row(p, s, t, Row { mid: OW / 2.0, y: 94.0, r, step, most: MOST, name: 127.0, size: 12.5 });
+        self.call_row(p, s, t, self.page_row());
+        for (h, r) in self.call_spots() {
+            let Hot::VolBar(i) = h else { continue };
+            let Some(x) = self.vol_page.mates.get(i - MATE) else { continue };
+            let q = self.warmth(h).max(self.warmth(Hot::Vol(i))).max((self.down == Some(h)) as u8 as f32);
+            self.slide(p, r, x.vol as f32 / 200.0, x.quiet, 0.45 + 0.55 * q, q, t);
+        }
+    }
+    fn page_row(&self) -> Row { let (step, r) = if call::now().l.len() > 6 { (74.0, 23.0) } else { (88.0, 25.0) }; Row { mid: OW / 2.0, y: 91.0, r, step, most: MOST, name: 120.0, size: 12.5 } }
+    pub(super) fn warmth(&self, h: Hot) -> f32 { self.heat.iter().find(|x| x.0 == h).map_or(0.0, |x| x.1) }
+    /// How loud somebody is for you: the middle is as they are, the right end twice that
+    pub(super) unsafe fn slide(&self, p: &Pen, r: Rect, v: f32, mute: bool, a: f32, q: f32, t: Theme) {
+        let (y, w) = ((r.t + r.b) / 2.0, r.r - r.l);
+        let a = if mute { a * 0.4 } else { a };
+        p.fill(rect(r.l, y - 2.0, w, 4.0), 2.0, WHITE.a(0.16));
+        if v > 0.0 { p.gradient(rect(r.l, y - 2.0, (w * v).max(4.0), 4.0), 2.0, (r.l, 0.0), (r.r, 0.0), &[(0.0, t.steel.a(a)), (1.0, t.red.a(a))]) }
+        p.fill(rect(r.l + w / 2.0 - 0.75, y - 4.5, 1.5, 9.0), 0.0, WHITE.a(0.30));
+        let o = 4.5 + 1.5 * q;
+        p.fill(rect(r.l + w * v - o, y - o, o * 2.0, o * 2.0), o, if mute { t.dim } else { WHITE.a(0.55 + 0.45 * a) });
+    }
+    /// So many of them have a place; one of the others talks: that one takes the last. Not while you are at somebody's loudness
+    fn seats<'a>(&self, l: &'a [Who], most: usize) -> Vec<&'a Who> {
+        let more = l.len() > most;
+        let mut v: Vec<&Who> = l.iter().take(if more { most - 1 } else { most }).collect();
+        let at = |h: Hot| matches!(h, Hot::Vol(_) | Hot::VolBar(_));
+        if more && !at(self.hot) && !self.down.is_some_and(at) { let k = v.len(); if let Some(x) = l.iter().skip(k).find(|x| x.talks) { v[k - 1] = x } }
+        v
     }
     /// Everybody side by side, names below; the last place says how many more there are
-    pub(super) unsafe fn call_row(&self, p: &Pen, s: &Store, t: Theme, w: Row) {
-        let n = call::now();
-        let more = n.l.len() > w.most;
-        let mut l: Vec<&Who> = n.l.iter().take(if more { w.most - 1 } else { w.most }).collect();
-        if more { let k = l.len(); if let Some(x) = n.l.iter().skip(k).find(|x| x.talks) { l[k - 1] = x } }
+    pub(super) unsafe fn call_row(&self, p: &Pen, s: &Store, t: Theme, w: Row) { let n = call::now(); self.row_of(p, s, t, &n.l, n.l.len(), w) }
+    unsafe fn row_of(&self, p: &Pen, s: &Store, t: Theme, all: &[Who], many: usize, w: Row) {
+        let (l, more) = (self.seats(all, w.most), all.len() > w.most);
         let c = l.len() + more as usize;
         let (x0, talks) = (w.mid - (c.max(1) - 1) as f32 * w.step / 2.0, self.loudest());
         for (i, x) in l.iter().enumerate() {
             let m = x0 + i as f32 * w.step;
             self.draw_face(p, s, x, (m, w.y), w.r, talks, t);
             let v = self.voice(&x.id);
-            p.text(&crate::ar::raw(&x.name), rect(m - w.step / 2.0 + 2.0, w.name, w.step - 4.0, 18.0), w.size, true, WHITE.a(0.72 + 0.28 * v), Al::C);
+            if w.name < 0.0 { continue; }
+            // at somebody's loudness: the number stands where the name is
+            let at = self.vol_page.mates.iter().position(|m| m.id == x.id).filter(|j| self.page == CALL && self.open && [Hot::Vol(MATE + j), Hot::VolBar(MATE + j)].iter().any(|h| self.hot == *h || self.down == Some(*h)));
+            let r = rect(m - w.step / 2.0 + 2.0, w.name, w.step - 4.0, 18.0);
+            if at.is_some() { p.text(&if x.quiet { "OFF".into() } else { format!("{}%", x.vol) }, r, w.size, true, if x.quiet { t.red } else { WHITE }, Al::C); continue; }
+            p.text(&crate::ar::raw(&x.name), r, w.size, true, WHITE.a(0.72 + 0.28 * v), Al::C);
         }
         if more {
             let o = rect(x0 + l.len() as f32 * w.step - w.r, w.y - w.r, w.r * 2.0, w.r * 2.0);
             p.disc(Rect { ..o }, WHITE.a(0.10));
-            p.text(&format!("+{}", n.l.len() - l.len()), o, w.r * 0.65, true, WHITE, Al::C);
+            p.text(&format!("+{}", many - l.len()), o, w.r * 0.65, true, WHITE, Al::C);
         }
     }
 }
 impl Panel {
+    /// The key: your call over games, there or not
+    pub unsafe fn notch_strip(&mut self) {
+        self.s.flip("notch_callgame");
+        self.play(Ev::Tab);
+        let on = self.s.on("notch_callgame");
+        self.with(|p, n| n.say(&p.s, '\u{E716}', "CALL OVER GAMES".into(), if on { "ON" } else { "OFF" }.into(), None, !on, true));
+        self.notch_step(None);
+        self.set_redraw();
+    }
     /// Discord said something
     pub(super) unsafe fn notch_call(&mut self) {
+        // only who talks: the first word brings it at once
+        if self.notch.as_ref().is_some_and(|n| n.strip && !n.shown) && call::now().l.iter().any(|x| x.talks) { self.with(|p, n| n.voices_from(&p.s)); self.notch_step(None) }
         self.with(|p, n| {
             n.call_faces(&p.g, &p.s);
             n.voices_from(&p.s);
-            for (name, came) in call::news() { if p.s.on("notch_callnote") && !n.open { n.say(&p.s, '\u{E716}', crate::ar::raw(&name), if came { "JOINED THE CALL" } else { "LEFT THE CALL" }.into(), None, false, false) } }
+            n.mates_from();
+            for (name, came) in call::news() { if p.s.on("notch_callnote") && !n.open && !n.strip { n.say(&p.s, '\u{E716}', crate::ar::raw(&name), if came { "JOINED THE CALL" } else { "LEFT THE CALL" }.into(), None, false, false) } }
             if n.open { if (n.page == CALL || n.page == VOL) && n.draw_open(&p.g, &p.s, p.tt[NOTCH]) { p.g.commit() } } else if n.shown && n.draw_shut(&p.g, &p.s, p.tt[NOTCH]) { p.g.commit() }
         });
     }
