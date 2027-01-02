@@ -1,0 +1,37 @@
+name: Tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      # skipped: GitHub's machine runs as administrator (the_notes_are_shared) and has no sound output (sounds_are_clean)
+      - name: Duskayde
+        env:
+          TMP: ${{ runner.temp }} # the usual one is a short name (RUNNER~1), Windows gives back the long one
+        run: >-
+          cargo test -- --exact
+          --skip own::t::the_notes_are_shared
+          --skip sound::tests::sounds_are_clean
+      # two tests in sound load the audio filter of Windows itself: Windows Server has the file, but not registered
+      - name: audio filter of Windows
+        if: ${{ !cancelled() }}
+        shell: cmd
+        run: regsvr32 /s %SystemRoot%\System32\WMALFXGFXDSP.dll
+      - name: sound
+        if: ${{ !cancelled() }}
+        working-directory: sound
+        run: cargo test
+      - name: mic
+        if: ${{ !cancelled() }}
+        working-directory: mic
+        run: cargo test
