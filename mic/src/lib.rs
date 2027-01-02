@@ -76,8 +76,6 @@ mod door {
         x.chunks(step).flat_map(|c| { let mut y = vec![0.0; c.len()]; m.run(c, c, &mut y); y }).collect()
     }
     #[test]
-    fn broken_on_purpose() { assert_eq!(1, 2) }
-    #[test]
     fn any_rate_any_piece() {
         for r in [16000, 44100, 48000, 96000, 192_000] { for s in [r / 100, 441, 1024, 77] {
             let y = through(r, s, 1000.0);

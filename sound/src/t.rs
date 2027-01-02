@@ -262,5 +262,3 @@ fn how_fast() {
     }
 }
 use crate::engine::Engine;
-#[test]
-fn broken_on_purpose() { assert_eq!(1, 2) }
